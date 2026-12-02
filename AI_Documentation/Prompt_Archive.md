@@ -1,0 +1,395 @@
+# Prompt Arşivi (Prompt Archive)
+
+Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihli, eksiksiz ve orijinal metniyle saklamak için kullanılır (`REQ-003`).
+
+> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026) kapsamındaki `PRM-001` – `PRM-009` tam metinleriyle kaydedilmiştir. Repo bağlantısı için verilen ilk iki talimat ve kurulum kontrol soruları arşivde yer almamaktadır. Henüz 2048 oyun kodu, görsel veya ses üretimi için prompt girilmemiştir.
+
+> **Model Notu:** PROMPT 001 – PROMPT 004 ve PROMPT 008 – PROMPT 009 Antigravity ortamında **Gemini 4 Neon (High)** (`TOOL-006`), PROMPT 005 **Claude Opus 5.5 (High)** (`TOOL-008`), PROMPT 006 – PROMPT 007 ise **Gemini 4 Neon (Medium)** (`TOOL-009`) ile yürütülmüştür. ChatGPT (`TOOL-007`) kullanımı kullanıcı beyanına dayanmaktadır.
+
+---
+
+## Prompt Özet Tablosu
+
+| Prompt ID | Tarih | Araç ID (`TOOL-XXX`) | Kategori | İlgili Gereksinim ID | Kısa Amaç | Çıktı ID (`OUT-XXX`) | Durum | Kanıt Dosyası |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `PRM-001` (PROMPT 001) | `2026-12-01` | `TOOL-005`, `TOOL-006` | Dokümantasyon | `REQ-001` – `REQ-021` | Proje dokümantasyon klasörleri ve belgelerinin oluşturulması | `OUT-001` – `OUT-014` | `Tamamlandı` | `AI_Documentation/AI_Output_Registry.md`, `Daily_Logs/2026-12-01_Log.md` |
+| `PRM-002` (PROMPT 002) | `2026-12-01` | `TOOL-005`, `TOOL-006` | Dokümantasyon (Revizyon) | `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Requirements_Checklist.md` (`REQ-020`) ve `Project_Roadmap.md` platform kapsamı ayrımının düzeltilmesi | `OUT-015`, `OUT-016` | `Tamamlandı` | `Documentation/Requirements_Checklist.md`, `Documentation/Project_Roadmap.md`, `Daily_Logs/2026-12-01_Log.md` |
+| `PRM-003` (PROMPT 003) | `2026-12-01` | `TOOL-005`, `TOOL-006` | Dokümantasyon (Kayıt) | `REQ-001`, `REQ-002`, `REQ-003`, `REQ-004` | İlk gün çalışmasının günlük kaydı, AI araç envanteri, prompt arşivi ve çıktı kayıt defterine işlenmesi | `OUT-017` – `OUT-020` | `Tamamlandı` | `Daily_Logs/2026-12-01_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-004` (PROMPT 004) | `2026-12-01` | `TOOL-005`, `TOOL-006` | Dokümantasyon (Kontrol) | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020` | Mevcut dokümantasyonun salt okunur tutarlılık ve eksiklik kontrolü | `OUT-021` | `Tamamlandı` | `Daily_Logs/2026-12-01_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-005` (PROMPT 005) | `2026-12-01` | `TOOL-005`, `TOOL-008` | Dokümantasyon (Tutarlılık Düzeltmesi) | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | PROMPT 004 raporundaki eksiklik ve çelişkilerin giderilmesi | `OUT-022` | `Tamamlandı` | `Daily_Logs/2026-12-01_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-006` (PROMPT 006) | `2026-12-01` | `TOOL-005`, `TOOL-009` | Dokümantasyon (Tamamlama) | `REQ-002`, `REQ-003`, `REQ-004`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Prompt_Archive.md` tamamlama, `README.md` platform açıklaması ve `TD-009` güncellemesi | `OUT-023` – `OUT-029` | `Tamamlandı` | `Daily_Logs/2026-12-01_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-007` (PROMPT 007) | `2026-12-02` | `TOOL-005`, `TOOL-009` | Unity Kurulumu / Dokümantasyon | `REQ-001` – `REQ-004`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `D:\2048` kök dizininde Unity `6000.0.63f1` 2D Built-in proje kurulumu, `Assets/` klasörleri, `MainScene.unity` ve teknik karar/dokümantasyon güncellemeleri | `OUT-030` – `OUT-037` | `Tamamlandı` *(Kanıt `Unity_Project_Setup.png` eklendi)* | `Daily_Logs/2026-12-02_Log.md`, `Evidence/Screenshots/Unity_Project_Setup.png` |
+| `PRM-008` (PROMPT 008) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Dokümantasyon / İlk Commit Hazırlığı | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021`, `SCOPE-001`, `SCOPE-002` | Dokümantasyonun profesyonel dile sadeleştirilmesi, çelişkilerin giderilmesi, `Unity_Project_Setup.png` ve Git ilk commit hazırlık kontrolü | `OUT-038` – `OUT-043` | `Tamamlandı` | `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-009` (PROMPT 009) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Kapanış / Word Raporu / Yerel Commit | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | Birleştirilmiş 1. Çalışma Günü kapanışı, `Project_Report/1_Gun_Calisma_Raporu.docx` oluşturulması ve ilk yerel Git commit işlemi (push hariç) | `OUT-044` – `OUT-047` | `Tamamlandı` | `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+
+---
+
+## Kayıtlı Promptlar
+
+### PRM-001 (PROMPT 001): Proje Dokümantasyon ve Klasör Altyapısının Oluşturulması
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High)) — Planlama/prompt hazırlama: `TOOL-007` (ChatGPT, kullanıcı beyanı)
+- **Kategori:** Dokümantasyon
+- **İlgili Görev / Gereksinim:** Dokümantasyon Altyapısı / `REQ-001` – `REQ-021`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Sen bir yazılım proje dokümantasyon asistanısın. Unity ile geliştirilecek 2048 isimli bir mobil ve PC bulmaca oyununun proje yönetimi ve belgelendirme altyapısını oluşturmanı istiyorum.
+  >
+  > Proje GitHub üzerinde 2048-Puzzle-Game adıyla tutulmaktadır.
+  >
+  > Bu aşamada kesinlikle oyun kodu yazma, Unity sahnesi oluşturma, görsel veya ses üretme. Yalnızca proje dokümantasyonunu ve klasör yapısını hazırla.
+  >
+  > Öğretmen gereksinimleri: Her geliştirme adımı tarihli kaydedilmeli; kullanılan tüm AI araçları, promptlar, çıktılar ve düzenlemeler belgelenmeli; proje parçaları mümkün olduğunca AI ile üretilmeli; elle çizilmiş veya hazır asset mağazasından indirilmiş materyal kullanılmamalı; Splash, ana menü, ayarlar (ses/müzik/titreşim), pause, Game Over/Victory, High Score, gerekliyse kayıt/isim sistemi, çalışan butonlar, ses efektleri, müzik, temel animasyon ve görsel geri bildirim bulunmalı; promptlar, orijinal AI çıktıları ve kod değişiklikleri kanıtları saklanmalı; AI çıktılarının doğruluğundan öğrenci sorumludur.
+  >
+  > Final raporunda şu bölümler bulunmalı ve sırası korunmalı: Proje özeti ve seçilen oyun fikri; Kullanılan tüm yapay zekâ araçları ve tercih sebepleri; Asset üretim süreci, kullanılan promptlar ve alınan sonuçlar; Kodlama süreci ve AI kodlarında yapılan düzenlemeler; Menü ve arayüz tasarım süreci; Karşılaşılan zorluklar ve çözümleri; Ekran görüntüleri ve kanıtlar; Sonuç ve öğrenilenler.
+  >
+  > Oluşturulacak dosyalar: Documentation/Project_Overview.md, Project_Roadmap.md, Requirements_Checklist.md, Technical_Decisions.md; Daily_Logs/Daily_Log_Template.md; AI_Documentation/AI_Tools_Inventory.md, Prompt_Archive.md, AI_Output_Registry.md, AI_Code_Change_Log.md, Asset_Generation_Log.md; Project_Report/Final_Report_Outline.md; Test_Reports/Test_Plan.md ve Test_Results.md. Evidence altında Screenshots, Original_AI_Outputs, Intermediate_Versions ve Test_Evidence klasörlerini oluştur.
+  >
+  > Dokümantasyon Türkçe, sade ve öğrenci seviyesinde olmalı. Öğretmen gereksinimlerini değiştirme veya eksiltme. Her gereksinime benzersiz ID ver. Başlangıç durumlarını Başlanmadı olarak işaretle. Yapılmayan işleri tamamlanmış gösterme. Belirsiz konuları Karar Bekliyor olarak işaretle. Öğretmenin belirtmediği özellikleri zorunlu gibi yazma. Her işin kanıt dosyasını belirt. Son olarak oluşturulan dosyaları ve eksikleri listele. Bu görev yalnızca dokümantasyon altyapısıdır; oyun geliştirmeye başlama.
+- **Üretilen Çıktı ID:** `OUT-001` – `OUT-014`
+- **Çıktı Kanıt Dosyaları:** `AI_Documentation/AI_Output_Registry.md` (tüm oluşturulan doküman yolları listelenmiştir)
+- **Sonuç Değerlendirmesi (Öğrenci Notu):** İstenen 13 dokümantasyon dosyası ve 4 `Evidence/` alt klasörü oyun kodu/asset üretilmeden oluşturuldu. Çıktı kontrolünde `REQ-020` maddesinde mobil/PC platformlarının öğretmen zorunluluğu gibi yazıldığı fark edildi ve `PRM-002` ile düzeltildi.
+
+---
+
+### PRM-002 (PROMPT 002): Requirements_Checklist.md (REQ-020) ve Project_Roadmap.md Kapsam Düzeltmesi
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High)) — Çıktı kontrolü/prompt hazırlama: `TOOL-007` (ChatGPT, kullanıcı beyanı)
+- **Kategori:** Dokümantasyon (Revizyon)
+- **İlgili Görev / Gereksinim:** `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Mevcut Requirements_Checklist.md dosyasını öğretmenin orijinal proje yönergesiyle karşılaştır. Özellikle REQ-020 maddesini düzelt. Öğretmen 2048 oyununun Unity ile yapılmasını zorunlu tutuyor; ancak Android ve PC platformlarını açıkça zorunlu kılmıyor. Bu nedenle Android ve Windows hedeflerini öğretmen gereksinimi olarak değil, bizim proje kapsamı kararımız olarak ayrı göster. Öğretmenin doğrudan belirttiği 8 final rapor başlığını, oyun özelliklerini ve AI belgelendirme kurallarını değiştirme. Mevcut gereksinim ID'lerini mümkün olduğunca koru. Diğer gereksinimleri gereksiz yere yeniden yazma. Ayrıca Project_Roadmap.md içerisinde Android ve PC geliştirme görevlerinin öğretmen gereksinimlerinden değil, proje hedefimizden kaynaklandığını açıkça belirt. Değişiklikleri yaptıktan sonra hangi satırları neden değiştirdiğini açıkla. Başka hiçbir dosyada değişiklik yapma.
+- **Üretilen Çıktı ID:** `OUT-015`, `OUT-016`
+- **Çıktı Kanıt Dosyaları:** `Documentation/Requirements_Checklist.md`, `Documentation/Project_Roadmap.md`
+- **Sonuç Değerlendirmesi (Öğrenci Notu):** Yalnızca hedeflenen iki dosya güncellendi; `REQ-020` Unity zorunluluğuna daraltıldı, Android ve Windows (PC) hedefleri `SCOPE-001` ve `SCOPE-002` olarak ayrıldı ve `Project_Roadmap.md` görevlerine işlendi. Diğer dosyalarda kalan platform çelişkileri PROMPT 004 kontrolünde tespit edilip PROMPT 005 ile giderildi.
+
+---
+
+### PRM-003 (PROMPT 003): İlk Gün Çalışmasının Kayıt Altına Alınması
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High))
+- **Kategori:** Dokümantasyon (Kayıt)
+- **İlgili Görev / Gereksinim:** `TASK-002` (kısmi), `TASK-003` / `REQ-001`, `REQ-002`, `REQ-003`, `REQ-004`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Bugün 01.12.2026 tarihinde gerçekleştirilen ilk proje çalışmasını kayıt altına al. Antigravity ortamında Claude kullanıldı. PROMPT 001 ile proje dokümantasyon klasörleri ve belgeleri oluşturuldu. Oluşturulan dosyalar AI_Output_Registry.md içerisine kaydedilsin. Kullanılan promptun tam metni Prompt_Archive.md içerisine eklensin. Claude ve Antigravity kullanım bilgileri envantere işlensin. ChatGPT'nin proje planlama, prompt hazırlama ve çıktı kontrolü amacıyla kullanıldığı da kaydedilsin. Bugünkü çalışma için Daily_Logs/2026-12-01_Log.md dosyasını oluştur. Henüz GitHub'a commit veya push yapılmadığını, Unity projesinin oluşturulmadığını ve oyun kodu yazılmadığını açıkça belirt. Yapılmamış işleri tamamlanmış gösterme. Yalnızca gerçekten gerçekleştirilen işlemleri kaydet.
+- **Prompt Metni Kaynağı:** Antigravity konuşma geçmişi (`transcript.jsonl`) üzerinden birebir doğrulanmıştır.
+- **Üretilen Çıktı ID:** `OUT-017` – `OUT-020`
+- **Çıktı Kanıt Dosyaları:** `Daily_Logs/2026-12-01_Log.md`, `AI_Documentation/AI_Tools_Inventory.md`, `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/AI_Output_Registry.md`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** İstenen dört kayıt dosyası oluşturuldu/güncellendi. PROMPT 004 kontrolünde bu promptun kendisinin arşive eklenmediği ve durum alanlarında çelişkiler olduğu tespit edildi. Ayrıca promptta belirtilen "Antigravity ortamında Claude kullanıldı" ifadesinin, Antigravity model seçim kayıtlarıyla (Gemini 4 Neon (High)) uyuşmadığı PROMPT 005 sırasında tespit edilip `AI_Tools_Inventory.md` içinde düzeltildi. Prompt metni orijinal hâliyle korunmuştur.
+
+---
+
+### PRM-004 (PROMPT 004): Dokümantasyon Tutarlılık Kontrolü
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High))
+- **Kategori:** Dokümantasyon (Kontrol)
+- **İlgili Görev / Gereksinim:** `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Şu ana kadar oluşturduğumuz proje dokümantasyonunu kontrol et.
+  >
+  > 1. PROMPT 002 ve PROMPT 003 ile yapılan tüm değişikliklerin kaydedildiğini doğrula.
+  > 2. Requirements_Checklist.md ve Project_Roadmap.md dosyalarının son hâlini kontrol et.
+  > 3. AI_Tools_Inventory.md, Prompt_Archive.md ve AI_Output_Registry.md dosyalarını kontrol et.
+  > 4. 2026-12-01_Log.md dosyasını kontrol et.
+  > 5. Eksik veya birbiriyle çelişen kayıt varsa bana bildir. Ben onaylamadan hiçbir dosyayı değiştirme.
+  > 6. GitHub'a commit veya push yapma.
+  > 7. Unity projesi oluşturma ve oyun kodlarına başlama.
+  >
+  > Sonuçta yalnızca kontrol raporunu sun:
+  > - Doğru olanlar
+  > - Eksik olanlar
+  > - Düzeltilmesi gerekenler
+  > - Sonraki işlem önerisi
+- **Prompt Metni Kaynağı:** Antigravity konuşma geçmişi (`transcript.jsonl`, satır 84) üzerinden birebir doğrulanmıştır.
+- **Üretilen Çıktı ID:** `OUT-021`
+- **Çıktı Kanıt Dosyaları:** `AI_Documentation/AI_Output_Registry.md` (`OUT-021` — salt okunur kontrol raporu, dosya değişikliği yapılmamıştır), `Daily_Logs/2026-12-01_Log.md`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** Hiçbir dosya değiştirilmeden eksikler ve platform/durum çelişkileri raporlandı; tespit edilen maddeler `PRM-005` ile giderildi.
+
+---
+
+### PRM-005 (PROMPT 005): Dokümantasyon Tutarlılık Düzeltmeleri
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-008` (Claude Opus 5.5 (High))
+- **Kategori:** Dokümantasyon (Tutarlılık Düzeltmesi)
+- **İlgili Görev / Gereksinim:** `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > PROMPT 005 — Dokümantasyon Tutarlılık Düzeltmeleri
+  >
+  > PROMPT 004 kontrol raporunda belirtilen eksiklikleri ve çelişkileri gider. Yalnızca aşağıdaki işlemleri yap:
+  >
+  > 1. PROMPT 003'ü, gerçek kullanılan prompt metnine dayanarak Prompt_Archive.md dosyasına PRM-003 olarak ekle. Prompt metnini tahmin etme veya yeniden oluşturma. Önceki konuşma/işlem geçmişinden tam metne erişemiyorsan bunu raporla ve bu kaydı ekleme.
+  >
+  > 2. PROMPT 003 ile yapılan gerçek değişiklikleri AI_Output_Registry.md dosyasına OUT-017 ve devam eden uygun ID'lerle kaydet. Yapılmamış işlemleri yapılmış gibi gösterme.
+  >
+  > 3. AI_Tools_Inventory.md içindeki Claude açıklamasını gerçek kullanım kayıtlarıyla tutarlı hâle getir. PROMPT 003'te kullanılan araçları da doğru şekilde belirt.
+  >
+  > 4. 2026-12-01_Log.md dosyasına PROMPT 003 ve bu düzeltme çalışmasını, yalnızca gerçekten yapılan işlemler üzerinden kaydet.
+  >
+  > 5. Prompt_Archive.md içindeki PRM-002 etiketini (PROMPT 002) olarak düzelt.
+  >
+  > 6. Requirements_Checklist.md dosyasında yalnızca gerçekten başlatılmış gereksinimlerin durumlarını güncelle. REQ-001, REQ-002, REQ-003, REQ-004 ve REQ-008 için yapılan işlerin kapsamını kontrol et; tamamlanmamış gereksinimleri Tamamlandı yapma.
+  >
+  > 7. Project_Roadmap.md dosyasında TASK-002 ve TASK-003 durumlarını gerçek duruma göre güncelle.
+  >
+  > 8. Aşağıdaki dosyalardaki REQ-020/platform kapsamı çelişkilerini düzelt:
+  > - Project_Overview.md
+  > - Technical_Decisions.md
+  > - Test_Plan.md
+  > - Test_Results.md
+  > - Final_Report_Outline.md
+  >
+  > REQ-020 yalnızca Unity kullanım zorunluluğunu ifade etmeli. Android hedefi SCOPE-001, Windows/PC hedefi SCOPE-002 olarak gösterilmeli. iOS hedefi ekleme.
+  >
+  > 9. README.md ve Project_Overview.md klasör ağaçlarına Daily_Logs/2026-12-01_Log.md dosyasını ekle.
+  >
+  > 10. Project_Roadmap.md içindeki TASK-020 referanslarını gerekli REQ ve SCOPE kayıtlarıyla tutarlı hâle getir.
+  >
+  > 11. Original_AI_Outputs ve Intermediate_Versions klasörlerinin hangi amaçla kullanılacağını dokümantasyonda açıkça belirt. Henüz mevcut olmayan kanıtları varmış gibi gösterme.
+  >
+  > KURALLAR:
+  > - Yalnızca mevcut dokümantasyon dosyalarını güncelle.
+  > - Oyun kodu, Unity projesi, sahne veya asset oluşturma.
+  > - GitHub'a commit veya push yapma.
+  > - Mevcut kararları izinsiz değiştirme.
+  > - Tarihleri ve kayıtları gerçek işlem geçmişine göre yaz.
+  > - PROMPT 003'ün tam metnine erişemiyorsan uydurma; eksikliği raporla.
+  >
+  > İşlem sonunda değiştirilen dosyaları, yapılan değişiklikleri ve çözülemeyen eksiklikleri listeleyen bir kontrol raporu sun.
+- **Prompt Metni Kaynağı:** Antigravity konuşma geçmişi (`transcript.jsonl`, satır 101) üzerinden birebir doğrulanmıştır.
+- **Üretilen Çıktı ID:** `OUT-022`
+- **Çıktı Kanıt Dosyaları:** `AI_Documentation/AI_Output_Registry.md` (`OUT-022`), `Daily_Logs/2026-12-01_Log.md`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** 12 dokümantasyon dosyasında tutarlılık düzeltmeleri yapıldı; `TOOL-006` model kaydı gerçek işlem geçmişine (Gemini 4 Neon (High)) göre düzeltildi ve `TOOL-008` eklendi. Kapsam dışı bırakılan `README.md` platform satırı, `TD-009` ve PROMPT 004/005 arşiv kayıtları `PRM-006` ile ele alındı.
+
+---
+
+### PRM-006 (PROMPT 006): Prompt Arşivi, README Platform Açıklaması ve TD-009 Tamamlama
+- **Tarih:** `2026-12-01`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-009` (Gemini 4 Neon (Medium))
+- **Kategori:** Dokümantasyon (Tamamlama)
+- **İlgili Görev / Gereksinim:** `REQ-002`, `REQ-003`, `REQ-004`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Proje klasöründeki mevcut belgeleri incele ve aşağıdaki 3 işi gerçekleştir. Projenin mevcut yapısını bozma, tamamlanmış işleri tekrar yapma.
+  >
+  > **1. Prompt arşivini tamamla**
+  > - `AI_Documentation/Prompt_Archive.md` dosyasını aç.
+  > - Antigravity konuşma geçmişinde PROMPT 004 ve PROMPT 005'in tam metinlerini bul.
+  > - Bulduğun metinleri hiçbir şekilde özetlemeden veya değiştirmeden arşive ekle.
+  > - Her promptun hangi araç/model ile çalıştırıldığını doğru kaydet.
+  > - Tam metinlere erişemiyorsan tahmin ederek yazma; eksik olduklarını açıkça belirt.
+  >
+  > **2. README dosyasını düzelt**
+  > - `README.md` içindeki platform açıklamasını netleştir.
+  > - Hedef platformları Android ve Windows/PC olarak belirt.
+  > - iOS hedef platform değildir.
+  > - Projenin Unity ile geliştirilen 2048 oyunu olduğunu açıkça yaz.
+  >
+  > **3. Teknik karar kaydını tamamla**
+  > - `Documentation/Technical_Decisions.md` dosyasındaki TD-009 maddesini incele.
+  > - Projede kullanılan dokümantasyon araçlarını `AI_Documentation/AI_Tools_Inventory.md` dosyasındaki gerçek kayıtlara göre TD-009'a ekle.
+  > - Kullanılmayan veya doğrulanmamış araçları ekleme.
+  > - Henüz kesinleşmemiş kararları kesinleşmiş gibi gösterme.
+  >
+  > **Son kontrol**
+  > - Değiştirdiğin dosyaları tekrar oku.
+  > - Yapılan değişiklikleri ve eksik kalan işleri maddeler halinde raporla.
+  > - Hiçbir görevi kanıt olmadan tamamlandı olarak işaretleme.
+  > - Bu işlem için kullanılan promptu ve üretilen çıktıyı mevcut AI dokümantasyon düzenine uygun şekilde kaydet.
+  > - Henüz GitHub'a commit veya push yapma.
+- **Üretilen Çıktı ID:** `OUT-023` – `OUT-029`
+- **Çıktı Kanıt Dosyaları:** `AI_Documentation/Prompt_Archive.md`, `README.md`, `Documentation/Technical_Decisions.md`, `AI_Documentation/AI_Tools_Inventory.md`, `AI_Documentation/AI_Output_Registry.md`, `Daily_Logs/2026-12-01_Log.md`, `Documentation/Requirements_Checklist.md`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** `PRM-004`, `PRM-005` ve `PRM-006` orijinal tam metinleriyle arşivlendi; `README.md` platform açıklaması ve `TD-009` kaydı güncellendi; `TOOL-009` ve `OUT-021` – `OUT-029` kayıtları işlendi.
+
+---
+
+### PRM-007 (PROMPT 007): D:\2048 Kökünde Unity 6 (6000.0.63f1) Proje Kurulumu ve Teknik Kararlar
+- **Tarih:** `2026-12-02`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-009` (Gemini 4 Neon (Medium))
+- **Kategori:** Unity Kurulumu / Dokümantasyon
+- **İlgili Görev / Gereksinim:** `TASK-001`, `TASK-004` / `REQ-001` – `REQ-004`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Antigravity'de açık olan mevcut proje klasörüm `D:\2048`. Bu klasörü değiştirme ve yeni bir üst klasör oluşturma. Unity projesi doğrudan `D:\2048` kök dizininde bulunmalı.
+  >
+  > Önce mevcut dosyaları, klasörleri, dokümantasyonu ve Git durumunu incele. Var olan hiçbir çalışmayı silme veya üzerine yazma.
+  >
+  > **1. Git ve klasör yapısı**
+  > - Mevcut `.gitignore` dosyasını Unity projesi kök dizini `D:\2048` olacak şekilde düzenle.
+  > - Unity tarafından üretilen `Library`, `Temp`, `Obj`, `Logs`, `UserSettings`, `Builds` gibi klasörleri Git dışında tut.
+  > - Mevcut `.git` klasörünü, `origin` bağlantısını ve commit geçmişini koru.
+  >
+  > **2. Teknik kararlar**
+  > - Unity sürümü: `6000.0.63f1`
+  > - Render Pipeline: 2D Built-in Render Pipeline.
+  > - Hedef platformlar: Android ve Windows/PC.
+  > - Kontroller: Android dokunmatik ekran ve PC klavye.
+  > - Bu kararları `Technical_Decisions.md` dosyasına gerekçeleriyle kaydet.
+  >
+  > **3. Unity projesini oluştur**
+  > - Projeyi kesinlikle `D:\2048` konumunda oluştur.
+  > - `D:\2048\UnityProject` gibi yeni bir alt proje klasörü oluşturma.
+  > - Mevcut dokümantasyon klasörlerini ve dosyalarını koru.
+  > - Unity proje dosyaları (`Assets`, `Packages`, `ProjectSettings`) doğrudan `D:\2048` altında bulunmalı.
+  > - Unity projesini aç ve doğru şekilde açıldığını doğrula.
+  > - `Assets` altında şu klasörleri oluştur:
+  >   - `Scenes`
+  >   - `Scripts/Core`
+  >   - `Scripts/UI`
+  >   - `Scripts/Input`
+  >   - `Scripts/Audio`
+  >   - `Prefabs`
+  >   - `Art`
+  >   - `Audio/SFX`
+  >   - `Audio/Music`
+  >   - `Animations`
+  > - Başlangıç sahnesini oluştur ve kaydet.
+  > - Henüz 2048 oyun mekaniklerini kodlamaya başlama.
+  >
+  > **4. Dokümantasyon**
+  > - `Project_Roadmap.md` ve `Requirements_Checklist.md` dosyalarını gerçek ilerlemeye göre güncelle.
+  > - `Daily_Logs/2026-12-02_Log.md` dosyasını oluştur veya güncelle.
+  > - Unity kurulumu, modüller, proje oluşturma ve teknik kararları kaydet.
+  > - Kullanılan AI aracını, promptu ve çıktısını ilgili AI dokümantasyon dosyalarına ekle.
+  > - Tamamlanmamış işleri tamamlandı olarak işaretleme.
+  > - Gerçek çalışma tarihlerini koru.
+  >
+  > **5. Kanıtlar**
+  > - Unity projesinin açık olduğunu gösteren bir ekran görüntüsünü `Evidence/Screenshots/` içine kaydet.
+  > - Gerçekten mevcut olmayan kanıtları üretme veya varmış gibi gösterme.
+  >
+  > **6. Git kontrolü**
+  > - `git status` çalıştır.
+  > - Unity'nin oluşturduğu gereksiz klasörlerin Git tarafından izlenmediğini doğrula.
+  > - Mevcut Git geçmişini ve uzak depo bağlantısını koru.
+  > - Şimdilik commit veya push yapma.
+  >
+  > **7. İş bitince bana rapor ver**
+  > - Unity projesinin hangi klasörde oluşturulduğunu,
+  > - Unity sürümünü ve proje ayarlarını,
+  > - Oluşturulan klasörleri,
+  > - Güncellenen dokümanları,
+  > - Kaydedilen ekran görüntülerini,
+  > - Git durumunu,
+  > - Henüz yapılmamış işleri,
+  > - Sıradaki adımı açıkça belirt.
+  >
+  > Önemli: Unity proje kökü `D:\2048` olmalı. Projeyi başka bir klasörün içine taşıma veya ikinci bir proje klasörü oluşturma.
+- **Üretilen Çıktı ID:** `OUT-030` – `OUT-037`
+- **Çıktı Kanıt Dosyaları:** `ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/MainScene.unity`, `Documentation/Technical_Decisions.md`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** Unity `6000.0.63f1` 2D Built-in projesi doğrudan `D:\2048` kökünde oluşturuldu, tüm `Assets/` klasörleri ve `MainScene.unity` eklendi, Unity Editor açılıp yüklendi (`Editor.log` doğrulandı) ve `.gitignore` koruması teyit edildi. Kullanıcı tarafından `Evidence/Screenshots/Unity_Project_Setup.png` ekran görüntüsü alındı ve `PRM-008` ile doğrulandı.
+
+---
+
+### PRM-008 (PROMPT 008): Dokümantasyon Sadeleştirme ve İlk Commit Hazırlık Kontrolü
+- **Tarih:** `2026-12-02`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High))
+- **Kategori:** Dokümantasyon / İlk Commit Hazırlığı
+- **İlgili Görev / Gereksinim:** `TASK-004` / `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Bu projede artık ilk geliştirme aşamasını tamamlayıp düzenli oyun geliştirme sürecine geçiyoruz.
+  >
+  > ÖNEMLİ: Açık çalışma klasörüm D:\2048. Unity projem doğrudan bu klasörün içindedir. Başka bir proje klasörü oluşturma ve mevcut Unity projesini taşıma.
+  >
+  > 1. ÖNCE MEVCUT DURUMU İNCELE
+  > - Tüm klasörleri ve dosyaları incele.
+  > - Unity projesinin Assets, Packages, ProjectSettings yapısını koru.
+  > - MainScene ve oluşturulmuş bütün klasörleri koru.
+  > - Git geçmişini ve .gitignore kurallarını kontrol et.
+  >
+  > 2. DOKÜMANTASYONU SADELEŞTİR
+  > - Gereksiz tekrar eden Markdown dosyalarını tespit et.
+  > - Requirements_Checklist, Project_Roadmap, Technical_Decisions gibi proje geliştirmede gerçekten kullanılacak kayıtları koru.
+  > - AI prompt arşivini ve AI araç kayıtlarını kaybetme; mümkünse düzenli ve sade bir yapıda birleştir.
+  > - Günlük kayıtları gereksiz sayıda dosyaya bölme.
+  > - Son proje raporu Word (.docx) formatında hazırlanacak. Şimdilik raporu oluşturma.
+  > - Öğretmenin istediği rapor bölümlerini, gereksinimleri ve AI kullanım kanıtlarını koru.
+  > - Kullanılmayan veya tekrar eden belgeleri silmeden önce içeriklerini başka bir yerde koruyup korumadığını kontrol et.
+  > - README dosyasını sade, profesyonel ve güncel tut.
+  >
+  > 3. PROJE HEDEFİ
+  > - Oyun Unity 6 ile geliştirilen 2048 bulmaca oyunudur.
+  > - Hedef platformlar Android ve Windows/PC'dir.
+  > - iOS hedef platform değildir.
+  > - Nihai hedef yayınlanabilir kalitede, tamamlanmış ve test edilmiş bir oyundur.
+  > - Belgelerde öğretmene yönelik yapay açıklamalar veya "hocamız böyle istedi" gibi ifadeler bulunmamalıdır.
+  >
+  > 4. AI ARAÇLARI
+  > - Projenin bütün aşamalarında yalnızca Antigravity kullanılmayacak.
+  > - Kodlama, görsel, ses, müzik ve diğer işler için uygun farklı AI araçları değerlendirilecek.
+  > - Henüz kullanılmayan araçları kullanılmış gibi gösterme.
+  > - Gerçek promptları ve AI çıktılarının izlenebilirliğini koru.
+  >
+  > 5. GITHUB HAZIRLIĞI
+  > - .gitignore dosyasını kontrol et.
+  > - Unity Library, Temp, Logs, Obj, UserSettings ve Build klasörlerinin Git'e eklenmediğini doğrula.
+  > - Assets, Packages, ProjectSettings ve gerekli dokümantasyon dosyaları Git'te bulunmalı.
+  > - Evidence/Screenshots/Unity_Project_Setup.png dosyasının varlığını doğrula.
+  > - Henüz commit veya push yapma.
+  >
+  > 6. SON KONTROL
+  > - Bozuk bağlantıları, yanlış dosya yollarını ve çelişkili kayıtları düzelt.
+  > - Yapılan değişiklikleri listele.
+  > - Silinen veya taşınan dosyaları açıkla.
+  > - Git status sonucunu göster.
+  > - Unity projesinin açılabildiğini ve sahnenin korunduğunu doğrula.
+  > - Eksik kalan işleri açıkça belirt.
+  >
+  > KULLANICI ONAYI OLMADAN hiçbir önemli dosyayı silme, Unity projesini taşıma, commit veya push yapma.
+  >
+  > Bu işlemin sonunda bana ilk commit için hazır olup olmadığımızı bildir.
+- **Üretilen Çıktı ID:** `OUT-038` – `OUT-043`
+- **Çıktı Kanıt Dosyaları:** `README.md`, `Documentation/Project_Overview.md`, `Documentation/Requirements_Checklist.md`, `Documentation/Project_Roadmap.md`, `Documentation/Technical_Decisions.md`, `Project_Report/Final_Report_Outline.md`, `Test_Reports/Test_Plan.md`, `AI_Documentation/`, `Daily_Logs/2026-12-02_Log.md`, `Evidence/Screenshots/Unity_Project_Setup.png`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** `Unity_Project_Setup.png` doğrulandı; tüm aktif belgeler profesyonel dile hizalandı; çelişkiler giderildi; kullanıcı onayı olmadan hiçbir dosya silinmedi, sadeleştirme/birleştirme önerileri raporlandı.
+
+---
+
+### PRM-009 (PROMPT 009): Birleştirilmiş 1. Çalışma Günü Kapanışı, Word Raporu ve Yerel Commit
+- **Tarih:** `2026-12-02`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High))
+- **Kategori:** Kapanış / Word Raporu / Yerel Commit
+- **İlgili Görev / Gereksinim:** `TASK-004` / `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Projemizin ilk 3 günlük hazırlık aşamasını tek bir çalışma günü olarak kapatmak istiyorum.
+  >
+  > Çalışma klasörüm D:\2048.
+  >
+  > Önceki işlemleri ve mevcut bütün dosyaları incele.
+  >
+  > 1. Unity projesini, klasörleri, MainScene.unity dosyasını ve ProjectSettings ayarlarını doğrula.
+  > 2. Android ve Windows Build Support modüllerinin kurulumunu doğrula.
+  > 3. Evidence/Screenshots/Unity_Project_Setup.png kanıtının mevcut olduğunu doğrula.
+  > 4. Teknik kararlar, gereksinimler ve yol haritasını kontrol et. Gerçekleşmemiş hiçbir işi tamamlandı olarak gösterme.
+  > 5. İlk üç hazırlık gününde yapılan bütün işleri bugün birleştirilmiş 1. çalışma günü olarak kaydet. Günlük kayıtlar, prompt kayıtları ve AI çıktı kayıtları arasında tutarsızlık bırakma.
+  > 6. PROMPT 009'u Prompt_Archive.md dosyasına ekle. AI_Tools_Inventory.md ve AI_Output_Registry.md kayıtlarını güncelle.
+  > 7. Gereksiz yeni Markdown dosyaları oluşturma. Mevcut önemli dosyaları silme veya taşımama. Raporlama sistemimizin Word (.docx) üzerinden ilerleyeceğini dikkate al.
+  > 8. İlk 3 günlük çalışmayı kapsayan eksiksiz bir 1_Gun_Calisma_Raporu.docx hazırla. Yapılan işlemleri, kullanılan AI araçlarını, promptları, sonuçları, Unity kurulumunu, ekran görüntüsü kanıtlarını ve henüz yapılmamış işleri açıkça belirt. Gerçekleşmeyen hiçbir şeyi yapılmış gösterme.
+  > 9. .gitignore dosyasını kontrol et. Unity Library, Temp, Logs ve UserSettings klasörlerinin GitHub'a gönderilmeyeceğini doğrula.
+  > 10. Git durumunu kontrol et. İlk commit için gerekli dosyaları belirle. Yerel commit işlemini hazırla ve gerçekleştir. GitHub'a push yapmadan önce sonucu bana bildir; push işlemini ayrıca onaylayacağım.
+  >
+  > ÖNEMLİ:
+  > - Oyun kodlamasına henüz başlama.
+  > - AI araçlarını gelecekteki görevlerine göre seç.
+  > - Her işi Antigravity ile yapmak zorunda değilsin.
+  > - Görsel, ses, müzik ve kod üretiminde uygun farklı AI araçlarını kullanacağız.
+  > - Mevcut promptların orijinal metinlerini değiştirme.
+  > - Kanıtları ve gerçek işlem geçmişini koru.
+  > - İşlem sonunda yapılanları, eksikleri ve Git durumunu kısa ve anlaşılır şekilde raporla.
+- **Üretilen Çıktı ID:** `OUT-044` – `OUT-047`
+- **Çıktı Kanıt Dosyaları:** `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Tools_Inventory.md`, `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/AI_Output_Registry.md`, yerel Git commit
+- **Sonuç Değerlendirmesi (Kontrol Notu):** Unity/modül/kanıt doğrulamaları tamamlandı, `Project_Report/1_Gun_Calisma_Raporu.docx` gömülü ekran görüntüsüyle üretildi, tüm kayıtlar eşitlendi ve ilk yerel commit (push yapılmadan) oluşturuldu.
+
+---
+
+## Detaylı Prompt Kayıt Şablonu
+
+Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:
+
+```markdown
+### PRM-XXX (PROMPT XXX): [Kısa Başlık]
+- **Tarih:** YYYY-MM-DD
+- **Kullanılan AI Aracı:** `TOOL-XXX` ([Araç Adı / Modeli])
+- **Kategori:** Kod / Görsel / Ses Efekti / Müzik / Arayüz / Dokümantasyon
+- **İlgili Görev / Gereksinim:** `TASK-XXX` / `REQ-XXX`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > [Buraya AI aracına verilen tam prompt metni aynen yapıştırılır.]
+- **Üretilen Çıktı ID:** `OUT-XXX`
+- **Orijinal Çıktı Kanıt Dosyası:** `Evidence/Original_AI_Outputs/[dosya_adi]`
+- **Sonuç Değerlendirmesi (Öğrenci Notu):** [Çıktı beklentiyi karşıladı mı? Revizyon gerekti mi?]
+```
