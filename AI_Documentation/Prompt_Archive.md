@@ -2,9 +2,9 @@
 
 Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihli, eksiksiz ve orijinal metniyle saklamak için kullanılır (`REQ-003`).
 
-> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026) kapsamındaki `PRM-001` – `PRM-009` tam metinleriyle kaydedilmiştir. Repo bağlantısı için verilen ilk iki talimat ve kurulum kontrol soruları arşivde yer almamaktadır. Henüz 2048 oyun kodu, görsel veya ses üretimi için prompt girilmemiştir.
+> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026) kapsamındaki `PRM-001` – `PRM-010` tam metinleriyle kaydedilmiştir ve ayrıca Word formatında `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` dosyasına aktarılmıştır. Repo bağlantısı için verilen ilk iki kısa talimat, Unity kurulum kontrol soruları ve ChatGPT harici planlama promptlarının tam metinleri proje Markdown kayıtlarında yer almamaktadır. Henüz 2048 oyun kodu, görsel veya ses üretimi için prompt girilmemiştir.
 
-> **Model Notu:** PROMPT 001 – PROMPT 004 ve PROMPT 008 – PROMPT 009 Antigravity ortamında **Gemini 4 Neon (High)** (`TOOL-006`), PROMPT 005 **Claude Opus 5.5 (High)** (`TOOL-008`), PROMPT 006 – PROMPT 007 ise **Gemini 4 Neon (Medium)** (`TOOL-009`) ile yürütülmüştür. ChatGPT (`TOOL-007`) kullanımı kullanıcı beyanına dayanmaktadır.
+> **Model Notu:** PROMPT 001 – PROMPT 004 ve PROMPT 008 – PROMPT 010 Antigravity ortamında **Gemini 4 Neon (High)** (`TOOL-006`), PROMPT 005 **Claude Opus 5.5 (High)** (`TOOL-008`), PROMPT 006 – PROMPT 007 ise **Gemini 4 Neon (Medium)** (`TOOL-009`) ile yürütülmüştür. ChatGPT (`TOOL-007`) kullanımı kullanıcı beyanına dayanmaktadır.
 
 ---
 
@@ -21,6 +21,7 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 | `PRM-007` (PROMPT 007) | `2026-12-02` | `TOOL-005`, `TOOL-009` | Unity Kurulumu / Dokümantasyon | `REQ-001` – `REQ-004`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `D:\2048` kök dizininde Unity `6000.0.63f1` 2D Built-in proje kurulumu, `Assets/` klasörleri, `MainScene.unity` ve teknik karar/dokümantasyon güncellemeleri | `OUT-030` – `OUT-037` | `Tamamlandı` *(Kanıt `Unity_Project_Setup.png` eklendi)* | `Daily_Logs/2026-12-02_Log.md`, `Evidence/Screenshots/Unity_Project_Setup.png` |
 | `PRM-008` (PROMPT 008) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Dokümantasyon / İlk Commit Hazırlığı | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021`, `SCOPE-001`, `SCOPE-002` | Dokümantasyonun profesyonel dile sadeleştirilmesi, çelişkilerin giderilmesi, `Unity_Project_Setup.png` ve Git ilk commit hazırlık kontrolü | `OUT-038` – `OUT-043` | `Tamamlandı` | `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
 | `PRM-009` (PROMPT 009) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Kapanış / Word Raporu / Yerel Commit | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | Birleştirilmiş 1. Çalışma Günü kapanışı, `Project_Report/1_Gun_Calisma_Raporu.docx` oluşturulması ve ilk yerel Git commit işlemi (push hariç) | `OUT-044` – `OUT-047` | `Tamamlandı` | `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
+| `PRM-010` (PROMPT 010) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Word Rapor Düzeltme & AI Arşiv | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021` | Ana raporun (`Project_Report/1_Gun_Calisma_Raporu.docx`) güncellenmesi, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` oluşturulması ve klasörlerin sadeleştirilmesi | `OUT-048` – `OUT-051` | `Tamamlandı` | `Project_Report/1_Gun_Calisma_Raporu.docx`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `Evidence/Intermediate_Versions/Backup_2026-12-02/` |
 
 ---
 
@@ -374,6 +375,94 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 - **Üretilen Çıktı ID:** `OUT-044` – `OUT-047`
 - **Çıktı Kanıt Dosyaları:** `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Tools_Inventory.md`, `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/AI_Output_Registry.md`, yerel Git commit
 - **Sonuç Değerlendirmesi (Kontrol Notu):** Unity/modül/kanıt doğrulamaları tamamlandı, `Project_Report/1_Gun_Calisma_Raporu.docx` gömülü ekran görüntüsüyle üretildi, tüm kayıtlar eşitlendi ve ilk yerel commit (push yapılmadan) oluşturuldu.
+
+---
+
+### PRM-010 (PROMPT 010): 1. Çalışma Günü Raporu Düzeltmesi ve Ayrı AI Prompt/Çıktı Word Arşivi
+- **Tarih:** `2026-12-02`
+- **Kullanılan AI Aracı:** `TOOL-005` (Antigravity), `TOOL-006` (Gemini 4 Neon (High))
+- **Kategori:** Word Rapor Düzeltme & AI Arşiv
+- **İlgili Görev / Gereksinim:** `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Çalışma alanın: D:\2048. Bu klasör mevcut Unity projemin gerçek kök dizinidir. Başka bir UnityProject klasörü oluşturma ve projeyi başka yere taşıma.
+  >
+  > GÖREVİN:
+  > Mevcut proje dosyalarını ve belgeleri inceleyerek 1. çalışma günü raporunu düzeltmek, uzun AI promptlarını ayrı ve düzenli bir Word arşivine taşımak ve belge düzenini sadeleştirmek. Bunu tek bir bütün iş olarak tamamla. Sadece öneri sunma; dosyaları gerçekten düzenle ve oluştur.
+  >
+  > 1. ÖNCE İNCELE:
+  > - D:\2048 içindeki mevcut klasör ve dosyaları incele.
+  > - Özellikle mevcut 1. çalışma günü Word raporunu, prompt kayıtlarını, AI araç envanterini, AI çıktı kayıtlarını, günlük çalışma kayıtlarını ve Evidence klasörünü kontrol et.
+  > - 100_Oyun_Fikri.docx içindeki proje/ödev gereksinimlerini dikkate al.
+  > - Mevcut belgelerde bulunan gerçek bilgileri esas al. Eksik bilgileri tahmin ederek doldurma.
+  > - Hiçbir mevcut kanıtı, promptu, çıktıyı veya proje dosyasını silme.
+  >
+  > 2. ANA WORD RAPORUNU DÜZELT:
+  > - Mevcut 1. çalışma günü raporunu temel al; sıfırdan ve içerik kaybıyla yeniden yazma.
+  > - Dilini, başlıklarını, tablolarını, sayfa düzenini ve biçimlendirmesini profesyonel hâle getir.
+  > - GitHub push işleminin artık tamamlandığını kullanıcı bildirdi. Git durumunu, commit geçmişini ve remote bağlantısını kontrol et. Push durumunu doğrulayabiliyorsan tamamlandı olarak yaz. Doğrulayamıyorsan kullanıcı beyanına dayandığını açıkça belirt; doğrulanmış gibi gösterme.
+  > - Raporda eski kalan 'push bekleniyor' ifadelerini düzelt.
+  > - Çalışmanın 01–02.12.2026 tarihlerini kapsayan birleştirilmiş ilk çalışma günü olduğunu açıkça belirt. Üç ayrı geliştirme gününün tamamlandığı izlenimini verme.
+  > - Unity 6 LTS 6000.0.63f1, D:\2048 proje kökü, Built-in Render Pipeline, Android ve Windows hedefleri gibi mevcut raporda bulunan bilgileri koru.
+  > - Oyun kodlamasının ve oyun özelliklerinin henüz tamamlanmadığını doğru şekilde belirt. Yapılmamış işleri yapılmış gibi gösterme.
+  > - Ekran görüntüsünü kontrol et. Mevcut ekran görüntüsü Unity klasör yapısını gösteriyor ancak Hierarchy bölümünde MainScene açık olduğunu kanıtlamıyor. Bu nedenle MainScene'in açık olduğunu iddia etme. Yeni ekran görüntüsü alınması gerekiyorsa bunu yapılacak iş olarak belirt; sahte ekran görüntüsü üretme.
+  > - Ana raporda uzun promptların tamamını bulundurma. Promptların ayrı Word arşivinde tutulduğunu belirterek o dosyaya yönlendirme yap.
+  > - Ana raporun sonunda tamamlanan işler, devam eden işler ve sonraki çalışma aşamasını net şekilde listele.
+  > - Düzeltilmiş raporu 'Raporlar/1_Calisma_Gunu_Raporu.docx' konumuna kaydet. Klasör yoksa oluştur. Mevcut raporu önce yedekle; orijinal dosyanın üzerine doğrudan yazma.
+  >
+  > 3. AYRI BİR WORD DOSYASI OLUŞTUR: AI PROMPT VE ÇIKTI ARŞİVİ
+  > Dosya adı: 'AI_Prompt_ve_Cikti_Arsivi.docx'
+  > Konum: 'Dokumantasyon/AI_Prompt_ve_Cikti_Arsivi.docx'
+  > Klasör yoksa oluştur.
+  >
+  > Bu Word belgesini profesyonel ve kolay incelenebilir biçimde hazırla. Her prompt için mümkün olduğunca şu bilgileri kullan:
+  > - Prompt numarası (PRM-001, PRM-002 gibi mevcut numaralandırmayı koru).
+  > - Kullanım tarihi.
+  > - Kullanılan AI aracı ve model (biliniyorsa).
+  > - Promptun hangi amaçla verildiği.
+  > - Promptun TAM METNİ.
+  > - AI aracının ürettiği çıktı veya çıktının özeti.
+  > - Kullanıcının yaptığı düzenlemeler ve sonuca ilişkin notlar (kaynaklarda varsa).
+  > - İlgili dosya, ekran görüntüsü veya kanıtın konumu.
+  >
+  > ÖNEMLİ PROMPT KURALLARI:
+  > - Mevcut Markdown dosyalarında, günlük kayıtlarda veya diğer belgelerde tam metni bulunan promptları eksiksiz şekilde Word arşivine aktar. Uzun olmaları sorun değil; kısaltma ve özetleme yapma.
+  > - Prompt metinlerini yeniden yazma, iyileştirme veya anlamını değiştirme. Orijinal metni koru.
+  > - Yalnızca numarası veya kısa açıklaması bulunan ancak tam metni bulunmayan promptları uydurarak tamamlama. Bunları 'Tam prompt metni mevcut kayıtlarda bulunamadı' şeklinde işaretle ve hangi bilginin eksik olduğunu belirt.
+  > - Bir promptun çıktısı mevcut değilse çıktı uydurma; 'Çıktı kaydı bulunamadı' yaz.
+  > - Aynı prompt farklı belgelerde tekrar ediyorsa gereksiz kopyalar oluşturma; tek kayıt altında kaynaklarını belirt.
+  > - Promptların sıralamasını ve mevcut PRM numaralarını koru.
+  > - Belgenin başına içindekiler/indeks niteliğinde bir liste ekle.
+  > - Her promptu yeni bir başlık altında, kolay okunacak biçimde düzenle. Çok uzun promptlarda sayfa taşmalarını ve başlıkların bölünmesini önle.
+  >
+  > 4. BELGE VE KLASÖR DÜZENİNİ KONTROL ET:
+  > - README, Assets, Packages, ProjectSettings, Evidence, Test_Reports, prompt kayıtları ve AI araç/çıktı kayıtları gibi proje açısından gerekli dosyaları koru.
+  > - Birbirini tekrar eden günlük Markdown kayıtları varsa içeriklerini kaybetmeden düzenli bir yapıya getir. Önemli tarihleri, promptları, çıktıları ve kanıt bağlantılarını silme.
+  > - Sadece gereksiz tekrarları azalt. Kullanılan AI araçlarının, promptların, çıktıların, değişikliklerin ve testlerin izlenebilirliğini koru.
+  > - Unity'nin gerekli proje dosyalarına dokunma. Library, Temp, Logs gibi Unity tarafından oluşturulan klasörleri elle silme veya projeyi bozacak bir temizlik yapma.
+  > - Dosyaları taşımadan önce referanslarını kontrol et. Kanıt dosyalarının konumlarını yanlış hâle getirme.
+  >
+  > 5. SON KONTROL:
+  > - Oluşturduğun iki Word dosyasını tekrar açıp kontrol et. Bozuk dosya, boş sayfa, kesilmiş tablo, eksik metin veya okunmayan biçimlendirme bırakma.
+  > - Ana rapordaki bilgilerle prompt arşivindeki kayıtların tutarlı olmasını sağla.
+  > - Kaynaklarda bulunmayan tarih, model, prompt, çıktı, ekran görüntüsü, test veya Git işlemi uydurma.
+  > - Henüz yapılmamış oyun özelliklerini tamamlanmış gibi raporlama.
+  > - Mevcut orijinal dosyaları yedekle ve yedeklerin konumunu bildir.
+  >
+  > 6. İŞ BİTİMİ RAPORU:
+  > İşlem tamamlandığında bana kısa ve net bir sonuç raporu ver:
+  > - Düzeltilen ana Word raporunun tam konumu.
+  > - Oluşturulan AI Prompt ve Çıktı Arşivi Word dosyasının tam konumu.
+  > - Kaç promptun tam metninin bulunduğu ve arşive aktarıldığı.
+  > - Kaç promptun tam metninin mevcut kayıtlarda bulunamadığı.
+  > - Hangi belgelerin düzenlendiği ve hangilerinin korunduğu.
+  > - GitHub push durumunun nasıl doğrulandığı veya neden doğrulanamadığı.
+  > - Benden beklenen varsa eksik kanıtlar veya manuel işlemler.
+  >
+  > ÇALIŞMA ALANI: D:\2048
+  > Bu işlem sırasında Unity projesinin kendisini değiştirme; yalnızca gerekli belge ve kayıt düzenlemelerini yap. Önce incele, sonra yedekle, ardından düzenle ve son olarak Word dosyalarını kontrol et. İşlemi yarıda bırakma ve yalnızca yapılacaklar listesi sunmakla yetinme.
+- **Üretilen Çıktı ID:** `OUT-048` – `OUT-051`
+- **Çıktı Kanıt Dosyaları:** `Project_Report/1_Gun_Calisma_Raporu.docx`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `Evidence/Intermediate_Versions/Backup_2026-12-02/`
+- **Sonuç Değerlendirmesi (Kontrol Notu):** Orijinal dosyalar yedeklendi; düzeltilmiş ana rapor doğrudan `Project_Report/1_Gun_Calisma_Raporu.docx`, prompt arşivi ise `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` konumuna yerleştirilerek tekrarlı klasörler (`Dokumantasyon/`, `Raporlar/`) temizlendi.
 
 ---
 

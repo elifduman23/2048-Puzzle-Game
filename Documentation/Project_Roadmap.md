@@ -22,7 +22,7 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-004` | Unity projesinin oluşturulması ve GitHub deposu ile senkronize edilmesi | `REQ-020` | `Devam Ediyor` (Yerel Unity `6000.0.63f1` 2D Built-in kurulumu, `Assets/` klasörleri, `MainScene.unity`, `Unity_Project_Setup.png`, `1_Gun_Calisma_Raporu.docx` ve ilk yerel Git commit tamamlandı; yalnızca GitHub push onayı bekliyor) | `ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/MainScene.unity`, `Evidence/Screenshots/Unity_Project_Setup.png`, `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md` |
+| `TASK-004` | Unity projesinin oluşturulması ve GitHub deposu ile senkronize edilmesi | `REQ-020` | `Tamamlandı` (02.12.2026 — Unity `6000.0.63f1` 2D Built-in kurulumu, 10 `Assets/` klasörü, `MainScene.unity` ve ilk commit `84e0106` GitHub `origin/main` dalına gönderilip doğrulandı. *Not:* Mevcut `Unity_Project_Setup.png` Hierarchy'de `Untitled` gösterdiği için `MainScene.unity` açık yeni ekran görüntüsü alınması önerilir.) | `ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/MainScene.unity`, `Evidence/Screenshots/Unity_Project_Setup.png`, `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md` |
 | `TASK-005` | Android ve Windows/PC ekran çözünürlüğü/ölçekleme temel yapılandırmasının kurulması | `SCOPE-001`, `SCOPE-002` | `Başlanmadı` | `Documentation/Technical_Decisions.md`, `Evidence/Screenshots/Canvas_Setup.png` |
 
 ---

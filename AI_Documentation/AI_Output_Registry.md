@@ -2,7 +2,7 @@
 
 Bu belge, yapay zekâ araçlarından elde edilen tüm çıktıları kayıt altına alır ve proje/kanıt dosyalarıyla eşleştirir (`REQ-004`, `REQ-006`, `REQ-008`).
 
-> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026, `PRM-001` – `PRM-009`) kapsamındaki dokümantasyon, Unity proje kurulumu ve `1_Gun_Calisma_Raporu.docx` çıktıları kaydedilmiştir (`OUT-001` – `OUT-047`). Henüz 2048 oyun kodu, görsel veya ses çıktısı üretilmemiştir.
+> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026, `PRM-001` – `PRM-010`) kapsamındaki dokümantasyon, Unity proje kurulumu, düzeltilmiş ana Word raporu (`Project_Report/1_Gun_Calisma_Raporu.docx`) ve ayrı AI Prompt/Çıktı Word arşivi (`AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`) kaydedilmiştir (`OUT-001` – `OUT-051`). Henüz 2048 oyun kodu, görsel veya ses çıktısı üretilmemiştir.
 
 > **Model Notu:** `TOOL-006` = Gemini 4 Neon (High) (Antigravity ortamında). Önceki kayıtlarda bu araç yanlışlıkla "Claude" olarak geçiyordu; PROMPT 005 ile düzeltildi.
 
@@ -58,7 +58,11 @@ Bu belge, yapay zekâ araçlarından elde edilen tüm çıktıları kayıt altı
 | `OUT-044` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-009` | Word Raporu (`.docx`) | `Project_Report/1_Gun_Calisma_Raporu.docx` (Birleştirilmiş 1. Çalışma Günü raporu + gömülü `Unity_Project_Setup.png`) | Geliştirici Onayı Bekliyor | Kabul (İlk Sürüm) | `REQ-001`, `REQ-020` |
 | `OUT-045` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-009` | Dokümantasyon (AI Kaydı) | `AI_Documentation/Prompt_Archive.md` (`PRM-009`), `AI_Tools_Inventory.md` (`TOOL-006`), `AI_Output_Registry.md` (`OUT-044` – `OUT-047`) | Geliştirici Onayı Bekliyor | Kabul (Güncel) | `REQ-002`, `REQ-003`, `REQ-004` |
 | `OUT-046` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-009` | Dokümantasyon (Günlük) | `Daily_Logs/2026-12-02_Log.md` (Birleştirilmiş 1. Çalışma Günü kapanışı — Adım 8 / `PRM-009` ve yerel commit kaydı) | Geliştirici Onayı Bekliyor | Kabul (Güncel) | `REQ-001` |
-| `OUT-047` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-009` | Dokümantasyon (Tutarlılık) | `Documentation/Requirements_Checklist.md`, `Documentation/Project_Roadmap.md`, `README.md` (`1_Gun_Calisma_Raporu.docx`, `PRM-009`, `OUT-047` ve yerel commit notu) | Geliştirici Onayı Bekliyor | Kabul (Güncel) | `REQ-001` – `REQ-004`, `REQ-020` |
+| `OUT-047` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-009` | Dokümantasyon (Tutarlılık) | `Documentation/Requirements_Checklist.md`, `Documentation/Project_Roadmap.md`, `README.md` (`1_Gun_Calisma_Raporu.docx`, `PRM-009`, `OUT-047` ve yerel commit notu) | Kontrol Edildi | Düzenlendi (`OUT-051`) | `REQ-001` – `REQ-004`, `REQ-020` |
+| `OUT-048` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-010` | Yedekleme | `Evidence/Intermediate_Versions/Backup_2026-12-02/` (orijinal `1_Gun_Calisma_Raporu.docx` ve 8 Markdown dosyasının düzenleme öncesi yedekleri) | Doğrulandı | Kabul | `REQ-005` |
+| `OUT-049` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-010` | Word Raporu (`.docx`) | `Project_Report/1_Gun_Calisma_Raporu.docx` (düzeltilmiş ana rapor: doğrulanmış GitHub push `84e0106`, `MainScene` ekran görüntüsü doğruluk notu, ayrı prompt arşivi yönlendirmesi) | Doğrulandı (tekrar açılarak kontrol edildi) | Kabul (Güncel Ana Rapor) | `REQ-001`, `REQ-020` |
+| `OUT-050` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-010` | Word Arşivi (`.docx`) | `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` (`PRM-001` – `PRM-010` değiştirilmemiş tam metinleri + 3 eksik ön talep kaydı + indeks tablosu) | Doğrulandı (tekrar açılarak kontrol edildi) | Kabul (Güncel Arşiv) | `REQ-003`, `REQ-004` |
+| `OUT-051` | `2026-12-02` | `TOOL-005`, `TOOL-006` | `PRM-010` | Dokümantasyon (Tutarlılık) | `README.md`, `AI_Documentation/Prompt_Archive.md`, `AI_Tools_Inventory.md`, `AI_Output_Registry.md`, `Daily_Logs/2026-12-02_Log.md`, `Documentation/Project_Roadmap.md`, `Requirements_Checklist.md` | Geliştirici Onayı Bekliyor | Kabul (Güncel) | `REQ-001` – `REQ-004`, `REQ-020` |
 
 ---
 
@@ -67,7 +71,7 @@ Bu belge, yapay zekâ araçlarından elde edilen tüm çıktıları kayıt altı
 | Klasör | Kullanım Amacı | 01.12.2026 İtibarıyla Durum |
 | :--- | :--- | :--- |
 | `Evidence/Original_AI_Outputs/` | AI araçlarının ürettiği **ilk, hiç düzenlenmemiş** çıktıların (C# kodu, görsel, ses efekti, müzik, gerekirse doküman taslakları) saklanacağı klasördür (`REQ-004`). | Boş (yalnızca `.gitkeep`). Henüz ham çıktı dosyası kaydedilmemiştir. |
-| `Evidence/Intermediate_Versions/` | AI çıktısı ile son hâli arasındaki **ara/düzenlenmiş sürümlerin** (öğrencinin düzelttiği kod veya asset revizyonları) saklanacağı klasördür (`REQ-005`). | Boş (yalnızca `.gitkeep`). Henüz ara sürüm kaydedilmemiştir. |
+| `Evidence/Intermediate_Versions/` | AI çıktısı ile son hâli arasındaki **ara/düzenlenmiş sürümlerin** (kod/asset revizyonları ve belge yedekleri) saklanacağı klasördür (`REQ-005`). | `Backup_2026-12-02/` altında 9 orijinal belge yedeği mevcut; oyun kodu/asset ara sürümü henüz yok. |
 
 > **Not:** `PRM-001` – `PRM-003` dokümantasyon çıktıları doğrudan proje dosyalarına yazılmıştır; bu dosyaların ayrı ham kopyaları `Evidence/Original_AI_Outputs/` klasörüne kaydedilmemiştir. `PRM-002` öncesindeki `Requirements_Checklist.md` ve `Project_Roadmap.md` ilk sürümleri de ayrıca saklanmamıştır (henüz Git commit'i yoktur). Bu çıktıların kaydı yalnızca Antigravity konuşma geçmişinde bulunmaktadır ve proje deposuna kopyalanmamıştır.
 
