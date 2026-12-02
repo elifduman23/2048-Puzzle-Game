@@ -136,3 +136,8 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local Word reports and backups
+*.docx
+~$*
+Evidence/Intermediate_Versions/Backup_*/
