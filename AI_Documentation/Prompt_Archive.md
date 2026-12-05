@@ -26,7 +26,8 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 | `PRM-012` (PROMPT 012) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 3. Gün Premium Dark Theme & Menüler | `REQ-010`, `REQ-011`, `REQ-012`, `REQ-013`, `REQ-016` | Premium koyu tema, 9-slice yuvarlatılmış UI, Ana Menü, Ayarlar (`PlayerPrefs`), Pause (`Time.timeScale`), ekran geçişleri, 22/22 test ve `Project_Report/3_Gun_Calisma_Raporu.docx` | `OUT-055`, `OUT-056` | `Tamamlandı` *(GitHub `35772fa`, canlı Play Mode doğrulandı)* | `Assets/Scripts/`, `Assets/Art/`, `Project_Report/3_Gun_Calisma_Raporu.docx` |
 | `PRM-013` (PROMPT 013) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 4. Gün Animasyon, Ses Altyapısı & Polish | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018`, `REQ-019` | Taş animasyonları (spawn/slide/merge), Victory görsel efekti, buton geri bildirimi, `AudioFeedbackHook` + `AudioSource` entegrasyonu, ücretsiz AI ses/müzik araştırması, 32/32 test ve `4_Gun_Calisma_Raporu.docx` | `OUT-057` – `OUT-060` | `Devam Ediyor` *(Kod & 32/32 test tamamlandı; harici AI ses dosyaları kullanıcıdan bekleniyor)* | `Assets/Scripts/`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
 | `PRM-014` (PROMPT 014) | `2026-12-05` | `TOOL-003`, `TOOL-004` | 4. Gün Harici AI SFX & Müzik Üretim Promptları | `REQ-003`, `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018` | 6 özgün SFX ve 1 döngüsel koyu tema arka plan müziği için ücretsiz AI araçlarına hazır kopyala-yapıştır üretim prompt seti | `OUT-061` (`AST-005`, `AST-006`) | `Tamamlandı` (`7/7` dosya üretildi) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
-| `PRM-015` (PROMPT 015) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Gerçek Ses/Müzik Bağlama & Doğrulama | `REQ-008`, `REQ-011`, `REQ-017`, `REQ-018` | `Assets/Audio/SFX` (6 SFX) ve `Assets/Audio/Music` (1 BGM) gerçek `.wav` dosyalarının mevcut `AudioFeedbackHook.cs` ile `MainScene.unity`'ye bağlanması, `GameSettings` & Pause ducking doğrulaması (`33/33` test) ve `5_Gun_Calisma_Raporu.docx` | `OUT-061` – `OUT-063` | `Tamamlandı` *(Canlı dinleme & Android cihaz testi bekliyor)* | `Assets/Scenes/MainScene.unity`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
+| `PRM-015` (PROMPT 015) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Gerçek Ses/Müzik Bağlama & Doğrulama | `REQ-008`, `REQ-011`, `REQ-017`, `REQ-018` | `Assets/Audio/SFX` (6 SFX) ve `Assets/Audio/Music` (1 BGM) gerçek `.wav` dosyalarının mevcut `AudioFeedbackHook.cs` ile `MainScene.unity`'ye bağlanması, `GameSettings` & Pause ducking doğrulaması (`33/33` test) ve `5_Gun_Calisma_Raporu.docx` | `OUT-061` – `OUT-063` | `Tamamlandı` (`8c9f65e`) | `Assets/Scenes/MainScene.unity`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
+| `PRM-016` (PROMPT 016) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Teknik Denetim & Kapanış | `REQ-002`, `REQ-004`, `REQ-008`, `REQ-017`, `REQ-018` | 5. gün ses/GUID/import doğrulaması, `CHG-005` (`UnPause()`), `33/33` test tekrarı, 10 başlıklı `5_Gun_Calisma_Raporu.docx`, `Day5_Unity_Audio_Folders.png` ve doküman eşitlemesi | `OUT-062`, `OUT-063` | `Tamamlandı` (`201575b`) | `Assets/Scripts/Audio/AudioFeedbackHook.cs`, `Evidence/Screenshots/Day5_Unity_Audio_Folders.png`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
 
 ---
 
@@ -528,7 +529,36 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
   > 5_Gun_Calisma_Raporu.docx oluştur. Ekran görüntülerini rapora ekle. Önceki raporları değiştirme.
   > Git commit veya push yapma. Sonunda eksikleri ve test sonuçlarını bildir.
 - **Üretilen Çıktı ID:** `OUT-061` – `OUT-063`
-- **Sonuç Değerlendirmesi:** Mevcut `AudioFeedbackHook.cs` korunarak `7/7` gerçek `.wav` dosyası mobil uyumlu import ayarlarıyla `MainScene.unity` içine bağlandı; `33/33` otomatik test (`T33` dahil) `0` hata/uyarı ile geçti; `5_Gun_Calisma_Raporu.docx` oluşturuldu.
+- **Sonuç Değerlendirmesi:** Mevcut `AudioFeedbackHook.cs` korunarak `7/7` gerçek `.wav` dosyası mobil uyumlu import ayarlarıyla `MainScene.unity` içine bağlandı; `33/33` otomatik test (`T33` dahil) `0` hata/uyarı ile geçti; `5_Gun_Calisma_Raporu.docx` oluşturuldu (`8c9f65e`).
+
+---
+
+### PRM-016 (PROMPT 016): 5. Gün Kapsamlı Teknik Doğrulama, 10 Başlıklı Rapor ve Kapanış
+- **Tarih:** `2026-12-05`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Teknik Denetim / Doğrulama / Raporlama
+- **İlgili Görev / Gereksinim:** `TASK-018` / `REQ-002`, `REQ-004`, `REQ-008`, `REQ-017`, `REQ-018`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Sen bu Unity 2048 projesinin kıdemli Unity geliştiricisi ve teknik proje sorumlususun.
+  >
+  > Proje dizini: D:\2048
+  >
+  > Şu anda yalnızca 5. günü tamamlamaya odaklan. 6. güne veya sonraki günlere geçme.
+  > 1. Önce mevcut durumu incele
+  > - Unity projesini, klasör yapısını ve mevcut sahneleri incele.
+  > - 5_Gun_Calisma_Raporu.docx dosyasını kontrol et.
+  > - AI_Tools_Inventory.md ve Asset_Generation_Log.md dosyalarını kontrol et.
+  > - Assets/Audio/SFX ve Assets/Audio/Music klasörlerini incele.
+  > - Ses dosyalarının Unity tarafından tanındığını, doğru formatta olduğunu ve eksik dosya bulunmadığını kontrol et.
+  > - Önceki günlerin raporlarını ve çalışan sistemlerini değiştirme.
+  > 2. Ses sistemini eksiksiz doğrula (6 SFX + 1 BGM, AudioSource/AudioFeedbackHook, olaylar, ayarlar, Pause ducking, tutarlılık).
+  > 3. Testleri çalıştır (tüm otomatik testler, Console hataları, gerçek Play Mode akışı, regresyon).
+  > 4. Kanıt ve ekran görüntüleri (ElevenLabs, Unity Audio klasörleri, Audio Inspector, Play Mode).
+  > 5. 5_Gun_Calisma_Raporu.docx dosyasını istenen 10 başlıkla eksiksiz tamamla; AI_Tools_Inventory.md ve Asset_Generation_Log.md kayıtlarını güncelle.
+  > 6. Proje güvenliği: çalışan mekanikleri bozma, 6. güne geçme, önceki raporları değiştirme, yedek al, commit/push yapma.
+  > 7. 8 maddelik sonuç raporu sun.
+- **Üretilen Çıktı ID:** `OUT-062`, `OUT-063`
+- **Sonuç Değerlendirmesi:** 7/7 GUID doğrulaması yapıldı, `CHG-005` (`UnPause()` + `Start()` + doküman tutarlılığı) uygulandı, `33/33` test geçti, `Day5_Unity_Audio_Folders.png` ve Play Mode dinleme teyidi eklendi, 10 başlıklı `5_Gun_Calisma_Raporu.docx` tamamlandı ve `201575b` ile GitHub'a gönderildi.
 
 ---
 
