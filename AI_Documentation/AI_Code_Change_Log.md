@@ -2,7 +2,7 @@
 
 Bu belge, yapay zekâ tarafından üretilen kodlarda öğrenci tarafından yapılan her türlü düzeltme, iyileştirme, hata giderme ve uyarlama işlemini kanıtlarıyla birlikte takip eder (`REQ-005`, `REQ-008`).
 
-> **Durum:** `Başlanmadı` — Bu aşamada hiçbir oyun kodu yazılmamıştır.
+> **Durum:** `Devam Ediyor` — 03.12.2026 tarihinde 2048 temel oyun scriptleri oluşturuldu ve ilk derleme hatası (`CHG-001`) düzeltildi.
 
 ---
 
@@ -10,7 +10,8 @@ Bu belge, yapay zekâ tarafından üretilen kodlarda öğrenci tarafından yapı
 
 | Değişiklik ID | Tarih | Hedef Kod Dosyası | İlgili Çıktı ID (`OUT-XXX`) | Değişiklik Türü (Hata Düzeltme / Uyarlama / İyileştirme) | Kısa Açıklama | Ara Sürüm Kanıtı (`Intermediate_Versions`) | Durum |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `CHG-001` | - | - | - | *(İlk AI kodu düzenlendiğinde doldurulacak)* | - | `Evidence/Intermediate_Versions/` | `Başlanmadı` |
+| `CHG-001` | `2026-12-03` | `Assets/Scripts/Input/InputHandler.cs`, `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs` | `OUT-052`, `OUT-053` | Hata Düzeltme (`CS0104`) | `Puzzle2048.Core.MoveDirection` ile `UnityEngine.EventSystems.MoveDirection` ad çakışması `using MoveDirection = Puzzle2048.Core.MoveDirection;` ile çözüldü. | Unity derleme günlüğü (`Logs/day2_build_and_test2.log`, `EXIT_CODE=0`) | `Tamamlandı` |
+| `CHG-002` | `2026-12-05` | `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs`, `Assets/Scenes/MainScene.unity` | `OUT-053` | Hata Düzeltme (`HATA-01` & `HATA-02`) | PC 16:9 dikey UI taşması için `CanvasScaler` → `Expand` (`960×1340`) yapıldı; `GameOverPanel` ve `VictoryPanel` `GridLayoutGroup` etkisinden kurtarılarak `GameContainer` altında `900×900` kardeş nesneye taşındı; `T13`–`T14` regresyon testleri eklendi. | Unity test günlüğü (`Logs/day2_ui_fix_test.log`, `PASSED=14/14`, `EXIT_CODE=0`) | `Tamamlandı` |
 
 ---
 
