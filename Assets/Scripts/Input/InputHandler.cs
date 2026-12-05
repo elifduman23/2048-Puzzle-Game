@@ -17,13 +17,30 @@ namespace Puzzle2048.Input
         private int _activeFingerId = -1;
         private Vector2 _touchStartPosition;
         private bool _swipeConsumed;
+        private bool _inputEnabled = true;
 
         public event Action<MoveDirection> OnMoveRequested;
 
         public float MinSwipeDistancePixels => minSwipeDistancePixels;
+        public bool IsInputEnabled => _inputEnabled;
+
+        public void SetInputEnabled(bool enabled)
+        {
+            _inputEnabled = enabled;
+            if (!enabled)
+            {
+                _activeFingerId = -1;
+                _swipeConsumed = false;
+            }
+        }
 
         private void Update()
         {
+            if (!_inputEnabled)
+            {
+                return;
+            }
+
             if (TryReadKeyboard(out MoveDirection keyDirection))
             {
                 OnMoveRequested?.Invoke(keyDirection);

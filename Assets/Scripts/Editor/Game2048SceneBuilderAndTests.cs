@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System;
+using System.IO;
+using Puzzle2048.Audio;
 using Puzzle2048.Core;
 using Puzzle2048.Input;
 using Puzzle2048.UI;
@@ -16,6 +18,11 @@ namespace Puzzle2048.Editor
     public static class Game2048SceneBuilderAndTests
     {
         private const string MainScenePath = "Assets/Scenes/MainScene.unity";
+        private const string ArtFolderPath = "Assets/Art";
+        private const string CardSpritePath = "Assets/Art/UI_RoundedCard_32.png";
+        private const string TileSpritePath = "Assets/Art/UI_RoundedTile_20.png";
+        private const string PillSpritePath = "Assets/Art/UI_RoundedPill_64.png";
+        private const string OutlineSpritePath = "Assets/Art/UI_RoundedOutline_32.png";
 
         [MenuItem("Tools/2048/Build MainScene and Run Tests")]
         public static void BuildSceneAndRunTests()
@@ -36,8 +43,32 @@ namespace Puzzle2048.Editor
             }
         }
 
+        [MenuItem("Tools/2048/Capture Day 3 Verification Screenshots")]
+        public static void CaptureDay3Screenshots()
+        {
+            try
+            {
+                CaptureAllDay3Screens();
+                Debug.Log("[2048_VERIFY] SCREENSHOTS_CAPTURED_OK");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_VERIFY] SCREENSHOT_FAILED: {ex}");
+                if (Application.isBatchMode)
+                {
+                    EditorApplication.Exit(1);
+                }
+            }
+        }
+
         public static void BuildAndSaveMainScene()
         {
+            EnsureRoundedSprites(
+                out Sprite cardSprite,
+                out Sprite tileSprite,
+                out Sprite pillSprite,
+                out Sprite outlineSprite);
+
             Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
             // Clear existing root objects except Main Camera
@@ -67,7 +98,7 @@ namespace Puzzle2048.Editor
             mainCam.orthographic = true;
             mainCam.orthographicSize = 5f;
             mainCam.clearFlags = CameraClearFlags.SolidColor;
-            mainCam.backgroundColor = HexColor(0xFA, 0xF8, 0xEF);
+            mainCam.backgroundColor = UIThemePalette.BackgroundDark;
 
             Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -76,10 +107,11 @@ namespace Puzzle2048.Editor
             eventSystemObj.AddComponent<EventSystem>();
             eventSystemObj.AddComponent<StandaloneInputModule>();
 
-            // Root Canvas (responsive for both Windows 16:9 and Android 9:16)
+            // Root Canvas (responsive Expand scaling for both 16:9 PC and 9:16 Mobile)
             GameObject canvasObj = new GameObject("GameCanvas");
             Canvas canvas = canvasObj.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.pixelPerfect = false;
 
             CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -88,13 +120,26 @@ namespace Puzzle2048.Editor
 
             canvasObj.AddComponent<GraphicRaycaster>();
 
-            // Fullscreen Background
+            // Fullscreen Premium Dark Background
             GameObject bgObj = CreateUIObject("Background", canvasObj.transform);
             StretchFull(bgObj.GetComponent<RectTransform>());
             Image bgImg = bgObj.AddComponent<Image>();
-            bgImg.color = HexColor(0xFA, 0xF8, 0xEF);
+            bgImg.color = UIThemePalette.BackgroundDark;
 
-            // Centered Play Container (fixed clean square-friendly width so both PC and Android look great)
+            // Subtle ambient top accent glow bar
+            GameObject topAccent = CreateUIObject("TopAccentStrip", bgObj.transform);
+            RectTransform topAccentRt = topAccent.GetComponent<RectTransform>();
+            topAccentRt.anchorMin = new Vector2(0f, 1f);
+            topAccentRt.anchorMax = new Vector2(1f, 1f);
+            topAccentRt.pivot = new Vector2(0.5f, 1f);
+            topAccentRt.sizeDelta = new Vector2(0f, 6f);
+            topAccentRt.anchoredPosition = Vector2.zero;
+            Image topAccentImg = topAccent.AddComponent<Image>();
+            topAccentImg.color = UIThemePalette.AccentGold;
+
+            // =====================================================================
+            // 1. GAMEPLAY CONTAINER (920x1280 centered)
+            // =====================================================================
             GameObject containerObj = CreateUIObject("GameContainer", canvasObj.transform);
             RectTransform containerRect = containerObj.GetComponent<RectTransform>();
             containerRect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -109,39 +154,65 @@ namespace Puzzle2048.Editor
             headerRect.anchorMin = new Vector2(0f, 1f);
             headerRect.anchorMax = new Vector2(1f, 1f);
             headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.sizeDelta = new Vector2(0f, 260f);
+            headerRect.sizeDelta = new Vector2(0f, 265f);
             headerRect.anchoredPosition = new Vector2(0f, -20f);
 
-            // Title "2048"
-            Text titleText = CreateText("TitleText", headerObj.transform, uiFont, "2048", 96, FontStyle.Bold, HexColor(0x77, 0x6E, 0x65), TextAnchor.MiddleLeft);
+            // Title "2048" with warm golden styling
+            Text titleText = CreateText("TitleText", headerObj.transform, uiFont, "2048", 92, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleLeft);
             RectTransform titleRect = titleText.GetComponent<RectTransform>();
-            titleRect.anchorMin = new Vector2(0f, 0.45f);
-            titleRect.anchorMax = new Vector2(0.45f, 1f);
-            titleRect.offsetMin = new Vector2(10f, 0f);
+            titleRect.anchorMin = new Vector2(0f, 0.48f);
+            titleRect.anchorMax = new Vector2(0.46f, 1f);
+            titleRect.offsetMin = new Vector2(12f, 0f);
             titleRect.offsetMax = Vector2.zero;
 
-            // Score Box
-            Text scoreValueText = CreateScoreBox("ScoreBox", headerObj.transform, uiFont, "SKOR", new Vector2(210f, 120f), new Vector2(-235f, -15f));
-            // Best Score Box
-            Text bestScoreValueText = CreateScoreBox("BestScoreBox", headerObj.transform, uiFont, "EN İYİ", new Vector2(210f, 120f), new Vector2(-10f, -15f));
+            // Score & Best Score rounded cards
+            Text scoreValueText = CreateScoreBox("ScoreBox", headerObj.transform, uiFont, tileSprite, outlineSprite, "SKOR", UIThemePalette.TextPrimary, new Vector2(204f, 118f), new Vector2(-228f, -12f));
+            Text bestScoreValueText = CreateScoreBox("BestScoreBox", headerObj.transform, uiFont, tileSprite, outlineSprite, "EN İYİ", UIThemePalette.AccentGoldLight, new Vector2(204f, 118f), new Vector2(-10f, -12f));
 
             // Controls hint
-            Text hintText = CreateText("ControlsHint", headerObj.transform, uiFont, "Yön tuşları / WASD veya kaydırarak oyna", 28, FontStyle.Normal, HexColor(0x77, 0x6E, 0x65), TextAnchor.MiddleLeft);
+            Text hintText = CreateText("ControlsHint", headerObj.transform, uiFont, "Ok tuşları / WASD veya kaydır", 26, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
             RectTransform hintRect = hintText.GetComponent<RectTransform>();
             hintRect.anchorMin = new Vector2(0f, 0f);
-            hintRect.anchorMax = new Vector2(0.68f, 0.38f);
-            hintRect.offsetMin = new Vector2(10f, 0f);
+            hintRect.anchorMax = new Vector2(0.50f, 0.40f);
+            hintRect.offsetMin = new Vector2(12f, 8f);
             hintRect.offsetMax = Vector2.zero;
 
-            // Top Restart Button
-            Button restartBtn = CreateButton("RestartButton", headerObj.transform, uiFont, "YENİ OYUN", new Vector2(240f, 76f), HexColor(0x8F, 0x7A, 0x66), Color.white, 30);
+            // Top Restart Button (Dark Slate Rounded)
+            Button restartBtn = CreateRoundedButton(
+                "RestartButton",
+                headerObj.transform,
+                uiFont,
+                tileSprite,
+                "YENİ OYUN",
+                new Vector2(210f, 76f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                28);
             RectTransform restartRect = restartBtn.GetComponent<RectTransform>();
             restartRect.anchorMin = new Vector2(1f, 0f);
             restartRect.anchorMax = new Vector2(1f, 0f);
             restartRect.pivot = new Vector2(1f, 0f);
-            restartRect.anchoredPosition = new Vector2(-10f, 12f);
+            restartRect.anchoredPosition = new Vector2(-224f, 14f);
+            AddOutlineDecoration(restartBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
-            // 4x4 Board Panel (900x900 square)
+            // Top Pause Button (Amber Gold Rounded)
+            Button pauseBtn = CreateRoundedButton(
+                "PauseButton",
+                headerObj.transform,
+                uiFont,
+                tileSprite,
+                "||  DURAKLAT",
+                new Vector2(200f, 76f),
+                UIThemePalette.AccentGold,
+                UIThemePalette.TextOnGold,
+                27);
+            RectTransform pauseRect = pauseBtn.GetComponent<RectTransform>();
+            pauseRect.anchorMin = new Vector2(1f, 0f);
+            pauseRect.anchorMax = new Vector2(1f, 0f);
+            pauseRect.pivot = new Vector2(1f, 0f);
+            pauseRect.anchoredPosition = new Vector2(-10f, 14f);
+
+            // 4x4 Board Panel (900x900 rounded square)
             GameObject boardObj = CreateUIObject("BoardPanel", containerObj.transform);
             RectTransform boardRect = boardObj.GetComponent<RectTransform>();
             boardRect.anchorMin = new Vector2(0.5f, 0f);
@@ -151,7 +222,9 @@ namespace Puzzle2048.Editor
             boardRect.anchoredPosition = new Vector2(0f, 40f);
 
             Image boardImg = boardObj.AddComponent<Image>();
-            boardImg.color = HexColor(0xBB, 0xAD, 0xA0);
+            boardImg.sprite = cardSprite;
+            boardImg.type = Image.Type.Sliced;
+            boardImg.color = UIThemePalette.BoardBackdrop;
 
             GridLayoutGroup grid = boardObj.AddComponent<GridLayoutGroup>();
             grid.padding = new RectOffset(24, 24, 24, 24);
@@ -171,6 +244,8 @@ namespace Puzzle2048.Editor
 
                 GameObject cellObj = CreateUIObject($"Cell_{row}_{col}", boardObj.transform);
                 Image cellBg = cellObj.AddComponent<Image>();
+                cellBg.sprite = tileSprite;
+                cellBg.type = Image.Type.Sliced;
                 cellBg.color = TileVisualStyle.GetBackgroundColor(0);
 
                 Text cellLabel = CreateText("ValueText", cellObj.transform, uiFont, string.Empty, 68, FontStyle.Bold, TileVisualStyle.GetTextColor(2), TextAnchor.MiddleCenter);
@@ -181,44 +256,305 @@ namespace Puzzle2048.Editor
                 cellViews[i] = cellView;
             }
 
-            // Game Over Overlay Panel (sibling of BoardPanel under GameContainer so GridLayoutGroup never resizes it)
+            // Game Over Overlay Panel (sibling of BoardPanel under GameContainer — HATA-02 guard)
             GameObject gameOverPanel = CreateBoardOverlayPanel(
                 "GameOverPanel",
                 containerObj.transform,
                 uiFont,
-                new Color(0.93f, 0.89f, 0.85f, 0.94f),
+                cardSprite,
+                outlineSprite,
+                UIThemePalette.BoardOverlayDark,
+                UIThemePalette.DividerLine,
                 "OYUN BİTTİ",
-                HexColor(0x77, 0x6E, 0x65),
+                UIThemePalette.TextPrimary,
                 out Text gameOverScoreText);
 
-            Button goRestartBtn = CreateButton("GameOverRestartButton", gameOverPanel.transform, uiFont, "TEKRAR OYNA", new Vector2(320f, 90f), HexColor(0x8F, 0x7A, 0x66), Color.white, 34);
+            Button goRestartBtn = CreateRoundedButton(
+                "GameOverRestartButton",
+                gameOverPanel.transform,
+                uiFont,
+                tileSprite,
+                "TEKRAR OYNA",
+                new Vector2(360f, 92f),
+                UIThemePalette.AccentGold,
+                UIThemePalette.TextOnGold,
+                34);
             goRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -120f);
             gameOverPanel.SetActive(false);
 
-            // Victory Overlay Panel (sibling of BoardPanel under GameContainer)
+            // Victory Overlay Panel (sibling of BoardPanel under GameContainer — HATA-02 guard)
             GameObject victoryPanel = CreateBoardOverlayPanel(
                 "VictoryPanel",
                 containerObj.transform,
                 uiFont,
-                new Color(0.93f, 0.76f, 0.18f, 0.94f),
+                cardSprite,
+                outlineSprite,
+                UIThemePalette.VictoryOverlayDarkGold,
+                UIThemePalette.AccentGold,
                 "TEBRİKLER! 2048",
-                Color.white,
+                UIThemePalette.AccentGoldLight,
                 out Text victoryScoreText);
 
-            Button winContinueBtn = CreateButton("VictoryContinueButton", victoryPanel.transform, uiFont, "DEVAM ET", new Vector2(280f, 86f), HexColor(0x8F, 0x7A, 0x66), Color.white, 32);
-            winContinueBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-155f, -120f);
+            Button winContinueBtn = CreateRoundedButton(
+                "VictoryContinueButton",
+                victoryPanel.transform,
+                uiFont,
+                tileSprite,
+                "DEVAM ET",
+                new Vector2(300f, 88f),
+                UIThemePalette.AccentGold,
+                UIThemePalette.TextOnGold,
+                32);
+            winContinueBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-165f, -125f);
 
-            Button winRestartBtn = CreateButton("VictoryRestartButton", victoryPanel.transform, uiFont, "YENİ OYUN", new Vector2(280f, 86f), HexColor(0x77, 0x6E, 0x65), Color.white, 32);
-            winRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(155f, -120f);
+            Button winRestartBtn = CreateRoundedButton(
+                "VictoryRestartButton",
+                victoryPanel.transform,
+                uiFont,
+                tileSprite,
+                "YENİ OYUN",
+                new Vector2(300f, 88f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                32);
+            winRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(165f, -125f);
+            AddOutlineDecoration(winRestartBtn.transform, outlineSprite, UIThemePalette.DividerLine);
             victoryPanel.SetActive(false);
 
-            // Wire BoardUIView on GameCanvas
+            // Start with gameplay hidden; Main Menu is the opening screen
+            containerObj.SetActive(false);
+
+            // =====================================================================
+            // 2. MAIN MENU PANEL (Premium Dark Theme)
+            // =====================================================================
+            GameObject mainMenuPanel = CreateFullscreenPanel("MainMenuPanel", canvasObj.transform, UIThemePalette.BackgroundDark);
+
+            GameObject menuCard = CreateCenteredCard("MenuCard", mainMenuPanel.transform, new Vector2(820f, 1100f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            // Emblem Tile Badge (2048 gold square tile)
+            GameObject emblemObj = CreateUIObject("LogoEmblem", menuCard.transform);
+            RectTransform emblemRt = emblemObj.GetComponent<RectTransform>();
+            emblemRt.sizeDelta = new Vector2(156f, 156f);
+            emblemRt.anchoredPosition = new Vector2(0f, 350f);
+            Image emblemImg = emblemObj.AddComponent<Image>();
+            emblemImg.sprite = cardSprite;
+            emblemImg.type = Image.Type.Sliced;
+            emblemImg.color = UIThemePalette.AccentGold;
+            Text emblemTxt = CreateText("EmblemValue", emblemObj.transform, uiFont, "2048", 54, FontStyle.Bold, UIThemePalette.TextOnGold, TextAnchor.MiddleCenter);
+            StretchFull(emblemTxt.GetComponent<RectTransform>());
+
+            // Main Title
+            Text menuTitle = CreateText("MainTitle", menuCard.transform, uiFont, "2048", 98, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform menuTitleRt = menuTitle.GetComponent<RectTransform>();
+            menuTitleRt.sizeDelta = new Vector2(700f, 110f);
+            menuTitleRt.anchoredPosition = new Vector2(0f, 185f);
+
+            // Minimal Subtitle
+            Text menuSubtitle = CreateText("Subtitle", menuCard.transform, uiFont, "MİNİMALİST SAYI BULMACASI", 28, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform menuSubRt = menuSubtitle.GetComponent<RectTransform>();
+            menuSubRt.sizeDelta = new Vector2(700f, 48f);
+            menuSubRt.anchoredPosition = new Vector2(0f, 108f);
+
+            // Best Score Pill
+            GameObject bestPill = CreateUIObject("BestScorePill", menuCard.transform);
+            RectTransform bestPillRt = bestPill.GetComponent<RectTransform>();
+            bestPillRt.sizeDelta = new Vector2(540f, 76f);
+            bestPillRt.anchoredPosition = new Vector2(0f, 12f);
+            Image bestPillImg = bestPill.AddComponent<Image>();
+            bestPillImg.sprite = pillSprite;
+            bestPillImg.type = Image.Type.Sliced;
+            bestPillImg.color = UIThemePalette.ElevatedSurface;
+            Text menuBestScoreText = CreateText("BestScoreText", bestPill.transform, uiFont, "EN YÜKSEK SKOR: 0", 30, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
+            StretchFull(menuBestScoreText.GetComponent<RectTransform>());
+
+            // Primary CTA: OYNA
+            Button playBtn = CreateRoundedButton(
+                "PlayButton",
+                menuCard.transform,
+                uiFont,
+                tileSprite,
+                "OYNA",
+                new Vector2(560f, 112f),
+                UIThemePalette.AccentGold,
+                UIThemePalette.TextOnGold,
+                42);
+            playBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -145f);
+
+            // Secondary CTA: AYARLAR
+            Button settingsBtn = CreateRoundedButton(
+                "SettingsButton",
+                menuCard.transform,
+                uiFont,
+                tileSprite,
+                "AYARLAR",
+                new Vector2(560f, 96f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                34);
+            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -278f);
+            AddOutlineDecoration(settingsBtn.transform, outlineSprite, UIThemePalette.DividerLine);
+
+            // Subtle Footer Caption
+            Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "DARK EDITION  •  WINDOWS & ANDROID", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform footerRt = footerText.GetComponent<RectTransform>();
+            footerRt.sizeDelta = new Vector2(680f, 40f);
+            footerRt.anchoredPosition = new Vector2(0f, -455f);
+
+            mainMenuPanel.SetActive(true);
+
+            // =====================================================================
+            // 3. SETTINGS PANEL (Premium Dark Theme)
+            // =====================================================================
+            GameObject settingsPanel = CreateFullscreenPanel("SettingsPanel", canvasObj.transform, UIThemePalette.BackgroundDark);
+            GameObject settingsCard = CreateCenteredCard("SettingsCard", settingsPanel.transform, new Vector2(840f, 1100f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            Text settingsTitle = CreateText("SettingsTitle", settingsCard.transform, uiFont, "AYARLAR", 66, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform settingsTitleRt = settingsTitle.GetComponent<RectTransform>();
+            settingsTitleRt.sizeDelta = new Vector2(720f, 88f);
+            settingsTitleRt.anchoredPosition = new Vector2(0f, 420f);
+
+            Text settingsSubtitle = CreateText("SettingsSubtitle", settingsCard.transform, uiFont, "Ses, müzik ve dokunsal tercihlerinizi yönetin", 26, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform settingsSubRt = settingsSubtitle.GetComponent<RectTransform>();
+            settingsSubRt.sizeDelta = new Vector2(720f, 44f);
+            settingsSubRt.anchoredPosition = new Vector2(0f, 350f);
+
+            CreateSettingToggleRow(
+                "SfxSettingRow",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                pillSprite,
+                "SES EFEKTLERİ",
+                "Hamle ve birleştirme sesleri",
+                195f,
+                out Button sfxBtn,
+                out Text sfxStatus,
+                out Image sfxTrack,
+                out RectTransform sfxKnob);
+
+            CreateSettingToggleRow(
+                "MusicSettingRow",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                pillSprite,
+                "MÜZİK",
+                "Arka plan müziği",
+                35f,
+                out Button musicBtn,
+                out Text musicStatus,
+                out Image musicTrack,
+                out RectTransform musicKnob);
+
+            CreateSettingToggleRow(
+                "VibrationSettingRow",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                pillSprite,
+                "TİTREŞİM",
+                "Mobil dokunsal geri bildirim",
+                -125f,
+                out Button vibBtn,
+                out Text vibStatus,
+                out Image vibTrack,
+                out RectTransform vibKnob);
+
+            Text audioNote = CreateText(
+                "AudioHookNote",
+                settingsCard.transform,
+                uiFont,
+                "Tercihleriniz kaydedilir. Ses ve müzik klipleri sonraki aşamada bağlanacaktır.",
+                23,
+                FontStyle.Normal,
+                UIThemePalette.TextSecondary,
+                TextAnchor.MiddleCenter);
+            RectTransform audioNoteRt = audioNote.GetComponent<RectTransform>();
+            audioNoteRt.sizeDelta = new Vector2(700f, 70f);
+            audioNoteRt.anchoredPosition = new Vector2(0f, -265f);
+
+            Button settingsBackBtn = CreateRoundedButton(
+                "SettingsBackButton",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                "GERİ DÖN",
+                new Vector2(520f, 96f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.AccentGoldLight,
+                34);
+            settingsBackBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -405f);
+            AddOutlineDecoration(settingsBackBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+
+            settingsPanel.SetActive(false);
+
+            // =====================================================================
+            // 4. PAUSE OVERLAY PANEL (Full-screen raycast blocker + dark luxury card)
+            // =====================================================================
+            GameObject pausePanel = CreateFullscreenPanel("PausePanel", canvasObj.transform, UIThemePalette.OverlayBackdrop);
+            GameObject pauseCard = CreateCenteredCard("PauseCard", pausePanel.transform, new Vector2(740f, 840f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            Text pauseTitle = CreateText("PauseTitle", pauseCard.transform, uiFont, "DURAKLATILDI", 64, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
+            RectTransform pauseTitleRt = pauseTitle.GetComponent<RectTransform>();
+            pauseTitleRt.sizeDelta = new Vector2(640f, 86f);
+            pauseTitleRt.anchoredPosition = new Vector2(0f, 285f);
+
+            Text pauseScoreSummary = CreateText("PauseScoreSummary", pauseCard.transform, uiFont, "Skor: 0   •   En İyi: 0", 30, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform pauseScoreRt = pauseScoreSummary.GetComponent<RectTransform>();
+            pauseScoreRt.sizeDelta = new Vector2(640f, 52f);
+            pauseScoreRt.anchoredPosition = new Vector2(0f, 200f);
+
+            Button pauseResumeBtn = CreateRoundedButton(
+                "PauseResumeButton",
+                pauseCard.transform,
+                uiFont,
+                tileSprite,
+                "DEVAM ET",
+                new Vector2(520f, 102f),
+                UIThemePalette.AccentGold,
+                UIThemePalette.TextOnGold,
+                36);
+            pauseResumeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 55f);
+
+            Button pauseRestartBtn = CreateRoundedButton(
+                "PauseRestartButton",
+                pauseCard.transform,
+                uiFont,
+                tileSprite,
+                "YENİDEN BAŞLAT",
+                new Vector2(520f, 96f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                33);
+            pauseRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -72f);
+            AddOutlineDecoration(pauseRestartBtn.transform, outlineSprite, UIThemePalette.DividerLine);
+
+            Button pauseMainMenuBtn = CreateRoundedButton(
+                "PauseMainMenuButton",
+                pauseCard.transform,
+                uiFont,
+                tileSprite,
+                "ANA MENÜ",
+                new Vector2(520f, 96f),
+                UIThemePalette.SubtleButton,
+                UIThemePalette.AccentGoldLight,
+                33);
+            pauseMainMenuBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -198f);
+            AddOutlineDecoration(pauseMainMenuBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+
+            pausePanel.SetActive(false);
+
+            // =====================================================================
+            // 5. WIRE ALL UI VIEW COMPONENTS ON ALWAYS-ACTIVE GAMECANVAS
+            // =====================================================================
             BoardUIView boardUIView = canvasObj.AddComponent<BoardUIView>();
             boardUIView.SetReferences(
+                containerObj,
                 cellViews,
                 scoreValueText,
                 bestScoreValueText,
                 restartBtn,
+                pauseBtn,
                 gameOverPanel,
                 gameOverScoreText,
                 goRestartBtn,
@@ -227,11 +563,31 @@ namespace Puzzle2048.Editor
                 winContinueBtn,
                 winRestartBtn);
 
-            // GameSystem GameObject (Controller + Input)
+            MainMenuUIView mainMenuView = canvasObj.AddComponent<MainMenuUIView>();
+            mainMenuView.SetReferences(mainMenuPanel, playBtn, settingsBtn, menuBestScoreText);
+
+            SettingsUIView settingsView = canvasObj.AddComponent<SettingsUIView>();
+            settingsView.SetReferences(
+                settingsPanel,
+                sfxBtn, sfxStatus, sfxTrack, sfxKnob,
+                musicBtn, musicStatus, musicTrack, musicKnob,
+                vibBtn, vibStatus, vibTrack, vibKnob,
+                settingsBackBtn);
+
+            PauseUIView pauseView = canvasObj.AddComponent<PauseUIView>();
+            pauseView.SetReferences(pausePanel, pauseResumeBtn, pauseRestartBtn, pauseMainMenuBtn, pauseScoreSummary);
+
+            // =====================================================================
+            // 6. GAMESYSTEM GAMEOBJECT (Input + AudioHook + Controller + FlowManager)
+            // =====================================================================
             GameObject systemObj = new GameObject("GameSystem");
             InputHandler inputHandler = systemObj.AddComponent<InputHandler>();
+            AudioFeedbackHook audioHook = systemObj.AddComponent<AudioFeedbackHook>();
             GameController controller = systemObj.AddComponent<GameController>();
-            controller.SetReferences(inputHandler, boardUIView);
+            controller.SetReferences(inputHandler, boardUIView, audioHook);
+
+            GameFlowManager flowManager = systemObj.AddComponent<GameFlowManager>();
+            flowManager.SetReferences(controller, inputHandler, audioHook, mainMenuView, settingsView, boardUIView, pauseView);
 
             EditorUtility.SetDirty(canvasObj);
             EditorUtility.SetDirty(systemObj);
@@ -242,18 +598,18 @@ namespace Puzzle2048.Editor
                 throw new InvalidOperationException($"Failed to save scene at {MainScenePath}");
             }
 
-            // Ensure MainScene is in Build Settings
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(MainScenePath, true)
             };
 
-            Debug.Log($"[2048_SETUP] MainScene built and saved cleanly at {MainScenePath}");
+            Debug.Log($"[2048_SETUP] MainScene rebuilt with Premium Dark Theme & Menus at {MainScenePath}");
         }
 
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
+            const int totalTests = 22;
 
             void AssertTrue(bool condition, string message)
             {
@@ -312,55 +668,23 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
-            // TEST 3: Movement in all 4 directions (Left, Right, Up, Down)
+            // TEST 3: Movement in all 4 directions
             {
-                // Left
                 BoardModel mLeft = new BoardModel(0, new System.Random(1));
-                mLeft.LoadState(new int[,] {
-                    { 0, 0, 2, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
-                MoveResult rLeft = mLeft.TryMove(MoveDirection.Left);
-                AssertTrue(rLeft.Moved, "Left move should succeed");
-                AssertEqual(2, mLeft.GetTile(0, 0), "Tile should slide to (0,0) on Left");
+                mLeft.LoadState(new int[,] { { 0, 0, 2, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
+                AssertTrue(mLeft.TryMove(MoveDirection.Left).Moved && mLeft.GetTile(0, 0) == 2, "Left move failed");
 
-                // Right
                 BoardModel mRight = new BoardModel(0, new System.Random(1));
-                mRight.LoadState(new int[,] {
-                    { 2, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
-                MoveResult rRight = mRight.TryMove(MoveDirection.Right);
-                AssertTrue(rRight.Moved, "Right move should succeed");
-                AssertEqual(2, mRight.GetTile(0, 3), "Tile should slide to (0,3) on Right");
+                mRight.LoadState(new int[,] { { 2, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
+                AssertTrue(mRight.TryMove(MoveDirection.Right).Moved && mRight.GetTile(0, 3) == 2, "Right move failed");
 
-                // Up
                 BoardModel mUp = new BoardModel(0, new System.Random(1));
-                mUp.LoadState(new int[,] {
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 4, 0, 0 }
-                });
-                MoveResult rUp = mUp.TryMove(MoveDirection.Up);
-                AssertTrue(rUp.Moved, "Up move should succeed");
-                AssertEqual(4, mUp.GetTile(0, 1), "Tile should slide to (0,1) on Up");
+                mUp.LoadState(new int[,] { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 4, 0, 0 } });
+                AssertTrue(mUp.TryMove(MoveDirection.Up).Moved && mUp.GetTile(0, 1) == 4, "Up move failed");
 
-                // Down
                 BoardModel mDown = new BoardModel(0, new System.Random(1));
-                mDown.LoadState(new int[,] {
-                    { 0, 0, 8, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
-                MoveResult rDown = mDown.TryMove(MoveDirection.Down);
-                AssertTrue(rDown.Moved, "Down move should succeed");
-                AssertEqual(8, mDown.GetTile(3, 2), "Tile should slide to (3,2) on Down");
+                mDown.LoadState(new int[,] { { 0, 0, 8, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
+                AssertTrue(mDown.TryMove(MoveDirection.Down).Moved && mDown.GetTile(3, 2) == 8, "Down move failed");
 
                 Debug.Log("[2048_TEST] PASS T03: Movement in all 4 directions (Up, Down, Left, Right)");
                 passed++;
@@ -377,17 +701,17 @@ namespace Puzzle2048.Editor
                 });
                 MoveResult res = model.TryMove(MoveDirection.Left);
                 AssertTrue(res.Moved, "Merge move should succeed");
-                AssertEqual(4, model.GetTile(0, 0), "2+2 should merge into 4");
-                AssertEqual(8, model.GetTile(1, 0), "4+4 should merge into 8");
-                AssertEqual(16, model.GetTile(2, 0), "8+8 should merge into 16");
-                AssertEqual(28, res.ScoreGained, "Score gained should equal 4+8+16=28");
-                AssertEqual(28, model.Score, "Total score should be 28");
-                AssertEqual(28, model.BestScore, "BestScore should update to 28");
+                AssertEqual(4, model.GetTile(0, 0), "2+2 -> 4");
+                AssertEqual(8, model.GetTile(1, 0), "4+4 -> 8");
+                AssertEqual(16, model.GetTile(2, 0), "8+8 -> 16");
+                AssertEqual(28, res.ScoreGained, "Score gained == 28");
+                AssertEqual(28, model.Score, "Score == 28");
+                AssertEqual(28, model.BestScore, "BestScore == 28");
                 Debug.Log("[2048_TEST] PASS T04: Tile merging & score calculation");
                 passed++;
             }
 
-            // TEST 5: No double merge in a single move ([2,2,4,0] -> [4,4,0,0] and [2,2,2,2] -> [4,4,0,0])
+            // TEST 5: No double merge in a single move
             {
                 BoardModel model = new BoardModel(0, new System.Random(9));
                 model.LoadState(new int[,] {
@@ -397,75 +721,58 @@ namespace Puzzle2048.Editor
                     { 0, 0, 0, 0 }
                 });
                 MoveResult res = model.TryMove(MoveDirection.Left);
-                AssertTrue(res.Moved, "Single-merge test move should succeed");
-                // Row 0: [4, 4, 0, 0] (not [8, 0, 0, 0])
-                AssertEqual(4, model.GetTile(0, 0), "Row 0 col 0 must be 4");
-                AssertEqual(4, model.GetTile(0, 1), "Row 0 col 1 must be 4 (no double merge)");
-                // Row 1: [4, 4, 0, 0] (not [8, 0, 0, 0])
-                AssertEqual(4, model.GetTile(1, 0), "Row 1 col 0 must be 4");
-                AssertEqual(4, model.GetTile(1, 1), "Row 1 col 1 must be 4 (two independent merges)");
-                AssertEqual(12, res.ScoreGained, "Score gained must be 4 + 4 + 4 = 12");
+                AssertTrue(res.Moved, "Single-merge move should succeed");
+                AssertEqual(4, model.GetTile(0, 0), "Row 0 col 0 == 4");
+                AssertEqual(4, model.GetTile(0, 1), "Row 0 col 1 == 4");
+                AssertEqual(4, model.GetTile(1, 0), "Row 1 col 0 == 4");
+                AssertEqual(4, model.GetTile(1, 1), "Row 1 col 1 == 4");
+                AssertEqual(12, res.ScoreGained, "Score gained == 12");
                 Debug.Log("[2048_TEST] PASS T05: Single merge per tile per move rule verified");
                 passed++;
             }
 
-            // TEST 6: Valid move spawns exactly 1 new tile
+            // TEST 6: Valid move spawns 1 tile
             {
                 BoardModel model = new BoardModel(0, new System.Random(11));
-                model.LoadState(new int[,] {
-                    { 0, 2, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
+                model.LoadState(new int[,] { { 0, 2, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
                 MoveResult res = model.TryMove(MoveDirection.Left);
-                AssertTrue(res.Moved && res.SpawnedTile, "Valid move must spawn a tile");
-                AssertEqual(2, model.CountNonEmptyTiles(), "Board should have original tile + 1 spawned tile");
+                AssertTrue(res.Moved && res.SpawnedTile, "Valid move spawns tile");
+                AssertEqual(2, model.CountNonEmptyTiles(), "Tile count == 2");
                 Debug.Log("[2048_TEST] PASS T06: Valid move spawns 1 new tile");
                 passed++;
             }
 
-            // TEST 7: Invalid / no-op move spawns ZERO tiles
+            // TEST 7: Invalid move spawns 0 tiles
             {
                 BoardModel model = new BoardModel(0, new System.Random(13));
-                model.LoadState(new int[,] {
-                    { 4, 2, 0, 0 },
-                    { 8, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
+                model.LoadState(new int[,] { { 4, 2, 0, 0 }, { 8, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
                 int beforeCount = model.CountNonEmptyTiles();
                 MoveResult res = model.TryMove(MoveDirection.Left);
-                AssertTrue(!res.Moved && !res.SpawnedTile, "No-op move must return Moved=false and SpawnedTile=false");
-                AssertEqual(beforeCount, model.CountNonEmptyTiles(), "Tile count must not change on invalid move");
+                AssertTrue(!res.Moved && !res.SpawnedTile, "No-op move must not spawn");
+                AssertEqual(beforeCount, model.CountNonEmptyTiles(), "Tile count unchanged");
                 Debug.Log("[2048_TEST] PASS T07: Invalid move spawns 0 tiles");
                 passed++;
             }
 
-            // TEST 8: Game Over detection (full board without merges vs full board with 1 merge)
+            // TEST 8: Game Over detection
             {
                 BoardModel model = new BoardModel(0, new System.Random(21));
-                // Full board except (3,3)=0; moving right fills (3,3)? Let's set a 1-move-to-gameover scenario:
-                // Actually test HasValidMoves directly AND via TryMove!
                 model.LoadState(new int[,] {
                     { 2, 4, 8, 16 },
                     { 32, 64, 128, 256 },
                     { 512, 2, 4, 8 },
                     { 16, 32, 64, 64 }
                 });
-                AssertTrue(model.HasValidMoves(), "Full board with adjacent 64-64 still has a valid move");
+                AssertTrue(model.HasValidMoves(), "Full board with adjacent 64-64 has valid move");
 
-                // Now check board with NO valid moves
                 model.LoadState(new int[,] {
                     { 2, 4, 2, 4 },
                     { 4, 2, 4, 2 },
                     { 2, 4, 2, 4 },
                     { 4, 2, 4, 2 }
                 });
-                AssertTrue(!model.HasValidMoves(), "Checkerboard full board must report no valid moves");
+                AssertTrue(!model.HasValidMoves(), "Deadlocked board has no valid moves");
 
-                // Trigger GameOver organically through TryMove (only 1 empty slot gets filled creating deadlocked board)
-                // Use seeded Random where NextDouble() < 0.9 spawns 2 at (0,0)
                 BoardModel mDeadlock = new BoardModel(0, new System.Random(0));
                 mDeadlock.LoadState(new int[,] {
                     { 0, 8, 16, 32 },
@@ -473,15 +780,13 @@ namespace Puzzle2048.Editor
                     { 16, 32, 64, 128 },
                     { 8, 16, 32, 64 }
                 });
-                // Move Left shifts row 0 -> [8, 16, 32, 0], spawns 2 or 4 at (0,3) -> surrounded by 32 and 512 -> deadlocked!
                 MoveResult deadRes = mDeadlock.TryMove(MoveDirection.Left);
-                AssertTrue(deadRes.Moved, "Final move before deadlock should succeed");
-                AssertTrue(deadRes.IsGameOver && mDeadlock.State == GameState.GameOver, "Deadlocked board must enter GameOver state");
+                AssertTrue(deadRes.Moved && deadRes.IsGameOver && mDeadlock.State == GameState.GameOver, "Deadlock enters GameOver");
                 Debug.Log("[2048_TEST] PASS T08: Game Over detection verified");
                 passed++;
             }
 
-            // TEST 9: 2048 Victory detection + ContinueAfterWin behavior
+            // TEST 9: 2048 Victory & ContinueAfterWin
             {
                 BoardModel model = new BoardModel(0, new System.Random(5));
                 model.LoadState(new int[,] {
@@ -491,30 +796,23 @@ namespace Puzzle2048.Editor
                     { 0, 0, 0, 0 }
                 });
                 MoveResult winRes = model.TryMove(MoveDirection.Left);
-                AssertTrue(winRes.Moved && winRes.WonThisMove, "1024+1024 must trigger Victory");
-                AssertEqual(2048, model.GetTile(0, 0), "Merged tile must be 2048");
-                AssertTrue(model.HasWon && model.State == GameState.Won, "State must be Won");
-
-                // While in Won state, moves are blocked until player clicks Continue
-                MoveResult blocked = model.TryMove(MoveDirection.Right);
-                AssertTrue(!blocked.Moved, "Moves must be paused while Victory overlay is shown");
-
-                // ContinueAfterWin resumes gameplay without re-triggering victory
+                AssertTrue(winRes.Moved && winRes.WonThisMove && model.GetTile(0, 0) == 2048 && model.State == GameState.Won, "Victory triggered");
+                AssertTrue(!model.TryMove(MoveDirection.Right).Moved, "Moves blocked in Won state");
                 model.ContinueAfterWin();
-                AssertTrue(model.State == GameState.Playing, "ContinueAfterWin must resume Playing state");
+                AssertTrue(model.State == GameState.Playing, "ContinueAfterWin resumes Playing");
                 MoveResult afterWin = model.TryMove(MoveDirection.Right);
-                AssertTrue(afterWin.Moved && !afterWin.WonThisMove, "Move after Continue must work without re-triggering Victory");
+                AssertTrue(afterWin.Moved && !afterWin.WonThisMove, "Move after Continue works without re-triggering Victory");
                 Debug.Log("[2048_TEST] PASS T09: 2048 Victory & ContinueAfterWin verified");
                 passed++;
             }
 
-            // TEST 10: Swipe detection (4 directions + threshold + single-swipe rule)
+            // TEST 10: Swipe detection math
             {
-                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(10f, 10f), 60f) == null, "Short tap must not trigger move");
-                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(100f, 15f), 60f) == MoveDirection.Right, "Positive X swipe -> Right");
-                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(-100f, 20f), 60f) == MoveDirection.Left, "Negative X swipe -> Left");
-                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(10f, 120f), 60f) == MoveDirection.Up, "Positive Y swipe -> Up");
-                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(-10f, -120f), 60f) == MoveDirection.Down, "Negative Y swipe -> Down");
+                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(10f, 10f), 60f) == null, "Short tap ignored");
+                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(100f, 15f), 60f) == MoveDirection.Right, "Right swipe");
+                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(-100f, 20f), 60f) == MoveDirection.Left, "Left swipe");
+                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(10f, 120f), 60f) == MoveDirection.Up, "Up swipe");
+                AssertTrue(InputHandler.EvaluateSwipe(new Vector2(-10f, -120f), 60f) == MoveDirection.Down, "Down swipe");
                 Debug.Log("[2048_TEST] PASS T10: Swipe direction & deadzone threshold verified");
                 passed++;
             }
@@ -530,22 +828,17 @@ namespace Puzzle2048.Editor
                 Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
                 EventSystem eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
 
-                AssertTrue(controller != null, "GameController must exist in MainScene");
-                AssertTrue(input != null, "InputHandler must exist in MainScene");
-                AssertTrue(uiView != null, "BoardUIView must exist in MainScene");
-                AssertTrue(canvas != null, "Canvas must exist in MainScene");
-                AssertTrue(eventSystem != null, "EventSystem must exist in MainScene");
-                AssertTrue(uiView.HasValidReferences(), "All 16 TileCellViews, Score texts, Buttons and Overlays must be wired");
-                Debug.Log("[2048_TEST] PASS T11: MainScene integrity & UI wiring verified");
+                AssertTrue(controller != null && input != null && uiView != null && canvas != null && eventSystem != null, "Core components must exist");
+                AssertTrue(uiView.HasValidReferences(), "BoardUIView references must all be wired");
+                Debug.Log("[2048_TEST] PASS T11: MainScene integrity & BoardUIView wiring verified");
                 passed++;
             }
 
-            // TEST 12: Controller + UI Render integration pass
+            // TEST 12: Controller + UI Render integration
             {
                 GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
                 controller.StartNewGame();
-                AssertEqual(2, controller.Model.CountNonEmptyTiles(), "Controller StartNewGame must initialize 2 tiles");
-                // Try all 4 directions until at least one moves
+                AssertEqual(2, controller.Model.CountNonEmptyTiles(), "StartNewGame spawns 2 tiles");
                 bool anyMoved = false;
                 foreach (MoveDirection dir in new[] { MoveDirection.Left, MoveDirection.Right, MoveDirection.Up, MoveDirection.Down })
                 {
@@ -555,36 +848,21 @@ namespace Puzzle2048.Editor
                         break;
                     }
                 }
-                AssertTrue(anyMoved, "At least one direction must produce a valid move on a fresh board");
+                AssertTrue(anyMoved, "At least one direction moves on fresh board");
                 Debug.Log("[2048_TEST] PASS T12: GameController + BoardUIView runtime integration verified");
                 passed++;
             }
 
-            // TEST 13: [4,4,4,4] -> [8,8,0,0], non-merge adds 0 score, BestScore preserved on Reset
+            // TEST 13: [4,4,4,4]->[8,8,0,0], non-merge adds 0 score, BestScore preserved on Reset
             {
                 BoardModel model = new BoardModel(0, new System.Random(99));
-                model.LoadState(new int[,] {
-                    { 4, 4, 4, 4 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 },
-                    { 0, 0, 0, 0 }
-                });
+                model.LoadState(new int[,] { { 4, 4, 4, 4 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } });
                 MoveResult r1 = model.TryMove(MoveDirection.Left);
-                AssertTrue(r1.Moved, "[4,4,4,4] Left move must succeed");
-                AssertEqual(8, model.GetTile(0, 0), "[4,4,4,4] -> col 0 must be 8");
-                AssertEqual(8, model.GetTile(0, 1), "[4,4,4,4] -> col 1 must be 8");
-                AssertEqual(16, r1.ScoreGained, "Score gained must be 8 + 8 = 16");
-
-                // Move Down (non-merge) -> score must remain 16
+                AssertTrue(r1.Moved && model.GetTile(0, 0) == 8 && model.GetTile(0, 1) == 8 && r1.ScoreGained == 16, "[4,4,4,4] merge check");
                 MoveResult r2 = model.TryMove(MoveDirection.Down);
-                AssertTrue(r2.Moved, "Non-merge Down move must succeed");
-                AssertEqual(0, r2.ScoreGained, "Non-merge move must add 0 score");
-                AssertEqual(16, model.Score, "Score must remain 16 after non-merge move");
-
-                // Reset -> Score becomes 0, BestScore remains 16
+                AssertTrue(r2.Moved && r2.ScoreGained == 0 && model.Score == 16, "Non-merge adds 0 score");
                 model.Reset();
-                AssertEqual(0, model.Score, "Reset must zero Score");
-                AssertEqual(16, model.BestScore, "Reset must preserve BestScore");
+                AssertTrue(model.Score == 0 && model.BestScore == 16, "Reset preserves BestScore");
                 Debug.Log("[2048_TEST] PASS T13: [4,4,4,4]->[8,8,0,0], non-merge 0 score & BestScore reset persistence");
                 passed++;
             }
@@ -592,28 +870,456 @@ namespace Puzzle2048.Editor
             // TEST 14: UI Layout Regression Guard (HATA-01 Expand scaler & HATA-02 Overlays outside GridLayoutGroup)
             {
                 CanvasScaler scaler = UnityEngine.Object.FindFirstObjectByType<CanvasScaler>();
-                AssertTrue(scaler != null, "CanvasScaler must exist");
-                AssertTrue(scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand, "CanvasScaler must use Expand mode to prevent PC 16:9 vertical clipping");
-                AssertTrue(scaler.referenceResolution.x >= 920f && scaler.referenceResolution.y >= 1280f, "Reference resolution must fit 920x1280 GameContainer");
+                AssertTrue(scaler != null && scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand, "Expand CanvasScaler guard");
+                AssertTrue(scaler.referenceResolution.x >= 920f && scaler.referenceResolution.y >= 1280f, "Reference resolution fits 920x1280");
 
-                GameObject containerObj = GameObject.Find("GameContainer");
-                AssertTrue(containerObj != null, "GameContainer must exist");
-                Transform goTr = containerObj.transform.Find("GameOverPanel");
-                Transform winTr = containerObj.transform.Find("VictoryPanel");
-                AssertTrue(goTr != null, "GameOverPanel must be direct child of GameContainer (not BoardPanel)");
-                AssertTrue(winTr != null, "VictoryPanel must be direct child of GameContainer (not BoardPanel)");
-                GameObject goPanel = goTr.gameObject;
-                GameObject winPanel = winTr.gameObject;
-                AssertTrue(goPanel.transform.parent.GetComponent<GridLayoutGroup>() == null, "GameOverPanel parent must not have GridLayoutGroup");
-                AssertTrue(winPanel.transform.parent.GetComponent<GridLayoutGroup>() == null, "VictoryPanel parent must not have GridLayoutGroup");
-                AssertTrue(goPanel.GetComponent<RectTransform>().sizeDelta == new Vector2(900f, 900f), "GameOverPanel must be 900x900");
-                AssertTrue(winPanel.GetComponent<RectTransform>().sizeDelta == new Vector2(900f, 900f), "VictoryPanel must be 900x900");
-                AssertTrue(!goPanel.activeSelf && !winPanel.activeSelf, "Both overlays must start hidden");
-                Debug.Log("[2048_TEST] PASS T14: UI layout & overlay regression checks (HATA-01 & HATA-02 fixed)");
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Transform containerTr = canvas.transform.Find("GameContainer");
+                AssertTrue(containerTr != null, "GameContainer must exist under GameCanvas");
+                Transform goTr = containerTr.Find("GameOverPanel");
+                Transform winTr = containerTr.Find("VictoryPanel");
+                AssertTrue(goTr != null && winTr != null, "Overlays must be direct children of GameContainer");
+                AssertTrue(goTr.parent.GetComponent<GridLayoutGroup>() == null && winTr.parent.GetComponent<GridLayoutGroup>() == null, "Overlays outside GridLayoutGroup");
+                AssertTrue(goTr.GetComponent<RectTransform>().sizeDelta == new Vector2(900f, 900f), "GameOverPanel 900x900");
+                AssertTrue(winTr.GetComponent<RectTransform>().sizeDelta == new Vector2(900f, 900f), "VictoryPanel 900x900");
+                AssertTrue(!goTr.gameObject.activeSelf && !winTr.gameObject.activeSelf, "Overlays start hidden");
+                Debug.Log("[2048_TEST] PASS T14: UI layout & overlay regression checks (HATA-01 & HATA-02)");
                 passed++;
             }
 
-            Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/14");
+            // TEST 15: Day 3 Scene & Inspector Wiring (MainMenu, Settings, Pause, AudioHook, FlowManager)
+            {
+                Scene reopened = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                AssertTrue(reopened.IsValid(), "Reopen MainScene");
+
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                SettingsUIView settings = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+
+                AssertTrue(flow != null && mainMenu != null && settings != null && pause != null && boardUI != null && audioHook != null, "All Day 3 components exist");
+                AssertTrue(flow.HasValidReferences(), "All GameFlowManager & UI view Inspector references must be non-null");
+                AssertTrue(mainMenu.IsVisible, "MainMenuPanel must start visible");
+                AssertTrue(!settings.IsVisible && !pause.IsVisible && !boardUI.IsVisible, "Settings, Pause, and GameContainer must start hidden");
+                AssertTrue(!audioHook.HasAnyAudioClips, "AudioFeedbackHook must honestly report no audio clips assigned yet");
+                Debug.Log("[2048_TEST] PASS T15: Day 3 Inspector wiring & initial panel visibility verified");
+                passed++;
+            }
+
+            // TEST 16: Main Menu -> Gameplay (OYNA) transition
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+                flow.ShowMainMenu();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu && mainMenu.IsVisible && !boardUI.IsVisible && !input.IsInputEnabled, "MainMenu state check");
+
+                flow.StartGameplay();
+                AssertTrue(flow.CurrentScreen == AppScreen.Gameplay, "Screen switched to Gameplay");
+                AssertTrue(!mainMenu.IsVisible && boardUI.IsVisible, "MainMenu hidden, GameContainer visible");
+                AssertTrue(input.IsInputEnabled && !controller.IsPaused && Mathf.Approximately(Time.timeScale, 1f), "Input enabled & timeScale=1");
+                AssertEqual(2, controller.Model.CountNonEmptyTiles(), "Fresh 2-tile board ready");
+                Debug.Log("[2048_TEST] PASS T16: Main Menu -> OYNA -> Gameplay transition verified");
+                passed++;
+            }
+
+            // TEST 17: Settings Screen + PlayerPrefs persistence across close/reopen
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                SettingsUIView settings = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
+
+                GameSettings.ResetToDefaults();
+                flow.ShowMainMenu();
+                flow.OpenSettings();
+                AssertTrue(flow.CurrentScreen == AppScreen.Settings && settings.IsVisible && !mainMenu.IsVisible, "Settings opened");
+
+                // Change all 3 settings
+                GameSettings.SetSfxEnabled(false);
+                GameSettings.SetMusicEnabled(false);
+                GameSettings.SetVibrationEnabled(false);
+                settings.Render(GameSettings.SfxEnabled, GameSettings.MusicEnabled, GameSettings.VibrationEnabled);
+
+                // Close & reopen settings, forcing reload from PlayerPrefs
+                flow.CloseSettings();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu && !settings.IsVisible && mainMenu.IsVisible, "Returned to MainMenu");
+
+                GameSettings.Load();
+                AssertTrue(!GameSettings.SfxEnabled && !GameSettings.MusicEnabled && !GameSettings.VibrationEnabled, "All 3 preferences persisted as OFF in PlayerPrefs");
+
+                flow.OpenSettings();
+                AssertTrue(settings.IsVisible && !GameSettings.SfxEnabled && !GameSettings.MusicEnabled && !GameSettings.VibrationEnabled, "Reopened Settings retains saved preferences");
+
+                // Restore defaults cleanly
+                GameSettings.ResetToDefaults();
+                flow.CloseSettings();
+                Debug.Log("[2048_TEST] PASS T17: Settings toggles & PlayerPrefs persistence across reopen verified");
+                passed++;
+            }
+
+            // TEST 18: Gameplay -> Pause -> Blocks movement/input -> Resume preserves state
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 0, 2, 2, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                }, score: 64);
+
+                flow.PauseGame();
+                AssertTrue(flow.CurrentScreen == AppScreen.Paused && pause.IsVisible, "PausePanel visible");
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f), "Time.timeScale == 0 while paused");
+                AssertTrue(controller.IsPaused && !input.IsInputEnabled, "Controller paused & InputHandler disabled");
+
+                // Attempt move while paused -> MUST be blocked
+                MoveResult blocked = controller.PerformMove(MoveDirection.Left);
+                AssertTrue(!blocked.Moved && controller.Model.GetTile(0, 1) == 2 && controller.Model.Score == 64, "Moves blocked during Pause");
+
+                // Resume -> exact state preserved, moves work again
+                flow.ResumeGame();
+                AssertTrue(flow.CurrentScreen == AppScreen.Gameplay && !pause.IsVisible, "PausePanel hidden after Resume");
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && !controller.IsPaused && input.IsInputEnabled, "Time.timeScale == 1 & input restored");
+                AssertTrue(controller.Model.Score == 64 && controller.Model.GetTile(0, 1) == 2, "Board & score preserved after Resume");
+
+                MoveResult afterResume = controller.PerformMove(MoveDirection.Left);
+                AssertTrue(afterResume.Moved && controller.Model.GetTile(0, 0) == 4 && controller.Model.Score == 68, "Gameplay resumes cleanly");
+                Debug.Log("[2048_TEST] PASS T18: Pause blocks input/timeScale & Resume preserves board state");
+                passed++;
+            }
+
+            // TEST 19: Pause -> Restart resets board & restores timeScale=1
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] { { 16, 16, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }, score: 120);
+                flow.PauseGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f), "Paused");
+
+                flow.RestartFromPause();
+                AssertTrue(flow.CurrentScreen == AppScreen.Gameplay && !pause.IsVisible, "Returned to Gameplay");
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && !controller.IsPaused && input.IsInputEnabled, "timeScale & input restored");
+                AssertTrue(controller.Model.Score == 0 && controller.Model.CountNonEmptyTiles() == 2, "Board reset cleanly to 2 tiles & 0 score");
+                Debug.Log("[2048_TEST] PASS T19: Pause -> Restart resets game & restores timeScale");
+                passed++;
+            }
+
+            // TEST 20: Pause -> Main Menu resets timeScale=1 & disables gameplay input
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+                flow.StartGameplay();
+                flow.PauseGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f), "Paused");
+
+                flow.ReturnToMainMenuFromPause();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu, "Returned to MainMenu");
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f), "Time.timeScale restored to 1 on MainMenu transition");
+                AssertTrue(mainMenu.IsVisible && !pause.IsVisible && !boardUI.IsVisible, "Only MainMenu visible");
+                AssertTrue(!controller.IsPaused && !input.IsInputEnabled, "Gameplay input disabled in MainMenu");
+                Debug.Log("[2048_TEST] PASS T20: Pause -> Main Menu resets timeScale=1 & isolates controls");
+                passed++;
+            }
+
+            // TEST 21: Non-conflict with VictoryPanel & GameOverPanel
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Transform containerTr = canvas.transform.Find("GameContainer");
+                GameObject winPanel = containerTr.Find("VictoryPanel").gameObject;
+                GameObject goPanel = containerTr.Find("GameOverPanel").gameObject;
+
+                // Victory non-conflict
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 1024, 1024, 0, 0 },
+                    { 2, 0, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                });
+                controller.PerformMove(MoveDirection.Left);
+                AssertTrue(winPanel.activeSelf && !goPanel.activeSelf, "VictoryPanel active");
+                flow.PauseGame();
+                AssertTrue(!pause.IsVisible && Mathf.Approximately(Time.timeScale, 1f), "Pause must NOT open over VictoryPanel");
+                controller.ContinueAfterWin();
+                AssertTrue(!winPanel.activeSelf && controller.Model.State == GameState.Playing, "ContinueAfterWin hides VictoryPanel");
+
+                // GameOver non-conflict
+                controller.Model.LoadState(new int[,] {
+                    { 0, 8, 16, 32 },
+                    { 64, 128, 256, 512 },
+                    { 16, 32, 64, 128 },
+                    { 8, 16, 32, 64 }
+                });
+                controller.PerformMove(MoveDirection.Left);
+                AssertTrue(goPanel.activeSelf && !winPanel.activeSelf, "GameOverPanel active");
+                flow.PauseGame();
+                AssertTrue(!pause.IsVisible && Mathf.Approximately(Time.timeScale, 1f), "Pause must NOT open over GameOverPanel");
+                Debug.Log("[2048_TEST] PASS T21: VictoryPanel & GameOverPanel non-conflict with Pause verified");
+                passed++;
+            }
+
+            // TEST 22: Real Unity UI Render Capture + Viewport Bounds Check (1920x1080 & 1080x1920)
+            {
+                CaptureAllDay3Screens();
+                string[] expectedFiles =
+                {
+                    "D:/2048/Evidence/Screenshots/Day3_MainMenu_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day3_Settings_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day3_Gameplay_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day3_Pause_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day3_Gameplay_Mobile_9x16.png"
+                };
+
+                foreach (string file in expectedFiles)
+                {
+                    AssertTrue(File.Exists(file) && new FileInfo(file).Length > 10000, $"Rendered screenshot must exist and be non-empty: {file}");
+                }
+
+                // Reopen clean saved MainScene so Editor never keeps modified state
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log("[2048_TEST] PASS T22: Unity real UI renders & responsive bounds verified (1920x1080 & 9:16)");
+                passed++;
+            }
+
+            Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
+        }
+
+        private static void CaptureAllDay3Screens()
+        {
+            Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Camera mainCam = Camera.main;
+            GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+            GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+            BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+            SettingsUIView settingsView = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
+
+            string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots");
+            Directory.CreateDirectory(outDir);
+
+            RenderMode originalMode = canvas.renderMode;
+            Camera originalCam = canvas.worldCamera;
+            float originalPlaneDist = canvas.planeDistance;
+
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = mainCam;
+            canvas.planeDistance = 5f;
+
+            try
+            {
+                // 1. Main Menu (1920x1080)
+                flow.ShowMainMenu();
+                VerifyCardFitsCanvas(canvas, "MainMenuPanel/MenuCard", 1920, 1080);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_MainMenu_1920x1080.png"));
+
+                // 2. Settings (1920x1080) — show mixed ON/OFF states for visual clarity, then restore
+                GameSettings.SetSfxEnabled(true);
+                GameSettings.SetMusicEnabled(false);
+                GameSettings.SetVibrationEnabled(true);
+                flow.OpenSettings();
+                settingsView.Render(true, false, true);
+                VerifyCardFitsCanvas(canvas, "SettingsPanel/SettingsCard", 1920, 1080);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Settings_1920x1080.png"));
+                GameSettings.ResetToDefaults();
+
+                // 3. Gameplay (1920x1080) — showcase rich Dark Theme + tile color harmony
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 },
+                    { 512, 1024, 2048, 0 },
+                    { 2, 0, 4, 8 }
+                }, score: 3840);
+                boardUI.Render(controller.Model);
+                VerifyCardFitsCanvas(canvas, "GameContainer", 1920, 1080);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Gameplay_1920x1080.png"));
+
+                // 4. Pause Overlay (1920x1080)
+                flow.PauseGame();
+                VerifyCardFitsCanvas(canvas, "PausePanel/PauseCard", 1920, 1080);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Pause_1920x1080.png"));
+
+                // 5. Gameplay Mobile Portrait (1080x1920 — 9:16 responsive verification)
+                flow.ResumeGame();
+                VerifyCardFitsCanvas(canvas, "GameContainer", 1080, 1920);
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "Day3_Gameplay_Mobile_9x16.png"));
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                canvas.renderMode = originalMode;
+                canvas.worldCamera = originalCam;
+                canvas.planeDistance = originalPlaneDist;
+            }
+        }
+
+        private static void VerifyCardFitsCanvas(Canvas canvas, string relativePath, int width, int height)
+        {
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            float refW = scaler.referenceResolution.x;
+            float refH = scaler.referenceResolution.y;
+            float scale = Mathf.Min(width / refW, height / refH);
+            float logicalW = width / scale;
+            float logicalH = height / scale;
+
+            Transform target = canvas.transform.Find(relativePath);
+            if (target == null)
+            {
+                throw new Exception($"UI bounds check target missing: {relativePath}");
+            }
+
+            RectTransform rt = target.GetComponent<RectTransform>();
+            if (rt.sizeDelta.x > logicalW + 0.5f || rt.sizeDelta.y > logicalH + 0.5f)
+            {
+                throw new Exception($"UI clipping detected on {relativePath} at {width}x{height}: card={rt.sizeDelta}, logicalCanvas=({logicalW:F1},{logicalH:F1})");
+            }
+        }
+
+        private static void RenderCameraToPng(Camera cam, Canvas canvas, int width, int height, string filePath)
+        {
+            RenderTexture rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            rt.antiAliasing = 4;
+            rt.Create();
+
+            RenderTexture prevActive = RenderTexture.active;
+            RenderTexture prevTarget = cam.targetTexture;
+            float prevAspect = cam.aspect;
+
+            try
+            {
+                cam.targetTexture = rt;
+                cam.aspect = (float)width / height;
+                Canvas.ForceUpdateCanvases();
+                cam.Render();
+
+                RenderTexture.active = rt;
+                Texture2D tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+
+                byte[] pngBytes = tex.EncodeToPNG();
+                File.WriteAllBytes(filePath, pngBytes);
+                UnityEngine.Object.DestroyImmediate(tex);
+            }
+            finally
+            {
+                cam.targetTexture = prevTarget;
+                cam.aspect = prevAspect;
+                RenderTexture.active = prevActive;
+                rt.Release();
+                UnityEngine.Object.DestroyImmediate(rt);
+            }
+        }
+
+        private static void EnsureRoundedSprites(
+            out Sprite cardSprite,
+            out Sprite tileSprite,
+            out Sprite pillSprite,
+            out Sprite outlineSprite)
+        {
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+            Directory.CreateDirectory(Path.Combine(projectRoot, "Assets", "Art"));
+
+            WriteRoundedRectPng(Path.Combine(projectRoot, CardSpritePath), 128, 32f, false, 0f);
+            WriteRoundedRectPng(Path.Combine(projectRoot, TileSpritePath), 128, 20f, false, 0f);
+            WriteRoundedRectPng(Path.Combine(projectRoot, PillSpritePath), 128, 63f, false, 0f);
+            WriteRoundedRectPng(Path.Combine(projectRoot, OutlineSpritePath), 128, 24f, true, 3.0f);
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            ConfigureNineSliceSprite(CardSpritePath, new Vector4(40, 40, 40, 40));
+            ConfigureNineSliceSprite(TileSpritePath, new Vector4(28, 28, 28, 28));
+            ConfigureNineSliceSprite(PillSpritePath, new Vector4(63, 63, 63, 63));
+            ConfigureNineSliceSprite(OutlineSpritePath, new Vector4(30, 30, 30, 30));
+
+            cardSprite = AssetDatabase.LoadAssetAtPath<Sprite>(CardSpritePath);
+            tileSprite = AssetDatabase.LoadAssetAtPath<Sprite>(TileSpritePath);
+            pillSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PillSpritePath);
+            outlineSprite = AssetDatabase.LoadAssetAtPath<Sprite>(OutlineSpritePath);
+
+            if (cardSprite == null || tileSprite == null || pillSprite == null || outlineSprite == null)
+            {
+                throw new InvalidOperationException("Failed to import procedural 9-slice UI sprites in Assets/Art.");
+            }
+        }
+
+        private static void WriteRoundedRectPng(string fullPath, int size, float radius, bool outlineOnly, float borderThickness)
+        {
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            float half = size * 0.5f;
+            float innerHalf = half - radius;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float px = (x + 0.5f) - half;
+                    float py = (y + 0.5f) - half;
+                    float qx = Mathf.Max(Mathf.Abs(px) - innerHalf, 0f);
+                    float qy = Mathf.Max(Mathf.Abs(py) - innerHalf, 0f);
+                    float sdf = Mathf.Sqrt(qx * qx + qy * qy) - radius;
+
+                    float alpha;
+                    if (outlineOnly)
+                    {
+                        float outerAlpha = Mathf.Clamp01(0.5f - sdf);
+                        float innerAlpha = Mathf.Clamp01(0.5f - (sdf + borderThickness));
+                        alpha = Mathf.Clamp01(outerAlpha - innerAlpha);
+                    }
+                    else
+                    {
+                        alpha = Mathf.Clamp01(0.5f - sdf);
+                    }
+
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
+                }
+            }
+
+            tex.Apply();
+            File.WriteAllBytes(fullPath, tex.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(tex);
+        }
+
+        private static void ConfigureNineSliceSprite(string assetPath, Vector4 border)
+        {
+            TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer == null)
+            {
+                return;
+            }
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spriteBorder = border;
+            importer.spritePixelsPerUnit = 100f;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
         }
 
         private static GameObject CreateUIObject(string name, Transform parent)
@@ -629,6 +1335,53 @@ namespace Puzzle2048.Editor
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
+        }
+
+        private static GameObject CreateFullscreenPanel(string name, Transform parent, Color bgColor)
+        {
+            GameObject panel = CreateUIObject(name, parent);
+            StretchFull(panel.GetComponent<RectTransform>());
+            Image img = panel.AddComponent<Image>();
+            img.color = bgColor;
+            img.raycastTarget = true;
+            return panel;
+        }
+
+        private static GameObject CreateCenteredCard(
+            string name,
+            Transform parent,
+            Vector2 size,
+            Sprite cardSprite,
+            Sprite outlineSprite,
+            Color fillColor,
+            Color borderColor)
+        {
+            GameObject card = CreateUIObject(name, parent);
+            RectTransform rt = card.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
+            rt.anchoredPosition = Vector2.zero;
+
+            Image bg = card.AddComponent<Image>();
+            bg.sprite = cardSprite;
+            bg.type = Image.Type.Sliced;
+            bg.color = fillColor;
+
+            AddOutlineDecoration(card.transform, outlineSprite, borderColor);
+            return card;
+        }
+
+        private static void AddOutlineDecoration(Transform parent, Sprite outlineSprite, Color color)
+        {
+            GameObject border = CreateUIObject("BorderOutline", parent);
+            StretchFull(border.GetComponent<RectTransform>());
+            Image img = border.AddComponent<Image>();
+            img.sprite = outlineSprite;
+            img.type = Image.Type.Sliced;
+            img.color = color;
+            img.raycastTarget = false;
         }
 
         private static Text CreateText(
@@ -654,7 +1407,16 @@ namespace Puzzle2048.Editor
             return txt;
         }
 
-        private static Text CreateScoreBox(string name, Transform parent, Font font, string label, Vector2 size, Vector2 anchoredPos)
+        private static Text CreateScoreBox(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite boxSprite,
+            Sprite outlineSprite,
+            string label,
+            Color valueColor,
+            Vector2 size,
+            Vector2 anchoredPos)
         {
             GameObject box = CreateUIObject(name, parent);
             RectTransform rt = box.GetComponent<RectTransform>();
@@ -665,47 +1427,149 @@ namespace Puzzle2048.Editor
             rt.anchoredPosition = anchoredPos;
 
             Image bg = box.AddComponent<Image>();
-            bg.color = HexColor(0xBB, 0xAD, 0xA0);
+            bg.sprite = boxSprite;
+            bg.type = Image.Type.Sliced;
+            bg.color = UIThemePalette.CardSurface;
+            AddOutlineDecoration(box.transform, outlineSprite, UIThemePalette.DividerLine);
 
-            Text title = CreateText("Label", box.transform, font, label, 24, FontStyle.Bold, HexColor(0xEE, 0xE4, 0xDA), TextAnchor.UpperCenter);
+            Text title = CreateText("Label", box.transform, font, label, 22, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.UpperCenter);
             RectTransform trt = title.GetComponent<RectTransform>();
-            trt.anchorMin = new Vector2(0f, 0.55f);
+            trt.anchorMin = new Vector2(0f, 0.56f);
             trt.anchorMax = new Vector2(1f, 1f);
             trt.offsetMin = Vector2.zero;
-            trt.offsetMax = new Vector2(0f, -10f);
+            trt.offsetMax = new Vector2(0f, -12f);
 
-            Text val = CreateText("Value", box.transform, font, "0", 42, FontStyle.Bold, Color.white, TextAnchor.LowerCenter);
+            Text val = CreateText("Value", box.transform, font, "0", 40, FontStyle.Bold, valueColor, TextAnchor.LowerCenter);
             RectTransform vrt = val.GetComponent<RectTransform>();
             vrt.anchorMin = new Vector2(0f, 0f);
-            vrt.anchorMax = new Vector2(1f, 0.6f);
-            vrt.offsetMin = new Vector2(0f, 10f);
+            vrt.anchorMax = new Vector2(1f, 0.58f);
+            vrt.offsetMin = new Vector2(0f, 12f);
             vrt.offsetMax = Vector2.zero;
 
             return val;
         }
 
-        private static Button CreateButton(string name, Transform parent, Font font, string caption, Vector2 size, Color bgColor, Color textColor, int fontSize)
+        private static Button CreateRoundedButton(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite sprite,
+            string caption,
+            Vector2 size,
+            Color bgColor,
+            Color textColor,
+            int fontSize)
         {
             GameObject go = CreateUIObject(name, parent);
             RectTransform rt = go.GetComponent<RectTransform>();
             rt.sizeDelta = size;
 
             Image img = go.AddComponent<Image>();
+            img.sprite = sprite;
+            img.type = Image.Type.Sliced;
             img.color = bgColor;
 
             Button btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
+
+            ColorBlock colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.08f, 1.08f, 1.08f, 1f);
+            colors.pressedColor = new Color(0.84f, 0.84f, 0.84f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.5f);
+            btn.colors = colors;
 
             Text lbl = CreateText("Label", go.transform, font, caption, fontSize, FontStyle.Bold, textColor, TextAnchor.MiddleCenter);
             StretchFull(lbl.GetComponent<RectTransform>());
             return btn;
         }
 
+        private static void CreateSettingToggleRow(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite rowSprite,
+            Sprite pillSprite,
+            string title,
+            string subtitle,
+            float anchoredY,
+            out Button toggleButton,
+            out Text statusLabel,
+            out Image trackImage,
+            out RectTransform knobRect)
+        {
+            GameObject row = CreateUIObject(name, parent);
+            RectTransform rowRt = row.GetComponent<RectTransform>();
+            rowRt.sizeDelta = new Vector2(720f, 132f);
+            rowRt.anchoredPosition = new Vector2(0f, anchoredY);
+
+            Image rowBg = row.AddComponent<Image>();
+            rowBg.sprite = rowSprite;
+            rowBg.type = Image.Type.Sliced;
+            rowBg.color = UIThemePalette.ElevatedSurface;
+
+            Text titleTxt = CreateText("Title", row.transform, font, title, 32, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0f, 0.45f);
+            titleRt.anchorMax = new Vector2(0.62f, 0.92f);
+            titleRt.offsetMin = new Vector2(32f, 0f);
+            titleRt.offsetMax = Vector2.zero;
+
+            Text subTxt = CreateText("Subtitle", row.transform, font, subtitle, 23, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
+            RectTransform subRt = subTxt.GetComponent<RectTransform>();
+            subRt.anchorMin = new Vector2(0f, 0.10f);
+            subRt.anchorMax = new Vector2(0.62f, 0.48f);
+            subRt.offsetMin = new Vector2(32f, 0f);
+            subRt.offsetMax = Vector2.zero;
+
+            statusLabel = CreateText("StatusLabel", row.transform, font, "AÇIK", 24, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleRight);
+            RectTransform statusRt = statusLabel.GetComponent<RectTransform>();
+            statusRt.anchorMin = new Vector2(0.56f, 0f);
+            statusRt.anchorMax = new Vector2(0.77f, 1f);
+            statusRt.offsetMin = Vector2.zero;
+            statusRt.offsetMax = new Vector2(-10f, 0f);
+
+            // Interactive Toggle Pill Switch
+            GameObject switchObj = CreateUIObject("ToggleButton", row.transform);
+            RectTransform switchRt = switchObj.GetComponent<RectTransform>();
+            switchRt.anchorMin = new Vector2(1f, 0.5f);
+            switchRt.anchorMax = new Vector2(1f, 0.5f);
+            switchRt.pivot = new Vector2(1f, 0.5f);
+            switchRt.sizeDelta = new Vector2(124f, 64f);
+            switchRt.anchoredPosition = new Vector2(-28f, 0f);
+
+            trackImage = switchObj.AddComponent<Image>();
+            trackImage.sprite = pillSprite;
+            trackImage.type = Image.Type.Sliced;
+            trackImage.color = UIThemePalette.AccentGold;
+
+            toggleButton = switchObj.AddComponent<Button>();
+            toggleButton.targetGraphic = trackImage;
+
+            GameObject knobObj = CreateUIObject("Knob", switchObj.transform);
+            knobRect = knobObj.GetComponent<RectTransform>();
+            knobRect.anchorMin = new Vector2(0.5f, 0.5f);
+            knobRect.anchorMax = new Vector2(0.5f, 0.5f);
+            knobRect.pivot = new Vector2(0.5f, 0.5f);
+            knobRect.sizeDelta = new Vector2(50f, 50f);
+            knobRect.anchoredPosition = new Vector2(32f, 0f);
+
+            Image knobImg = knobObj.AddComponent<Image>();
+            knobImg.sprite = pillSprite;
+            knobImg.type = Image.Type.Sliced;
+            knobImg.color = UIThemePalette.ToggleKnob;
+            knobImg.raycastTarget = false;
+        }
+
         private static GameObject CreateBoardOverlayPanel(
             string name,
             Transform parent,
             Font font,
+            Sprite cardSprite,
+            Sprite outlineSprite,
             Color overlayColor,
+            Color borderColor,
             string title,
             Color titleColor,
             out Text scoreText)
@@ -717,25 +1581,24 @@ namespace Puzzle2048.Editor
             rt.pivot = new Vector2(0.5f, 0f);
             rt.sizeDelta = new Vector2(900f, 900f);
             rt.anchoredPosition = new Vector2(0f, 40f);
-            Image img = panel.AddComponent<Image>();
-            img.color = overlayColor;
 
-            Text titleTxt = CreateText("Title", panel.transform, font, title, 72, FontStyle.Bold, titleColor, TextAnchor.MiddleCenter);
+            Image img = panel.AddComponent<Image>();
+            img.sprite = cardSprite;
+            img.type = Image.Type.Sliced;
+            img.color = overlayColor;
+            AddOutlineDecoration(panel.transform, outlineSprite, borderColor);
+
+            Text titleTxt = CreateText("Title", panel.transform, font, title, 70, FontStyle.Bold, titleColor, TextAnchor.MiddleCenter);
             RectTransform trt = titleTxt.GetComponent<RectTransform>();
             trt.sizeDelta = new Vector2(820f, 120f);
-            trt.anchoredPosition = new Vector2(0f, 130f);
+            trt.anchoredPosition = new Vector2(0f, 140f);
 
-            scoreText = CreateText("ScoreSummary", panel.transform, font, "Skor: 0", 42, FontStyle.Bold, titleColor, TextAnchor.MiddleCenter);
+            scoreText = CreateText("ScoreSummary", panel.transform, font, "Skor: 0", 40, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
             RectTransform srt = scoreText.GetComponent<RectTransform>();
             srt.sizeDelta = new Vector2(820f, 120f);
-            srt.anchoredPosition = new Vector2(0f, 15f);
+            srt.anchoredPosition = new Vector2(0f, 18f);
 
             return panel;
-        }
-
-        private static Color HexColor(byte r, byte g, byte b)
-        {
-            return new Color32(r, g, b, 255);
         }
     }
 }

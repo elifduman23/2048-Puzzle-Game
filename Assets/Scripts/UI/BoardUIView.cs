@@ -6,18 +6,22 @@ using UnityEngine.UI;
 namespace Puzzle2048.UI
 {
     /// <summary>
-    /// Renders the 4x4 2048 board, scores, and Win / Game Over overlays.
+    /// Renders the 4x4 2048 board, scores, pause trigger, and Win / Game Over overlays.
     /// Contains presentation logic only; all game rules live in BoardModel.
     /// </summary>
     public sealed class BoardUIView : MonoBehaviour
     {
+        [Header("Root Gameplay Container")]
+        [SerializeField] private GameObject rootContainer;
+
         [Header("Grid Cells (16 elements, row-major top-left to bottom-right)")]
         [SerializeField] private TileCellView[] cellViews = new TileCellView[BoardModel.GridSize * BoardModel.GridSize];
 
-        [Header("Score Display")]
+        [Header("Score & Header Controls")]
         [SerializeField] private Text scoreValueText;
         [SerializeField] private Text bestScoreValueText;
         [SerializeField] private Button restartButton;
+        [SerializeField] private Button pauseButton;
 
         [Header("Status Overlays")]
         [SerializeField] private GameObject gameOverPanel;
@@ -31,12 +35,20 @@ namespace Puzzle2048.UI
 
         public event Action OnRestartClicked;
         public event Action OnContinueClicked;
+        public event Action OnPauseClicked;
+
+        public bool IsVisible => rootContainer != null && rootContainer.activeSelf;
 
         private void Awake()
         {
             if (restartButton != null)
             {
                 restartButton.onClick.AddListener(HandleRestartClick);
+            }
+
+            if (pauseButton != null)
+            {
+                pauseButton.onClick.AddListener(HandlePauseClick);
             }
 
             if (gameOverRestartButton != null)
@@ -62,6 +74,11 @@ namespace Puzzle2048.UI
                 restartButton.onClick.RemoveListener(HandleRestartClick);
             }
 
+            if (pauseButton != null)
+            {
+                pauseButton.onClick.RemoveListener(HandlePauseClick);
+            }
+
             if (gameOverRestartButton != null)
             {
                 gameOverRestartButton.onClick.RemoveListener(HandleRestartClick);
@@ -75,6 +92,27 @@ namespace Puzzle2048.UI
             if (victoryContinueButton != null)
             {
                 victoryContinueButton.onClick.RemoveListener(HandleContinueClick);
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (rootContainer != null)
+            {
+                rootContainer.SetActive(visible);
+            }
+        }
+
+        public void HideStatusOverlays()
+        {
+            if (gameOverPanel != null)
+            {
+                gameOverPanel.SetActive(false);
+            }
+
+            if (victoryPanel != null)
+            {
+                victoryPanel.SetActive(false);
             }
         }
 
@@ -113,6 +151,11 @@ namespace Puzzle2048.UI
             bool isGameOver = model.State == GameState.GameOver;
             bool isVictory = model.State == GameState.Won;
 
+            if (pauseButton != null)
+            {
+                pauseButton.interactable = model.State == GameState.Playing;
+            }
+
             if (gameOverPanel != null)
             {
                 gameOverPanel.SetActive(isGameOver);
@@ -136,7 +179,7 @@ namespace Puzzle2048.UI
 
         public bool HasValidReferences()
         {
-            if (cellViews == null || cellViews.Length != BoardModel.GridSize * BoardModel.GridSize)
+            if (rootContainer == null || cellViews == null || cellViews.Length != BoardModel.GridSize * BoardModel.GridSize)
             {
                 return false;
             }
@@ -152,18 +195,23 @@ namespace Puzzle2048.UI
             return scoreValueText != null
                 && bestScoreValueText != null
                 && restartButton != null
+                && pauseButton != null
                 && gameOverPanel != null
+                && gameOverScoreText != null
                 && gameOverRestartButton != null
                 && victoryPanel != null
+                && victoryScoreText != null
                 && victoryContinueButton != null
                 && victoryRestartButton != null;
         }
 
         public void SetReferences(
+            GameObject root,
             TileCellView[] cells,
             Text scoreText,
             Text bestText,
             Button topRestart,
+            Button topPause,
             GameObject goPanel,
             Text goScoreText,
             Button goRestartBtn,
@@ -172,10 +220,12 @@ namespace Puzzle2048.UI
             Button winContinueBtn,
             Button winRestartBtn)
         {
+            rootContainer = root;
             cellViews = cells;
             scoreValueText = scoreText;
             bestScoreValueText = bestText;
             restartButton = topRestart;
+            pauseButton = topPause;
             gameOverPanel = goPanel;
             gameOverScoreText = goScoreText;
             gameOverRestartButton = goRestartBtn;
@@ -185,14 +235,10 @@ namespace Puzzle2048.UI
             victoryRestartButton = winRestartBtn;
         }
 
-        private void HandleRestartClick()
-        {
-            OnRestartClicked?.Invoke();
-        }
+        public void TriggerPauseForTest() => HandlePauseClick();
 
-        private void HandleContinueClick()
-        {
-            OnContinueClicked?.Invoke();
-        }
+        private void HandleRestartClick() => OnRestartClicked?.Invoke();
+        private void HandleContinueClick() => OnContinueClicked?.Invoke();
+        private void HandlePauseClick() => OnPauseClicked?.Invoke();
     }
 }

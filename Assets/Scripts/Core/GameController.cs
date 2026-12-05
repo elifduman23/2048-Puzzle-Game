@@ -1,4 +1,5 @@
 using System;
+using Puzzle2048.Audio;
 using Puzzle2048.Input;
 using Puzzle2048.UI;
 using UnityEngine;
@@ -6,23 +7,24 @@ using UnityEngine;
 namespace Puzzle2048.Core
 {
     /// <summary>
-    /// Coordinates BoardModel, InputHandler, and BoardUIView while persisting BestScore.
+    /// Coordinates BoardModel, InputHandler, BoardUIView, and optional AudioFeedbackHook while persisting BestScore.
     /// </summary>
     public sealed class GameController : MonoBehaviour
     {
-        private const string BestScoreKey = "Puzzle2048_BestScore";
+        public const string BestScoreKey = "Puzzle2048_BestScore";
 
         [SerializeField] private InputHandler inputHandler;
         [SerializeField] private BoardUIView boardUIView;
+        [SerializeField] private AudioFeedbackHook audioFeedbackHook;
 
         public BoardModel Model { get; private set; }
+        public bool IsPaused { get; private set; }
 
         public event Action<BoardModel, MoveResult> OnBoardUpdated;
 
         private void Awake()
         {
-            int savedBest = PlayerPrefs.GetInt(BestScoreKey, 0);
-            Model = new BoardModel(savedBest);
+            EnsureModelInitialized();
         }
 
         private void OnEnable()
@@ -58,20 +60,32 @@ namespace Puzzle2048.Core
             StartNewGame();
         }
 
+        public int GetSavedBestScore()
+        {
+            int stored = PlayerPrefs.GetInt(BestScoreKey, 0);
+            return Model != null ? Math.Max(stored, Model.BestScore) : stored;
+        }
+
+        public void SetPaused(bool paused)
+        {
+            IsPaused = paused;
+            if (inputHandler != null)
+            {
+                inputHandler.SetInputEnabled(!paused);
+            }
+        }
+
         public void StartNewGame()
         {
-            if (Model == null)
-            {
-                int savedBest = PlayerPrefs.GetInt(BestScoreKey, 0);
-                Model = new BoardModel(savedBest);
-            }
-
+            EnsureModelInitialized();
+            IsPaused = false;
             Model.Reset();
             RefreshView(MoveResult.NotMoved());
         }
 
         public void RestartGame()
         {
+            audioFeedbackHook?.NotifyButtonClick();
             StartNewGame();
         }
 
@@ -82,13 +96,14 @@ namespace Puzzle2048.Core
                 return;
             }
 
+            audioFeedbackHook?.NotifyButtonClick();
             Model.ContinueAfterWin();
             RefreshView(MoveResult.NotMoved());
         }
 
         public MoveResult PerformMove(MoveDirection direction)
         {
-            if (Model == null || Model.State != GameState.Playing)
+            if (IsPaused || Model == null || Model.State != GameState.Playing)
             {
                 return MoveResult.NotMoved();
             }
@@ -100,8 +115,18 @@ namespace Puzzle2048.Core
             }
 
             SaveBestScoreIfNeeded();
+            audioFeedbackHook?.NotifyMove(result);
             RefreshView(result);
             return result;
+        }
+
+        private void EnsureModelInitialized()
+        {
+            if (Model == null)
+            {
+                int savedBest = PlayerPrefs.GetInt(BestScoreKey, 0);
+                Model = new BoardModel(savedBest);
+            }
         }
 
         private void HandleMoveRequested(MoveDirection direction)
@@ -134,10 +159,11 @@ namespace Puzzle2048.Core
             OnBoardUpdated?.Invoke(Model, lastResult);
         }
 
-        public void SetReferences(InputHandler input, BoardUIView view)
+        public void SetReferences(InputHandler input, BoardUIView view, AudioFeedbackHook feedbackHook = null)
         {
             inputHandler = input;
             boardUIView = view;
+            audioFeedbackHook = feedbackHook;
         }
     }
 }

@@ -1,0 +1,100 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Puzzle2048.UI
+{
+    /// <summary>
+    /// Presentation controller for the Premium Dark Theme Main Menu screen.
+    /// </summary>
+    public sealed class MainMenuUIView : MonoBehaviour
+    {
+        [SerializeField] private GameObject rootPanel;
+        [SerializeField] private Button playButton;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Text bestScoreText;
+
+        public event Action OnPlayClicked;
+        public event Action OnSettingsClicked;
+
+        public bool IsVisible => rootPanel != null && rootPanel.activeSelf;
+
+        private void Awake()
+        {
+            if (playButton != null)
+            {
+                playButton.onClick.AddListener(HandlePlayClick);
+            }
+
+            if (settingsButton != null)
+            {
+                settingsButton.onClick.AddListener(HandleSettingsClick);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (playButton != null)
+            {
+                playButton.onClick.RemoveListener(HandlePlayClick);
+            }
+
+            if (settingsButton != null)
+            {
+                settingsButton.onClick.RemoveListener(HandleSettingsClick);
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (rootPanel != null)
+            {
+                rootPanel.SetActive(visible);
+            }
+        }
+
+        public void UpdateBestScore(int bestScore)
+        {
+            if (bestScoreText != null)
+            {
+                bestScoreText.text = $"EN YÜKSEK SKOR: {Mathf.Max(0, bestScore)}";
+            }
+        }
+
+        public bool HasValidReferences()
+        {
+            return rootPanel != null
+                && playButton != null
+                && settingsButton != null
+                && bestScoreText != null;
+        }
+
+        public void SetReferences(GameObject root, Button play, Button settings, Text bestScore)
+        {
+            rootPanel = root;
+            playButton = play;
+            settingsButton = settings;
+            bestScoreText = bestScore;
+        }
+
+        public void TriggerPlayForTest()
+        {
+            HandlePlayClick();
+        }
+
+        public void TriggerSettingsForTest()
+        {
+            HandleSettingsClick();
+        }
+
+        private void HandlePlayClick()
+        {
+            OnPlayClicked?.Invoke();
+        }
+
+        private void HandleSettingsClick()
+        {
+            OnSettingsClicked?.Invoke();
+        }
+    }
+}
