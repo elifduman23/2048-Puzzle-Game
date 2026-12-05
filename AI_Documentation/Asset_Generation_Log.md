@@ -16,8 +16,8 @@ Bu belge, oyunda kullanılacak tüm görsel, ses efekti, müzik ve arayüz mater
 | `AST-002` | Ana Menü ve Menü Arka Planları | Görsel / UI | `Karar Bekliyor` | - | - | - | `Başlanmadı` | `REQ-006`, `REQ-007`, `REQ-010` | `Evidence/Original_AI_Outputs/` |
 | `AST-003` | Buton ve İkon Seti (Oynat, Ayarlar, Duraklat, Ses, Müzik, Titreşim vb.) | Görsel / UI | `Karar Bekliyor` | - | - | - | `Başlanmadı` | `REQ-006`, `REQ-007`, `REQ-011`, `REQ-016` | `Evidence/Original_AI_Outputs/` |
 | `AST-004` | 2048 Oyun Tahtası ve Sayı Karoları Görselleri | Görsel | `Karar Bekliyor` | - | - | - | `Başlanmadı` | `REQ-006`, `REQ-007`, `REQ-019`, `REQ-020` | `Evidence/Original_AI_Outputs/` |
-| `AST-005` | Ses Efektleri (Buton, Kaydırma, Birleştirme, Kazanma, Kaybetme) | SFX | `Karar Bekliyor` | - | - | - | `Başlanmadı` | `REQ-006`, `REQ-007`, `REQ-017` | `Evidence/Original_AI_Outputs/` |
-| `AST-006` | Arka Plan Müziği | Müzik | `Karar Bekliyor` | - | - | - | `Başlanmadı` | `REQ-006`, `REQ-007`, `REQ-018` | `Evidence/Original_AI_Outputs/` |
+| `AST-005` | Ses Efektleri (Buton, Hareket, Birleştirme, Yeni Taş, Kazanma, Kaybetme — 6 dosya) | SFX | `TOOL-003` (ElevenLabs / Stable Audio Open) | `PRM-014` | Bekleniyor (sahte dosya üretilmedi) | `AudioFeedbackHook.cs` + `SfxAudioSource` hazır; kullanıcı dosyaları sağlayınca otomatik bağlanacak | `Prompt Hazır — Kullanıcı Üretimi Bekliyor` | `REQ-006`, `REQ-007`, `REQ-017` | `Evidence/Original_AI_Outputs/`, `Assets/Audio/SFX/` |
+| `AST-006` | Arka Plan Müziği (Döngüsel Minimalist Koyu Tema — 1 dosya) | Müzik | `TOOL-004` (Stable Audio / Suno / MusicGen) | `PRM-014` | Bekleniyor (sahte dosya üretilmedi) | `AudioFeedbackHook.cs` + `MusicAudioSource` (loop, Pause ducking) hazır; kullanıcı dosyayı sağlayınca otomatik bağlanacak | `Prompt Hazır — Kullanıcı Üretimi Bekliyor` | `REQ-006`, `REQ-007`, `REQ-018` | `Evidence/Original_AI_Outputs/`, `Assets/Audio/Music/` |
 
 ---
 

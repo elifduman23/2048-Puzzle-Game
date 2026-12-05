@@ -4,30 +4,66 @@ using UnityEngine;
 namespace Puzzle2048.Audio
 {
     /// <summary>
-    /// Audio and haptic feedback integration hooks driven by GameSettings.
-    /// AudioClip slots remain optional until AI-generated SFX/music assets are imported.
+    /// Audio and haptic feedback controller driven by GameSettings.
+    /// Manages independent SFX and looping BGM channels, merge anti-stacking cooldown,
+    /// Pause volume ducking, and Android conditional vibration.
+    /// AudioClip slots remain cleanly optional until AI-generated audio assets are supplied.
     /// </summary>
     public sealed class AudioFeedbackHook : MonoBehaviour
     {
-        [Header("Optional Audio Sources (Wired When Audio Assets Are Added)")]
+        [Header("Audio Sources")]
         [SerializeField] private AudioSource sfxSource;
         [SerializeField] private AudioSource musicSource;
 
-        [Header("Optional Audio Clips (Pending Future Asset Production)")]
+        [Header("SFX Clips (6 AI-Generated Slots)")]
+        [SerializeField] private AudioClip buttonClickClip;
         [SerializeField] private AudioClip moveClip;
         [SerializeField] private AudioClip mergeClip;
+        [SerializeField] private AudioClip spawnClip;
         [SerializeField] private AudioClip victoryClip;
         [SerializeField] private AudioClip gameOverClip;
-        [SerializeField] private AudioClip buttonClickClip;
+
+        [Header("Background Music (Looping)")]
         [SerializeField] private AudioClip backgroundMusicClip;
 
-        public bool HasAnyAudioClips =>
-            moveClip != null
-            || mergeClip != null
-            || victoryClip != null
-            || gameOverClip != null
-            || buttonClickClip != null
-            || backgroundMusicClip != null;
+        [Header("Balanced Volume Levels & Anti-Stacking")]
+        [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.85f;
+        [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float pausedMusicVolumeMultiplier = 0.40f;
+        [SerializeField] private float mergeSfxCooldownSeconds = 0.06f;
+
+        private bool _isPaused;
+        private float _lastMergeSfxUnscaledTime = -10f;
+
+        public bool HasAnyAudioClips => AssignedClipCount > 0;
+        public bool HasAllAudioClips => AssignedClipCount == 7;
+        public int AssignedClipCount
+        {
+            get
+            {
+                int count = 0;
+                if (buttonClickClip != null) count++;
+                if (moveClip != null) count++;
+                if (mergeClip != null) count++;
+                if (spawnClip != null) count++;
+                if (victoryClip != null) count++;
+                if (gameOverClip != null) count++;
+                if (backgroundMusicClip != null) count++;
+                return count;
+            }
+        }
+
+        public bool IsPausedDucked => _isPaused;
+        public float SfxVolume => sfxVolume;
+        public float MusicVolume => musicVolume;
+        public float EffectiveMusicVolume => _isPaused ? musicVolume * pausedMusicVolumeMultiplier : musicVolume;
+        public int SfxPlayCount { get; private set; }
+        public string LastPlayedSfxKey { get; private set; } = string.Empty;
+
+        private void Awake()
+        {
+            ConfigureSources();
+        }
 
         private void OnEnable()
         {
@@ -40,30 +76,35 @@ namespace Puzzle2048.Audio
             GameSettings.OnSettingsChanged -= ApplySettings;
         }
 
+        public bool HasValidAudioSources()
+        {
+            return sfxSource != null && musicSource != null;
+        }
+
+        public void SetPaused(bool paused)
+        {
+            _isPaused = paused;
+            ApplyMusicChannelState();
+        }
+
+        public void SetVolumes(float newSfxVolume, float newMusicVolume)
+        {
+            sfxVolume = Mathf.Clamp01(newSfxVolume);
+            musicVolume = Mathf.Clamp01(newMusicVolume);
+            ApplySettings();
+        }
+
         public void ApplySettings()
         {
+            ConfigureSources();
+
             if (sfxSource != null)
             {
                 sfxSource.mute = !GameSettings.SfxEnabled;
+                sfxSource.volume = sfxVolume;
             }
 
-            if (musicSource != null)
-            {
-                musicSource.mute = !GameSettings.MusicEnabled;
-                if (backgroundMusicClip != null)
-                {
-                    if (GameSettings.MusicEnabled && !musicSource.isPlaying)
-                    {
-                        musicSource.clip = backgroundMusicClip;
-                        musicSource.loop = true;
-                        musicSource.Play();
-                    }
-                    else if (!GameSettings.MusicEnabled && musicSource.isPlaying)
-                    {
-                        musicSource.Pause();
-                    }
-                }
-            }
+            ApplyMusicChannelState();
         }
 
         public void NotifyMove(MoveResult result)
@@ -75,32 +116,43 @@ namespace Puzzle2048.Audio
 
             if (result.WonThisMove)
             {
-                PlaySfxIfAvailable(victoryClip);
+                PlaySfxIfAvailable(victoryClip, "victory", 1f);
                 TriggerHapticIfSupported();
                 return;
             }
 
             if (result.IsGameOver)
             {
-                PlaySfxIfAvailable(gameOverClip);
+                PlaySfxIfAvailable(gameOverClip, "game_over", 1f);
                 TriggerHapticIfSupported();
                 return;
             }
 
-            if (result.ScoreGained > 0)
+            if (result.MergeCount > 0 || result.ScoreGained > 0)
             {
-                PlaySfxIfAvailable(mergeClip);
+                float now = Time.unscaledTime;
+                if (now - _lastMergeSfxUnscaledTime >= mergeSfxCooldownSeconds)
+                {
+                    _lastMergeSfxUnscaledTime = now;
+                    PlaySfxIfAvailable(mergeClip, "merge", 1f);
+                }
+
                 TriggerHapticIfSupported();
             }
             else
             {
-                PlaySfxIfAvailable(moveClip);
+                PlaySfxIfAvailable(moveClip, "move", 0.9f);
+            }
+
+            if (result.SpawnedTile)
+            {
+                PlaySfxIfAvailable(spawnClip, "spawn", 0.65f);
             }
         }
 
         public void NotifyButtonClick()
         {
-            PlaySfxIfAvailable(buttonClickClip);
+            PlaySfxIfAvailable(buttonClickClip, "button_click", 0.9f);
         }
 
         public void TriggerHapticIfSupported()
@@ -115,14 +167,99 @@ namespace Puzzle2048.Audio
 #endif
         }
 
-        private void PlaySfxIfAvailable(AudioClip clip)
+        public void SetAudioSources(AudioSource sfx, AudioSource music)
+        {
+            sfxSource = sfx;
+            musicSource = music;
+            ConfigureSources();
+        }
+
+        public void SetClips(
+            AudioClip buttonClick,
+            AudioClip move,
+            AudioClip merge,
+            AudioClip spawn,
+            AudioClip victory,
+            AudioClip gameOver,
+            AudioClip bgm)
+        {
+            buttonClickClip = buttonClick;
+            moveClip = move;
+            mergeClip = merge;
+            spawnClip = spawn;
+            victoryClip = victory;
+            gameOverClip = gameOver;
+            backgroundMusicClip = bgm;
+            ApplySettings();
+        }
+
+        public void ResetDiagnosticsForTest()
+        {
+            SfxPlayCount = 0;
+            LastPlayedSfxKey = string.Empty;
+            _lastMergeSfxUnscaledTime = -10f;
+        }
+
+        private void ConfigureSources()
+        {
+            if (sfxSource != null)
+            {
+                sfxSource.playOnAwake = false;
+                sfxSource.loop = false;
+                sfxSource.spatialBlend = 0f;
+            }
+
+            if (musicSource != null)
+            {
+                musicSource.playOnAwake = false;
+                musicSource.loop = true;
+                musicSource.spatialBlend = 0f;
+            }
+        }
+
+        private void ApplyMusicChannelState()
+        {
+            if (musicSource == null)
+            {
+                return;
+            }
+
+            musicSource.mute = !GameSettings.MusicEnabled;
+            musicSource.volume = EffectiveMusicVolume;
+
+            if (backgroundMusicClip == null)
+            {
+                return;
+            }
+
+            if (musicSource.clip != backgroundMusicClip)
+            {
+                musicSource.clip = backgroundMusicClip;
+            }
+
+            if (GameSettings.MusicEnabled)
+            {
+                if (!musicSource.isPlaying)
+                {
+                    musicSource.Play();
+                }
+            }
+            else if (musicSource.isPlaying)
+            {
+                musicSource.Pause();
+            }
+        }
+
+        private void PlaySfxIfAvailable(AudioClip clip, string key, float volumeScale)
         {
             if (!GameSettings.SfxEnabled || sfxSource == null || clip == null)
             {
                 return;
             }
 
-            sfxSource.PlayOneShot(clip);
+            sfxSource.PlayOneShot(clip, Mathf.Clamp01(sfxVolume * volumeScale));
+            SfxPlayCount++;
+            LastPlayedSfxKey = key;
         }
     }
 }

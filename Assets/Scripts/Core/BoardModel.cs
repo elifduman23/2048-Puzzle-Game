@@ -88,13 +88,23 @@ namespace Puzzle2048.Core
             bool boardChanged = false;
             int totalScoreGained = 0;
             bool reachedWinTile = false;
+            int totalMergeCount = 0;
+            List<TileTransition> transitions = new List<TileTransition>(GridSize * GridSize);
 
             int[] line = new int[GridSize];
 
             for (int i = 0; i < GridSize; i++)
             {
                 ReadLine(direction, i, line);
-                int[] processed = SlideAndMergeLine(line, out bool lineChanged, out int lineScore, out bool lineReachedWin);
+                int[] processed = SlideAndMergeLine(
+                    direction,
+                    i,
+                    line,
+                    transitions,
+                    out bool lineChanged,
+                    out int lineScore,
+                    out bool lineReachedWin,
+                    out int lineMergeCount);
 
                 if (lineChanged)
                 {
@@ -103,6 +113,7 @@ namespace Puzzle2048.Core
                 }
 
                 totalScoreGained += lineScore;
+                totalMergeCount += lineMergeCount;
                 if (lineReachedWin)
                 {
                     reachedWinTile = true;
@@ -144,7 +155,9 @@ namespace Puzzle2048.Core
                 spawnedTile: spawned,
                 spawnedRow: spawnedRow,
                 spawnedCol: spawnedCol,
-                spawnedValue: spawnedValue);
+                spawnedValue: spawnedValue,
+                mergeCount: totalMergeCount,
+                transitions: transitions);
         }
 
         /// <summary>
@@ -291,14 +304,45 @@ namespace Puzzle2048.Core
             }
         }
 
-        private static int[] SlideAndMergeLine(int[] source, out bool changed, out int scoreGained, out bool reachedWinTile)
+        private static void LineIndexToCoords(MoveDirection direction, int lineIndex, int offset, out int row, out int col)
         {
-            List<int> nonZero = new List<int>(GridSize);
+            switch (direction)
+            {
+                case MoveDirection.Left:
+                    row = lineIndex;
+                    col = offset;
+                    break;
+                case MoveDirection.Right:
+                    row = lineIndex;
+                    col = GridSize - 1 - offset;
+                    break;
+                case MoveDirection.Up:
+                    row = offset;
+                    col = lineIndex;
+                    break;
+                default:
+                    row = GridSize - 1 - offset;
+                    col = lineIndex;
+                    break;
+            }
+        }
+
+        private static int[] SlideAndMergeLine(
+            MoveDirection direction,
+            int lineIndex,
+            int[] source,
+            List<TileTransition> transitions,
+            out bool changed,
+            out int scoreGained,
+            out bool reachedWinTile,
+            out int mergeCount)
+        {
+            List<(int value, int srcOffset)> nonZero = new List<(int value, int srcOffset)>(GridSize);
             for (int i = 0; i < GridSize; i++)
             {
                 if (source[i] != 0)
                 {
-                    nonZero.Add(source[i]);
+                    nonZero.Add((source[i], i));
                 }
             }
 
@@ -306,26 +350,49 @@ namespace Puzzle2048.Core
             int writeIndex = 0;
             scoreGained = 0;
             reachedWinTile = false;
+            mergeCount = 0;
 
             int readIndex = 0;
             while (readIndex < nonZero.Count)
             {
-                if (readIndex + 1 < nonZero.Count && nonZero[readIndex] == nonZero[readIndex + 1])
+                if (readIndex + 1 < nonZero.Count && nonZero[readIndex].value == nonZero[readIndex + 1].value)
                 {
-                    int merged = nonZero[readIndex] * 2;
+                    int baseVal = nonZero[readIndex].value;
+                    int merged = baseVal * 2;
+                    int destOffset = writeIndex;
                     result[writeIndex++] = merged;
                     scoreGained += merged;
+                    mergeCount++;
+
                     if (merged >= WinTileValue)
                     {
                         reachedWinTile = true;
                     }
+
+                    LineIndexToCoords(direction, lineIndex, nonZero[readIndex].srcOffset, out int rA, out int cA);
+                    LineIndexToCoords(direction, lineIndex, nonZero[readIndex + 1].srcOffset, out int rB, out int cB);
+                    LineIndexToCoords(direction, lineIndex, destOffset, out int rDest, out int cDest);
+
+                    transitions.Add(new TileTransition(rA, cA, rDest, cDest, baseVal, merged, true));
+                    transitions.Add(new TileTransition(rB, cB, rDest, cDest, baseVal, merged, true));
 
                     // Skip both merged tiles so a tile can never merge twice in one move.
                     readIndex += 2;
                 }
                 else
                 {
-                    result[writeIndex++] = nonZero[readIndex];
+                    int val = nonZero[readIndex].value;
+                    int srcOffset = nonZero[readIndex].srcOffset;
+                    int destOffset = writeIndex;
+                    result[writeIndex++] = val;
+
+                    if (srcOffset != destOffset)
+                    {
+                        LineIndexToCoords(direction, lineIndex, srcOffset, out int rFrom, out int cFrom);
+                        LineIndexToCoords(direction, lineIndex, destOffset, out int rTo, out int cTo);
+                        transitions.Add(new TileTransition(rFrom, cFrom, rTo, cTo, val, val, false));
+                    }
+
                     readIndex += 1;
                 }
             }

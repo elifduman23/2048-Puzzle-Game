@@ -73,6 +73,8 @@ namespace Puzzle2048.Core
             {
                 inputHandler.SetInputEnabled(!paused);
             }
+
+            audioFeedbackHook?.SetPaused(paused);
         }
 
         public void StartNewGame()
@@ -80,7 +82,12 @@ namespace Puzzle2048.Core
             EnsureModelInitialized();
             IsPaused = false;
             Model.Reset();
-            RefreshView(MoveResult.NotMoved());
+            if (boardUIView != null)
+            {
+                boardUIView.RenderNewGame(Model);
+            }
+
+            OnBoardUpdated?.Invoke(Model, MoveResult.NotMoved());
         }
 
         public void RestartGame()
@@ -153,7 +160,14 @@ namespace Puzzle2048.Core
         {
             if (boardUIView != null)
             {
-                boardUIView.Render(Model);
+                if (lastResult.Moved)
+                {
+                    boardUIView.RenderMove(Model, lastResult);
+                }
+                else
+                {
+                    boardUIView.Render(Model);
+                }
             }
 
             OnBoardUpdated?.Invoke(Model, lastResult);

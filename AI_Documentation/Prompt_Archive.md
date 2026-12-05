@@ -22,7 +22,10 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 | `PRM-008` (PROMPT 008) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Dokümantasyon / İlk Commit Hazırlığı | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021`, `SCOPE-001`, `SCOPE-002` | Dokümantasyonun profesyonel dile sadeleştirilmesi, çelişkilerin giderilmesi, `Unity_Project_Setup.png` ve Git ilk commit hazırlık kontrolü | `OUT-038` – `OUT-043` | `Tamamlandı` | `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
 | `PRM-009` (PROMPT 009) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Kapanış / Word Raporu / Yerel Commit | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | Birleştirilmiş 1. Çalışma Günü kapanışı, `Project_Report/1_Gun_Calisma_Raporu.docx` oluşturulması ve ilk yerel Git commit işlemi (push hariç) | `OUT-044` – `OUT-047` | `Tamamlandı` | `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md`, `AI_Documentation/AI_Output_Registry.md` |
 | `PRM-010` (PROMPT 010) | `2026-12-02` | `TOOL-005`, `TOOL-006` | Word Rapor Düzeltme & AI Arşiv | `REQ-001` – `REQ-004`, `REQ-008`, `REQ-020`, `REQ-021` | Ana raporun (`Project_Report/1_Gun_Calisma_Raporu.docx`) güncellenmesi, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` oluşturulması ve klasörlerin sadeleştirilmesi | `OUT-048` – `OUT-051` | `Tamamlandı` | `Project_Report/1_Gun_Calisma_Raporu.docx`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `Evidence/Intermediate_Versions/Backup_2026-12-02/` |
-| `PRM-011` (PROMPT 011) | `2026-12-03` | `TOOL-005`, `TOOL-006` | 2. Gün Oyun Geliştirme (Kodlama & Test) | `REQ-005`, `REQ-008`, `REQ-013`, `REQ-014`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | 2048 temel oyun mekanikleri (`Core`), Windows/Android kontrolleri (`Input`), temel tahta arayüzü (`UI`), `MainScene.unity`, 12 otomatik Unity testi ve `Project_Report/2_Gun_Calisma_Raporu.docx` | `OUT-052` – `OUT-054` | `Tamamlandı` *(Manuel Play Mode & Android cihaz testi kullanıcıda)* | `Assets/Scripts/`, `Assets/Scenes/MainScene.unity`, `Project_Report/2_Gun_Calisma_Raporu.docx` |
+| `PRM-011` (PROMPT 011) | `2026-12-03` | `TOOL-005`, `TOOL-006` | 2. Gün Oyun Geliştirme (Kodlama & Test) | `REQ-005`, `REQ-008`, `REQ-013`, `REQ-014`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | 2048 temel oyun mekanikleri (`Core`), Windows/Android kontrolleri (`Input`), temel tahta arayüzü (`UI`), `MainScene.unity`, 14 otomatik Unity testi ve `Project_Report/2_Gun_Calisma_Raporu.docx` | `OUT-052` – `OUT-054` | `Tamamlandı` *(Canlı Play Mode doğrulandı; fiziksel Android testi bekliyor)* | `Assets/Scripts/`, `Assets/Scenes/MainScene.unity`, `Project_Report/2_Gun_Calisma_Raporu.docx` |
+| `PRM-012` (PROMPT 012) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 3. Gün Premium Dark Theme & Menüler | `REQ-010`, `REQ-011`, `REQ-012`, `REQ-013`, `REQ-016` | Premium koyu tema, 9-slice yuvarlatılmış UI, Ana Menü, Ayarlar (`PlayerPrefs`), Pause (`Time.timeScale`), ekran geçişleri, 22/22 test ve `Project_Report/3_Gun_Calisma_Raporu.docx` | `OUT-055`, `OUT-056` | `Tamamlandı` *(GitHub `35772fa`, canlı Play Mode doğrulandı)* | `Assets/Scripts/`, `Assets/Art/`, `Project_Report/3_Gun_Calisma_Raporu.docx` |
+| `PRM-013` (PROMPT 013) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 4. Gün Animasyon, Ses Altyapısı & Polish | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018`, `REQ-019` | Taş animasyonları (spawn/slide/merge), Victory görsel efekti, buton geri bildirimi, `AudioFeedbackHook` + `AudioSource` entegrasyonu, ücretsiz AI ses/müzik araştırması, 32/32 test ve `4_Gun_Calisma_Raporu.docx` | `OUT-057` – `OUT-060` | `Devam Ediyor` *(Kod & 32/32 test tamamlandı; harici AI ses dosyaları kullanıcıdan bekleniyor)* | `Assets/Scripts/`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
+| `PRM-014` (PROMPT 014) | `2026-12-05` | `TOOL-003`, `TOOL-004` | 4. Gün Harici AI SFX & Müzik Üretim Promptları | `REQ-003`, `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018` | 6 özgün SFX ve 1 döngüsel koyu tema arka plan müziği için ücretsiz AI araçlarına hazır kopyala-yapıştır üretim prompt seti | Bekleniyor (`AST-005`, `AST-006`) | `Kullanıcı Üretimi Bekliyor` | `AI_Documentation/Asset_Generation_Log.md`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
 
 ---
 
@@ -464,6 +467,46 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 - **Üretilen Çıktı ID:** `OUT-048` – `OUT-051`
 - **Çıktı Kanıt Dosyaları:** `Project_Report/1_Gun_Calisma_Raporu.docx`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `Evidence/Intermediate_Versions/Backup_2026-12-02/`
 - **Sonuç Değerlendirmesi (Kontrol Notu):** Orijinal dosyalar yedeklendi; düzeltilmiş ana rapor doğrudan `Project_Report/1_Gun_Calisma_Raporu.docx`, prompt arşivi ise `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` konumuna yerleştirilerek tekrarlı klasörler (`Dokumantasyon/`, `Raporlar/`) temizlendi.
+
+---
+
+### PRM-012 (PROMPT 012): 3. Gün Geliştirme Görevi — Premium Dark Theme, Ana Menü, Ayarlar ve Pause
+- **Tarih:** `2026-12-05`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Arayüz / Sistem / Test
+- **İlgili Görev / Gereksinim:** `TASK-014`, `TASK-015`, `TASK-016` / `REQ-010`, `REQ-011`, `REQ-012`, `REQ-013`, `REQ-016`
+- **Özet / Tam Metin Kaynağı:** 3. gün görev yönergesinin tam metni `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` arşivine eklenmiştir. Kapsam: koyu antrasit arka plan, amber-altın vurgular, yuvarlatılmış 9-slice paneller/butonlar, Ana Menü (`OYNA`, `AYARLAR`), Ayarlar (`SES EFEKTLERİ`, `MÜZİK`, `TİTREŞİM`, `PlayerPrefs`), Pause (`DEVAM ET`, `YENİDEN BAŞLAT`, `ANA MENÜ`, `Time.timeScale = 0/1`), 22/22 test ve `3_Gun_Calisma_Raporu.docx`.
+- **Üretilen Çıktı ID:** `OUT-055`, `OUT-056`
+- **Sonuç Değerlendirmesi:** 22/22 otomatik test ve kullanıcı canlı Play Mode testi (0 Console hatası) geçti; `35772fa` commit'i GitHub'a gönderildi.
+
+---
+
+### PRM-013 (PROMPT 013): 4. Gün Geliştirme Görevi — Audio, Music, Tile Animations & Premium Polish
+- **Tarih:** `2026-12-05`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Animasyon / Ses Mimarisi / Polish / Test
+- **İlgili Görev / Gereksinim:** `TASK-007`, `TASK-008`, `TASK-012`, `TASK-018` / `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018`, `REQ-019`
+- **Özet / Tam Metin Kaynağı:** 4. gün görev yönergesinin tam metni `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` arşivine eklenmiştir. Kapsam: spawn/slide/merge taş animasyonları, Victory görsel geri bildirimi, buton hover/press tepkisi, ücretsiz AI ses/müzik aracı araştırması, sahte ses dosyası üretmeden tam `AudioFeedbackHook` + `AudioSource` entegrasyonu, 32/32 test ve `4_Gun_Calisma_Raporu.docx`.
+- **Üretilen Çıktı ID:** `OUT-057` – `OUT-060`
+- **Sonuç Değerlendirmesi:** Tüm animasyon, UI polish, ses/müzik yönlendirme altyapısı ve 32/32 otomatik test tamamlandı (`CHG-003` sonrası 0 hata/uyarı). Gerçek AI ses/müzik dosyalarının kullanıcı tarafından `PRM-014` promptlarıyla üretilip projeye eklenmesi beklenmektedir.
+
+---
+
+### PRM-014 (PROMPT 014): Harici AI Araçları İçin 6 SFX + 1 Döngüsel Arka Plan Müziği Üretim Prompt Seti
+- **Tarih:** `2026-12-05`
+- **Kullanılan AI Aracı:** `TOOL-003` (ElevenLabs Sound Effects / Stable Audio Open), `TOOL-004` (Stable Audio / Suno / Meta MusicGen)
+- **Kategori:** Ses Efekti & Müzik Üretimi (Kullanıcıya Hazırlanan Promptlar)
+- **İlgili Görev / Gereksinim:** `TASK-007`, `TASK-008` / `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018`
+- **Orijinal Üretim Promptları:**
+  1. `sfx_button_click`: *"Minimalist luxury mobile UI button tap, soft warm wooden glass click, very short 0.08 seconds, clean studio dry recording, no reverb tail"*
+  2. `sfx_tile_move`: *"Subtle smooth matte tile slide on soft felt stone surface, gentle muted whoosh, very short 0.10 seconds, clean minimalist puzzle game sound, low volume"*
+  3. `sfx_tile_merge`: *"Warm crystalline marimba amber chime pop, satisfying tactile puzzle tile merge, short 0.18 seconds, soft harmonic pluck, premium dark minimalist aesthetic"*
+  4. `sfx_tile_spawn`: *"Ultra soft delicate low-pitched water drop tap, subtle tile spawn pop, 0.08 seconds, quiet unobtrusive mobile puzzle UI sound"*
+  5. `sfx_victory`: *"Elegant warm golden bell arpeggio chord, triumphant minimalist puzzle victory fanfare, 1.4 seconds, clean soft shimmer, calm luxury game style"*
+  6. `sfx_game_over`: *"Soft mellow descending muted piano two-note cadence, gentle calm puzzle game over sound, 0.9 seconds, warm dark tone, not harsh"*
+  7. `bgm_minimal_dark_loop`: *"Minimalist calm dark ambient lounge instrumental loop for a luxury puzzle game, warm soft felt piano chords, subtle deep sub-pad, gentle lo-fi pulse, 72 BPM, seamless ambient texture, no vocals, no sharp drums, relaxing focus music, 60 seconds"*
+- **Hedef Dosya Konumları:** Ham çıktılar `Evidence/Original_AI_Outputs/`, Unity entegrasyon kopyaları `Assets/Audio/SFX/` ve `Assets/Audio/Music/`.
+- **Durum:** Kullanıcı tarafından harici ücretsiz AI araçlarında üretilmeyi bekliyor; sahte ses dosyası oluşturulmadı.
 
 ---
 

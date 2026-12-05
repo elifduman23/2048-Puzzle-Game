@@ -105,9 +105,12 @@ namespace Puzzle2048.Core
 
             if (boardUIView != null)
             {
+                boardUIView.SnapAnimations(gameController != null ? gameController.Model : null);
                 boardUIView.HideStatusOverlays();
                 boardUIView.SetVisible(false);
             }
+
+            audioFeedbackHook?.SetPaused(false);
 
             if (mainMenuView != null)
             {
@@ -218,9 +221,14 @@ namespace Puzzle2048.Core
             {
                 gameController.SetPaused(true);
             }
-            else if (inputHandler != null)
+            else
             {
-                inputHandler.SetInputEnabled(false);
+                if (inputHandler != null)
+                {
+                    inputHandler.SetInputEnabled(false);
+                }
+
+                audioFeedbackHook?.SetPaused(true);
             }
 
             if (pauseView != null)
@@ -253,9 +261,14 @@ namespace Puzzle2048.Core
             {
                 gameController.SetPaused(false);
             }
-            else if (inputHandler != null)
+            else
             {
-                inputHandler.SetInputEnabled(true);
+                if (inputHandler != null)
+                {
+                    inputHandler.SetInputEnabled(true);
+                }
+
+                audioFeedbackHook?.SetPaused(false);
             }
 
             SetScreen(AppScreen.Gameplay);
@@ -300,6 +313,7 @@ namespace Puzzle2048.Core
             return gameController != null
                 && inputHandler != null
                 && audioFeedbackHook != null
+                && audioFeedbackHook.HasValidAudioSources()
                 && mainMenuView != null
                 && settingsView != null
                 && boardUIView != null

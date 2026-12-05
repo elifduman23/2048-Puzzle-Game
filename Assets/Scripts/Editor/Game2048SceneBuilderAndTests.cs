@@ -61,6 +61,12 @@ namespace Puzzle2048.Editor
             }
         }
 
+        [MenuItem("Tools/2048/Bind Audio Assets and Run Tests")]
+        public static void BindAudioAssetsAndRunTests()
+        {
+            BuildSceneAndRunTests();
+        }
+
         public static void BuildAndSaveMainScene()
         {
             EnsureRoundedSprites(
@@ -256,6 +262,45 @@ namespace Puzzle2048.Editor
                 cellViews[i] = cellView;
             }
 
+            LayoutRebuilder.ForceRebuildLayoutImmediate(boardRect);
+
+            // Pre-allocated Slide Animation Layer (sibling of BoardPanel under GameContainer — outside GridLayoutGroup)
+            GameObject slideLayerObj = CreateUIObject("SlideLayer", containerObj.transform);
+            RectTransform slideLayerRect = slideLayerObj.GetComponent<RectTransform>();
+            slideLayerRect.anchorMin = new Vector2(0.5f, 0f);
+            slideLayerRect.anchorMax = new Vector2(0.5f, 0f);
+            slideLayerRect.pivot = new Vector2(0.5f, 0f);
+            slideLayerRect.sizeDelta = new Vector2(900f, 900f);
+            slideLayerRect.anchoredPosition = new Vector2(0f, 40f);
+
+            TileCellView[] ghostPool = new TileCellView[BoardModel.GridSize * BoardModel.GridSize];
+            for (int i = 0; i < ghostPool.Length; i++)
+            {
+                GameObject ghostObj = CreateUIObject($"SlideGhost_{i}", slideLayerObj.transform);
+                RectTransform grt = ghostObj.GetComponent<RectTransform>();
+                grt.anchorMin = new Vector2(0f, 1f);
+                grt.anchorMax = new Vector2(0f, 1f);
+                grt.pivot = new Vector2(0.5f, 0.5f);
+                grt.sizeDelta = new Vector2(198f, 198f);
+                grt.anchoredPosition = Vector2.zero;
+
+                Image ghostBg = ghostObj.AddComponent<Image>();
+                ghostBg.sprite = tileSprite;
+                ghostBg.type = Image.Type.Sliced;
+                ghostBg.color = TileVisualStyle.GetBackgroundColor(2);
+                ghostBg.raycastTarget = false;
+
+                Text ghostLabel = CreateText("ValueText", ghostObj.transform, uiFont, string.Empty, 68, FontStyle.Bold, TileVisualStyle.GetTextColor(2), TextAnchor.MiddleCenter);
+                ghostLabel.raycastTarget = false;
+                StretchFull(ghostLabel.GetComponent<RectTransform>());
+
+                TileCellView ghostView = ghostObj.AddComponent<TileCellView>();
+                ghostView.SetReferences(ghostBg, ghostLabel);
+                ghostObj.SetActive(false);
+                ghostPool[i] = ghostView;
+            }
+            slideLayerObj.SetActive(false);
+
             // Game Over Overlay Panel (sibling of BoardPanel under GameContainer — HATA-02 guard)
             GameObject gameOverPanel = CreateBoardOverlayPanel(
                 "GameOverPanel",
@@ -294,6 +339,33 @@ namespace Puzzle2048.Editor
                 "TEBRİKLER! 2048",
                 UIThemePalette.AccentGoldLight,
                 out Text victoryScoreText);
+
+            // Subtle non-distracting golden halo + 2048 victory emblem above title
+            GameObject winHaloObj = CreateUIObject("VictoryHalo", victoryPanel.transform);
+            RectTransform winHaloRt = winHaloObj.GetComponent<RectTransform>();
+            winHaloRt.sizeDelta = new Vector2(170f, 170f);
+            winHaloRt.anchoredPosition = new Vector2(0f, 290f);
+            Image winHaloImg = winHaloObj.AddComponent<Image>();
+            winHaloImg.sprite = pillSprite;
+            winHaloImg.type = Image.Type.Sliced;
+            winHaloImg.color = new Color(UIThemePalette.AccentGold.r, UIThemePalette.AccentGold.g, UIThemePalette.AccentGold.b, 0.25f);
+            winHaloImg.raycastTarget = false;
+
+            GameObject winBadgeObj = CreateUIObject("VictoryBadge", victoryPanel.transform);
+            RectTransform winBadgeRt = winBadgeObj.GetComponent<RectTransform>();
+            winBadgeRt.sizeDelta = new Vector2(124f, 124f);
+            winBadgeRt.anchoredPosition = new Vector2(0f, 290f);
+            Image winBadgeImg = winBadgeObj.AddComponent<Image>();
+            winBadgeImg.sprite = tileSprite;
+            winBadgeImg.type = Image.Type.Sliced;
+            winBadgeImg.color = UIThemePalette.AccentGold;
+            winBadgeImg.raycastTarget = false;
+            Text winBadgeTxt = CreateText("BadgeValue", winBadgeObj.transform, uiFont, "2048", 42, FontStyle.Bold, UIThemePalette.TextOnGold, TextAnchor.MiddleCenter);
+            winBadgeTxt.raycastTarget = false;
+            StretchFull(winBadgeTxt.GetComponent<RectTransform>());
+
+            VictoryCelebrationEffect victoryEffect = victoryPanel.AddComponent<VictoryCelebrationEffect>();
+            victoryEffect.SetReferences(winBadgeRt, winHaloImg);
 
             Button winContinueBtn = CreateRoundedButton(
                 "VictoryContinueButton",
@@ -547,10 +619,14 @@ namespace Puzzle2048.Editor
             // =====================================================================
             // 5. WIRE ALL UI VIEW COMPONENTS ON ALWAYS-ACTIVE GAMECANVAS
             // =====================================================================
+            TileAnimationController tileAnimController = canvasObj.AddComponent<TileAnimationController>();
+            tileAnimController.SetReferences(slideLayerRect, ghostPool);
+
             BoardUIView boardUIView = canvasObj.AddComponent<BoardUIView>();
             boardUIView.SetReferences(
                 containerObj,
                 cellViews,
+                tileAnimController,
                 scoreValueText,
                 bestScoreValueText,
                 restartBtn,
@@ -578,11 +654,27 @@ namespace Puzzle2048.Editor
             pauseView.SetReferences(pausePanel, pauseResumeBtn, pauseRestartBtn, pauseMainMenuBtn, pauseScoreSummary);
 
             // =====================================================================
-            // 6. GAMESYSTEM GAMEOBJECT (Input + AudioHook + Controller + FlowManager)
+            // 6. GAMESYSTEM GAMEOBJECT (Input + AudioHook + AudioSources + Controller + FlowManager)
             // =====================================================================
             GameObject systemObj = new GameObject("GameSystem");
             InputHandler inputHandler = systemObj.AddComponent<InputHandler>();
+
+            GameObject sfxSrcObj = new GameObject("SfxAudioSource");
+            sfxSrcObj.transform.SetParent(systemObj.transform, false);
+            AudioSource sfxSource = sfxSrcObj.AddComponent<AudioSource>();
+            sfxSource.playOnAwake = false;
+            sfxSource.loop = false;
+
+            GameObject musicSrcObj = new GameObject("MusicAudioSource");
+            musicSrcObj.transform.SetParent(systemObj.transform, false);
+            AudioSource musicSource = musicSrcObj.AddComponent<AudioSource>();
+            musicSource.playOnAwake = false;
+            musicSource.loop = true;
+
             AudioFeedbackHook audioHook = systemObj.AddComponent<AudioFeedbackHook>();
+            audioHook.SetAudioSources(sfxSource, musicSource);
+            TryAutoBindExistingAudioAssets(audioHook);
+
             GameController controller = systemObj.AddComponent<GameController>();
             controller.SetReferences(inputHandler, boardUIView, audioHook);
 
@@ -609,7 +701,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 22;
+            const int totalTests = 32;
 
             void AssertTrue(bool condition, string message)
             {
@@ -903,8 +995,8 @@ namespace Puzzle2048.Editor
                 AssertTrue(flow.HasValidReferences(), "All GameFlowManager & UI view Inspector references must be non-null");
                 AssertTrue(mainMenu.IsVisible, "MainMenuPanel must start visible");
                 AssertTrue(!settings.IsVisible && !pause.IsVisible && !boardUI.IsVisible, "Settings, Pause, and GameContainer must start hidden");
-                AssertTrue(!audioHook.HasAnyAudioClips, "AudioFeedbackHook must honestly report no audio clips assigned yet");
-                Debug.Log("[2048_TEST] PASS T15: Day 3 Inspector wiring & initial panel visibility verified");
+                AssertTrue(audioHook.HasValidAudioSources(), "AudioFeedbackHook must have wired SfxAudioSource and MusicAudioSource");
+                Debug.Log($"[2048_TEST] PASS T15: Day 3/4 Inspector wiring & initial panel visibility verified (audioClips={audioHook.AssignedClipCount}/7)");
                 passed++;
             }
 
@@ -1104,7 +1196,385 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // TEST 23: BoardModel TileTransition metadata accuracy (slide + merge + spawn)
+            {
+                BoardModel model = new BoardModel(0, new System.Random(77));
+                model.LoadState(new int[,] {
+                    { 0, 2, 0, 2 },
+                    { 0, 0, 4, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                });
+                MoveResult res = model.TryMove(MoveDirection.Left);
+                AssertTrue(res.Moved && res.MergeCount == 1 && res.ScoreGained == 4, "Exactly 1 merge expected");
+                AssertTrue(res.Transitions != null && res.Transitions.Count == 3, "Expected 2 merge transitions + 1 slide transition");
+                int mergeTransitions = 0;
+                for (int i = 0; i < res.Transitions.Count; i++)
+                {
+                    if (res.Transitions[i].IsMerge && res.Transitions[i].ToRow == 0 && res.Transitions[i].ToCol == 0 && res.Transitions[i].MergedResultValue == 4)
+                    {
+                        mergeTransitions++;
+                    }
+                }
+                AssertEqual(2, mergeTransitions, "Both merged source tiles must report transition to (0,0)");
+                AssertTrue(res.SpawnedTile && res.SpawnedRow >= 0 && res.SpawnedCol >= 0, "Spawn coordinates populated");
+                Debug.Log("[2048_TEST] PASS T23: BoardModel TileTransition slide/merge/spawn metadata verified");
+                passed++;
+            }
+
+            // TEST 24: Spawn scale-in animation lifecycle
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                TileAnimationController anim = boardUI.AnimationController;
+                AssertTrue(anim != null && anim.HasValidReferences(), "TileAnimationController must be wired");
+
+                flow.StartGameplay();
+                AssertTrue(anim.IsAnimating && anim.ActiveSpawnEffectCount == 2, "Fresh game must animate 2 spawned tiles");
+                anim.StepForTest(0.05f);
+                AssertTrue(anim.IsAnimating, "Spawn animation still active mid-duration");
+                anim.StepForTest(0.20f);
+                AssertTrue(!anim.IsAnimating, "Spawn animation completes cleanly");
+                for (int i = 0; i < boardUI.CellViews.Length; i++)
+                {
+                    AssertTrue(Mathf.Approximately(boardUI.CellViews[i].transform.localScale.x, 1f), "All tiles settle to scale 1.0");
+                }
+                Debug.Log("[2048_TEST] PASS T24: Spawn scale-in animation lifecycle verified");
+                passed++;
+            }
+
+            // TEST 25: Slide movement animation lifecycle & ghost pool
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                TileAnimationController anim = boardUI.AnimationController;
+
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 0, 0, 0, 2 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                });
+                boardUI.Render(controller.Model);
+
+                MoveResult res = controller.PerformMove(MoveDirection.Left);
+                AssertTrue(res.Moved && anim.IsAnimating && anim.ActiveGhostCount >= 1, "Slide animation must spawn pooled ghost");
+                anim.StepForTest(0.05f);
+                AssertTrue(anim.IsAnimating, "Still sliding mid-flight");
+                anim.StepForTest(0.30f);
+                AssertTrue(!anim.IsAnimating && anim.ActiveGhostCount == 0, "Slide completes & hides ghosts");
+                AssertEqual(2, boardUI.CellViews[0].CurrentValue, "Destination cell (0,0) displays 2");
+                Debug.Log("[2048_TEST] PASS T25: Tile slide animation & ghost pool verified");
+                passed++;
+            }
+
+            // TEST 26: Merge punch animation lifecycle & visual sync
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                TileAnimationController anim = boardUI.AnimationController;
+
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 4, 0, 0, 4 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                });
+                boardUI.Render(controller.Model);
+
+                MoveResult res = controller.PerformMove(MoveDirection.Left);
+                AssertTrue(res.Moved && res.MergeCount == 1 && anim.ActiveMergeEffectCount == 1, "Merge punch scheduled");
+                anim.StepForTest(0.11f); // finishes slide -> enters punch effects phase
+                anim.StepForTest(0.07f); // midpoint of punch
+                AssertTrue(boardUI.CellViews[0].transform.localScale.x > 1.05f, "Merged tile must scale up during punch peak");
+                anim.StepForTest(0.20f); // settle
+                AssertTrue(!anim.IsAnimating && Mathf.Approximately(boardUI.CellViews[0].transform.localScale.x, 1f), "Merged tile settles to 1.0");
+                AssertEqual(8, boardUI.CellViews[0].CurrentValue, "Merged visual value == 8");
+                Debug.Log("[2048_TEST] PASS T26: Merge punch scale animation & visual sync verified");
+                passed++;
+            }
+
+            // TEST 27: Rapid consecutive moves stress test (20 moves mid-animation, 100% visual/logical sync)
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                TileAnimationController anim = boardUI.AnimationController;
+
+                flow.StartGameplay();
+                MoveDirection[] dirs = { MoveDirection.Left, MoveDirection.Down, MoveDirection.Right, MoveDirection.Up };
+                for (int i = 0; i < 20; i++)
+                {
+                    if (controller.Model.State != GameState.Playing)
+                    {
+                        controller.StartNewGame();
+                    }
+                    controller.PerformMove(dirs[i % dirs.Length]);
+                    anim.StepForTest(0.02f); // fire next move mid-animation without waiting!
+                }
+
+                anim.StepForTest(0.50f); // let final move finish
+                AssertTrue(!anim.IsAnimating && anim.ActiveGhostCount == 0, "No dangling animations after rapid burst");
+                for (int r = 0; r < BoardModel.GridSize; r++)
+                {
+                    for (int c = 0; c < BoardModel.GridSize; c++)
+                    {
+                        int idx = r * BoardModel.GridSize + c;
+                        AssertEqual(controller.Model.GetTile(r, c), boardUI.CellViews[idx].CurrentValue, $"Cell ({r},{c}) visual/logical sync");
+                        AssertTrue(Mathf.Approximately(boardUI.CellViews[idx].transform.localScale.x, 1f), $"Cell ({r},{c}) scale == 1");
+                    }
+                }
+                Debug.Log("[2048_TEST] PASS T27: Rapid 20-move stress test visual/logical sync verified");
+                passed++;
+            }
+
+            // TEST 28: Pause (Time.timeScale == 0) animation freeze & audio ducking safety
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                TileAnimationController anim = boardUI.AnimationController;
+
+                flow.StartGameplay();
+                AssertTrue(anim.IsAnimating, "Spawn animation active");
+                flow.PauseGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f), "Time.timeScale == 0 during Pause");
+                AssertTrue(audioHook.IsPausedDucked && audioHook.EffectiveMusicVolume < audioHook.MusicVolume, "Music volume ducked during Pause");
+                anim.StepForTest(0f); // simulates Time.deltaTime == 0 under Pause
+                AssertTrue(anim.IsAnimating, "Gameplay animation stays frozen while Time.deltaTime == 0");
+
+                flow.ResumeGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && !audioHook.IsPausedDucked, "Resume restores timeScale & full music volume");
+                anim.StepForTest(0.30f);
+                AssertTrue(!anim.IsAnimating, "Animation finishes cleanly after Resume");
+                Debug.Log("[2048_TEST] PASS T28: Pause (timeScale=0) animation freeze & audio ducking verified");
+                passed++;
+            }
+
+            // TEST 29: SFX ON/OFF + merge anti-stacking + Victory & GameOver SFX routing (ephemeral in-memory clips)
+            {
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                AudioClip dummyBtn = AudioClip.Create("t_btn", 256, 1, 8000, false);
+                AudioClip dummyMove = AudioClip.Create("t_move", 256, 1, 8000, false);
+                AudioClip dummyMerge = AudioClip.Create("t_merge", 256, 1, 8000, false);
+                AudioClip dummySpawn = AudioClip.Create("t_spawn", 256, 1, 8000, false);
+                AudioClip dummyWin = AudioClip.Create("t_win", 256, 1, 8000, false);
+                AudioClip dummyOver = AudioClip.Create("t_over", 256, 1, 8000, false);
+                AudioClip dummyBgm = AudioClip.Create("t_bgm", 256, 1, 8000, false);
+
+                try
+                {
+                    audioHook.SetClips(dummyBtn, dummyMove, dummyMerge, dummySpawn, dummyWin, dummyOver, dummyBgm);
+
+                    // SFX OFF -> zero plays allowed
+                    GameSettings.SetSfxEnabled(false);
+                    audioHook.ResetDiagnosticsForTest();
+                    audioHook.NotifyButtonClick();
+                    audioHook.NotifyMove(new MoveResult(true, 8, false, false, true, 0, 0, 2, 2));
+                    audioHook.NotifyMove(new MoveResult(true, 2048, true, false, true, 0, 0, 2, 1));
+                    audioHook.NotifyMove(new MoveResult(true, 0, false, true, true, 0, 0, 2, 0));
+                    AssertEqual(0, audioHook.SfxPlayCount, "When SFX is OFF, zero SFX may play");
+
+                    // SFX ON -> button, merge (deduped), victory, game over route properly
+                    GameSettings.SetSfxEnabled(true);
+                    audioHook.ResetDiagnosticsForTest();
+                    audioHook.NotifyButtonClick();
+                    AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "button_click", "Button click SFX routed");
+
+                    // Multi-merge move triggers merge only once (+ optional spawn)
+                    audioHook.ResetDiagnosticsForTest();
+                    audioHook.NotifyMove(new MoveResult(true, 16, false, false, false, -1, -1, 0, 2));
+                    AssertEqual(1, audioHook.SfxPlayCount, "Multi-merge in single move triggers merge SFX once");
+                    AssertTrue(audioHook.LastPlayedSfxKey == "merge", "Merge key recorded");
+
+                    // Immediate second merge within cooldown is suppressed (anti-stacking)
+                    audioHook.NotifyMove(new MoveResult(true, 4, false, false, false, -1, -1, 0, 1));
+                    AssertEqual(1, audioHook.SfxPlayCount, "Rapid duplicate merge within cooldown suppressed");
+
+                    // Victory SFX
+                    audioHook.ResetDiagnosticsForTest();
+                    audioHook.NotifyMove(new MoveResult(true, 2048, true, false, false, -1, -1, 0, 1));
+                    AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "victory", "Victory SFX routed");
+
+                    // GameOver SFX
+                    audioHook.ResetDiagnosticsForTest();
+                    audioHook.NotifyMove(new MoveResult(true, 0, false, true, false, -1, -1, 0, 0));
+                    AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "game_over", "GameOver SFX routed");
+
+                    Debug.Log("[2048_TEST] PASS T29: SFX ON/OFF, merge anti-stacking & Victory/GameOver routing verified");
+                    passed++;
+                }
+                finally
+                {
+                    audioHook.SetClips(null, null, null, null, null, null, null);
+                    TryAutoBindExistingAudioAssets(audioHook);
+                    GameSettings.ResetToDefaults();
+                    UnityEngine.Object.DestroyImmediate(dummyBtn);
+                    UnityEngine.Object.DestroyImmediate(dummyMove);
+                    UnityEngine.Object.DestroyImmediate(dummyMerge);
+                    UnityEngine.Object.DestroyImmediate(dummySpawn);
+                    UnityEngine.Object.DestroyImmediate(dummyWin);
+                    UnityEngine.Object.DestroyImmediate(dummyOver);
+                    UnityEngine.Object.DestroyImmediate(dummyBgm);
+                }
+            }
+
+            // TEST 30: Music ON/OFF, balanced volumes, and Pause/Menu channel state
+            {
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+
+                AssertTrue(audioHook.HasValidAudioSources(), "Dedicated SFX & Music AudioSources wired");
+                AssertTrue(audioHook.SfxVolume > audioHook.MusicVolume && audioHook.MusicVolume > 0f, "Balanced volumes (SFX > BGM > 0)");
+
+                GameSettings.SetMusicEnabled(false);
+                audioHook.ApplySettings();
+                AssertTrue(!GameSettings.MusicEnabled, "Music setting OFF");
+
+                GameSettings.SetMusicEnabled(true);
+                flow.ShowMainMenu();
+                AssertTrue(!audioHook.IsPausedDucked, "MainMenu keeps music unducked");
+                flow.StartGameplay();
+                AssertTrue(!audioHook.IsPausedDucked, "Gameplay keeps music unducked");
+                flow.PauseGame();
+                AssertTrue(audioHook.IsPausedDucked && Mathf.Approximately(audioHook.EffectiveMusicVolume, audioHook.MusicVolume * 0.40f), "Pause ducks music cleanly");
+                flow.ReturnToMainMenuFromPause();
+                AssertTrue(!audioHook.IsPausedDucked && Mathf.Approximately(audioHook.EffectiveMusicVolume, audioHook.MusicVolume), "Returning to MainMenu restores music volume");
+                GameSettings.ResetToDefaults();
+                Debug.Log("[2048_TEST] PASS T30: Music ON/OFF, volume balance & Menu/Gameplay/Pause behavior verified");
+                passed++;
+            }
+
+            // TEST 31: Settings PlayerPrefs persistence across simulated app restart
+            {
+                GameSettings.SetSfxEnabled(false);
+                GameSettings.SetMusicEnabled(true);
+                GameSettings.SetVibrationEnabled(false);
+
+                // Simulate fresh process reload from PlayerPrefs
+                GameSettings.Load();
+                AssertTrue(!GameSettings.SfxEnabled && GameSettings.MusicEnabled && !GameSettings.VibrationEnabled, "Settings persisted across simulated restart");
+
+                GameSettings.ResetToDefaults();
+                GameSettings.Load();
+                AssertTrue(GameSettings.SfxEnabled && GameSettings.MusicEnabled && GameSettings.VibrationEnabled, "Defaults restored cleanly");
+                Debug.Log("[2048_TEST] PASS T31: Settings PlayerPrefs persistence across restart verified");
+                passed++;
+            }
+
+            // TEST 32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 Victory render capture
+            {
+                Scene reopened = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Button[] allButtons = canvas.GetComponentsInChildren<Button>(true);
+                AssertTrue(allButtons.Length >= 10, $"Expected all UI buttons present (got {allButtons.Length})");
+                for (int i = 0; i < allButtons.Length; i++)
+                {
+                    AssertTrue(allButtons[i].GetComponent<UIButtonFeedback>() != null, $"Missing UIButtonFeedback on {allButtons[i].name}");
+                }
+
+                VictoryCelebrationEffect winFx = canvas.GetComponentInChildren<VictoryCelebrationEffect>(true);
+                AssertTrue(winFx != null && winFx.HasValidReferences(), "VictoryCelebrationEffect must be wired on VictoryPanel");
+
+                CaptureDay4VictoryScreen();
+                AssertTrue(File.Exists("D:/2048/Evidence/Screenshots/Day4_Victory_1920x1080.png"), "Day4_Victory_1920x1080.png captured");
+
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log("[2048_TEST] PASS T32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 render verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
+        }
+
+        private static void TryAutoBindExistingAudioAssets(AudioFeedbackHook audioHook)
+        {
+            if (audioHook == null)
+            {
+                return;
+            }
+
+            AudioClip FindClip(string folder, string prefix)
+            {
+                string[] guids = AssetDatabase.FindAssets("t:AudioClip", new[] { folder });
+                for (int i = 0; i < guids.Length; i++)
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                    string nameNoExt = Path.GetFileNameWithoutExtension(path);
+                    if (nameNoExt.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                    }
+                }
+
+                return null;
+            }
+
+            AudioClip btn = FindClip("Assets/Audio/SFX", "sfx_button_click");
+            AudioClip move = FindClip("Assets/Audio/SFX", "sfx_tile_move");
+            AudioClip merge = FindClip("Assets/Audio/SFX", "sfx_tile_merge");
+            AudioClip spawn = FindClip("Assets/Audio/SFX", "sfx_tile_spawn");
+            AudioClip win = FindClip("Assets/Audio/SFX", "sfx_victory");
+            AudioClip over = FindClip("Assets/Audio/SFX", "sfx_game_over");
+            AudioClip bgm = FindClip("Assets/Audio/Music", "bgm_minimal_dark_loop");
+
+            audioHook.SetClips(btn, move, merge, spawn, win, over, bgm);
+            Debug.Log($"[2048_AUDIO] Bound real audio clips from Assets/Audio: {audioHook.AssignedClipCount}/7");
+        }
+
+        private static void CaptureDay4VictoryScreen()
+        {
+            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Camera mainCam = Camera.main;
+            GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+            GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+            BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+            string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots");
+            Directory.CreateDirectory(outDir);
+
+            RenderMode originalMode = canvas.renderMode;
+            Camera originalCam = canvas.worldCamera;
+            float originalPlaneDist = canvas.planeDistance;
+
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = mainCam;
+            canvas.planeDistance = 5f;
+
+            try
+            {
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 2048, 512, 128, 32 },
+                    { 256, 64, 16, 4 },
+                    { 32, 16, 8, 2 },
+                    { 4, 2, 0, 0 }
+                }, score: 20480, hasWon: true, state: GameState.Won);
+                boardUI.Render(controller.Model);
+                Transform winTr = canvas.transform.Find("GameContainer/VictoryPanel");
+                if (winTr != null)
+                {
+                    winTr.localScale = Vector3.one;
+                }
+
+                VerifyCardFitsCanvas(canvas, "GameContainer", 1920, 1080);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day4_Victory_1920x1080.png"));
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                canvas.renderMode = originalMode;
+                canvas.worldCamera = originalCam;
+                canvas.planeDistance = originalPlaneDist;
+            }
         }
 
         private static void CaptureAllDay3Screens()
@@ -1471,6 +1941,7 @@ namespace Puzzle2048.Editor
 
             Button btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
+            go.AddComponent<UIButtonFeedback>();
 
             ColorBlock colors = btn.colors;
             colors.normalColor = Color.white;
@@ -1546,6 +2017,7 @@ namespace Puzzle2048.Editor
 
             toggleButton = switchObj.AddComponent<Button>();
             toggleButton.targetGraphic = trackImage;
+            switchObj.AddComponent<UIButtonFeedback>();
 
             GameObject knobObj = CreateUIObject("Knob", switchObj.transform);
             knobRect = knobObj.GetComponent<RectTransform>();
