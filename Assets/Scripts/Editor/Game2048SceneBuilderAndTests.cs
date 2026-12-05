@@ -701,7 +701,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 32;
+            const int totalTests = 33;
 
             void AssertTrue(bool condition, string message)
             {
@@ -1491,6 +1491,95 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // TEST 33: Real Disk Audio Assets (6 SFX + 1 BGM) bound in MainScene + Settings + Pause Ducking
+            {
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+
+                AssertTrue(audioHook != null && audioHook.HasValidAudioSources(), "AudioFeedbackHook & sources must exist");
+                AssertEqual(7, audioHook.AssignedClipCount, "All 7 real audio clips (6 SFX + 1 BGM) must be bound in MainScene");
+                AssertTrue(audioHook.HasAllAudioClips, "HasAllAudioClips must be true");
+
+                AudioClip[] sfxClips =
+                {
+                    audioHook.ButtonClickClip,
+                    audioHook.MoveClip,
+                    audioHook.MergeClip,
+                    audioHook.SpawnClip,
+                    audioHook.VictoryClip,
+                    audioHook.GameOverClip
+                };
+
+                for (int i = 0; i < sfxClips.Length; i++)
+                {
+                    AudioClip clip = sfxClips[i];
+                    AssertTrue(clip != null, $"SFX clip slot {i} must not be null");
+                    string assetPath = AssetDatabase.GetAssetPath(clip);
+                    AssertTrue(assetPath.StartsWith("Assets/Audio/SFX/", StringComparison.OrdinalIgnoreCase), $"SFX clip must be real asset in Assets/Audio/SFX/ (got '{assetPath}')");
+                    AssertTrue(clip.length > 0.05f && clip.samples > 0, $"SFX clip '{clip.name}' must contain real audio samples");
+                }
+
+                AudioClip bgm = audioHook.BackgroundMusicClip;
+                AssertTrue(bgm != null, "BGM clip must not be null");
+                string bgmPath = AssetDatabase.GetAssetPath(bgm);
+                AssertTrue(bgmPath.StartsWith("Assets/Audio/Music/", StringComparison.OrdinalIgnoreCase), $"BGM clip must be real asset in Assets/Audio/Music/ (got '{bgmPath}')");
+                AssertTrue(bgm.length > 5f && bgm.samples > 0, $"BGM clip '{bgm.name}' must be a real multi-second music track");
+
+                // Real SFX ON/OFF & anti-stacking verification using bound disk clips
+                GameSettings.SetSfxEnabled(false);
+                audioHook.ApplySettings();
+                AssertTrue(audioHook.SfxSource.mute, "SfxSource must be muted when SFX is OFF");
+                audioHook.ResetDiagnosticsForTest();
+                audioHook.NotifyButtonClick();
+                audioHook.NotifyMove(new MoveResult(true, 4, false, false, true, 0, 0, 2, 1));
+                AssertEqual(0, audioHook.SfxPlayCount, "Zero real SFX may trigger while SFX is OFF");
+
+                GameSettings.SetSfxEnabled(true);
+                audioHook.ApplySettings();
+                AssertTrue(!audioHook.SfxSource.mute, "SfxSource unmuted when SFX is ON");
+                audioHook.ResetDiagnosticsForTest();
+                audioHook.NotifyButtonClick();
+                AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "button_click", "Real button SFX triggered");
+
+                audioHook.ResetDiagnosticsForTest();
+                audioHook.NotifyMove(new MoveResult(true, 8, false, false, true, 0, 0, 2, 2));
+                AssertEqual(2, audioHook.SfxPlayCount, "Real merge (once) + spawn SFX triggered on multi-merge move");
+                audioHook.NotifyMove(new MoveResult(true, 4, false, false, false, -1, -1, 0, 1));
+                AssertEqual(2, audioHook.SfxPlayCount, "Real merge anti-stacking cooldown blocked rapid duplicate merge SFX");
+
+                audioHook.ResetDiagnosticsForTest();
+                audioHook.NotifyMove(new MoveResult(true, 2048, true, false, false, -1, -1, 0, 1));
+                AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "victory", "Real victory SFX triggered");
+
+                audioHook.ResetDiagnosticsForTest();
+                audioHook.NotifyMove(new MoveResult(true, 0, false, true, false, -1, -1, 0, 0));
+                AssertTrue(audioHook.SfxPlayCount == 1 && audioHook.LastPlayedSfxKey == "game_over", "Real game_over SFX triggered");
+
+                // Real BGM loop, ON/OFF, and Pause ducking verification
+                GameSettings.SetMusicEnabled(true);
+                flow.StartGameplay();
+                audioHook.ApplySettings();
+                AssertTrue(audioHook.MusicSource.loop && audioHook.MusicSource.clip == bgm && !audioHook.MusicSource.mute, "Real BGM clip bound & looping");
+                AssertTrue(Mathf.Approximately(audioHook.MusicSource.volume, audioHook.MusicVolume), "Full BGM volume during Gameplay");
+
+                flow.PauseGame();
+                AssertTrue(audioHook.IsPausedDucked && Mathf.Approximately(audioHook.MusicSource.volume, audioHook.MusicVolume * 0.40f), "Real BGM ducked to 40% during Pause");
+
+                flow.ResumeGame();
+                AssertTrue(!audioHook.IsPausedDucked && Mathf.Approximately(audioHook.MusicSource.volume, audioHook.MusicVolume), "Real BGM restored after Resume");
+
+                GameSettings.SetMusicEnabled(false);
+                audioHook.ApplySettings();
+                AssertTrue(audioHook.MusicSource.mute, "MusicSource muted when Music is OFF");
+
+                GameSettings.ResetToDefaults();
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log($"[2048_TEST] PASS T33: All 7 real audio clips bound & verified (BGM={bgm.name} {bgm.length:F1}s, 6 SFX, settings & pause ducking OK)");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
         }
 
@@ -1501,7 +1590,9 @@ namespace Puzzle2048.Editor
                 return;
             }
 
-            AudioClip FindClip(string folder, string prefix)
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            AudioClip FindAndConfigureClip(string folder, string prefix, bool isMusic)
             {
                 string[] guids = AssetDatabase.FindAssets("t:AudioClip", new[] { folder });
                 for (int i = 0; i < guids.Length; i++)
@@ -1510,6 +1601,7 @@ namespace Puzzle2048.Editor
                     string nameNoExt = Path.GetFileNameWithoutExtension(path);
                     if (nameNoExt.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                     {
+                        ConfigureAudioImportForMobile(path, isMusic);
                         return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
                     }
                 }
@@ -1517,16 +1609,44 @@ namespace Puzzle2048.Editor
                 return null;
             }
 
-            AudioClip btn = FindClip("Assets/Audio/SFX", "sfx_button_click");
-            AudioClip move = FindClip("Assets/Audio/SFX", "sfx_tile_move");
-            AudioClip merge = FindClip("Assets/Audio/SFX", "sfx_tile_merge");
-            AudioClip spawn = FindClip("Assets/Audio/SFX", "sfx_tile_spawn");
-            AudioClip win = FindClip("Assets/Audio/SFX", "sfx_victory");
-            AudioClip over = FindClip("Assets/Audio/SFX", "sfx_game_over");
-            AudioClip bgm = FindClip("Assets/Audio/Music", "bgm_minimal_dark_loop");
+            AudioClip btn = FindAndConfigureClip("Assets/Audio/SFX", "sfx_button_click", false);
+            AudioClip move = FindAndConfigureClip("Assets/Audio/SFX", "sfx_tile_move", false);
+            AudioClip merge = FindAndConfigureClip("Assets/Audio/SFX", "sfx_tile_merge", false);
+            AudioClip spawn = FindAndConfigureClip("Assets/Audio/SFX", "sfx_tile_spawn", false);
+            AudioClip win = FindAndConfigureClip("Assets/Audio/SFX", "sfx_victory", false);
+            AudioClip over = FindAndConfigureClip("Assets/Audio/SFX", "sfx_game_over", false);
+            AudioClip bgm = FindAndConfigureClip("Assets/Audio/Music", "bgm_minimal_dark_loop", true);
 
             audioHook.SetClips(btn, move, merge, spawn, win, over, bgm);
             Debug.Log($"[2048_AUDIO] Bound real audio clips from Assets/Audio: {audioHook.AssignedClipCount}/7");
+        }
+
+        private static void ConfigureAudioImportForMobile(string assetPath, bool isMusic)
+        {
+            AudioImporter importer = AssetImporter.GetAtPath(assetPath) as AudioImporter;
+            if (importer == null)
+            {
+                return;
+            }
+
+            bool desiredForceToMono = !isMusic;
+            AudioImporterSampleSettings desired = importer.defaultSampleSettings;
+            desired.loadType = isMusic ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            desired.compressionFormat = AudioCompressionFormat.Vorbis;
+            desired.quality = 0.7f;
+
+            AudioImporterSampleSettings current = importer.defaultSampleSettings;
+            bool changed = importer.forceToMono != desiredForceToMono
+                || current.loadType != desired.loadType
+                || current.compressionFormat != desired.compressionFormat
+                || Mathf.Abs(current.quality - desired.quality) > 0.01f;
+
+            if (changed)
+            {
+                importer.forceToMono = desiredForceToMono;
+                importer.defaultSampleSettings = desired;
+                importer.SaveAndReimport();
+            }
         }
 
         private static void CaptureDay4VictoryScreen()

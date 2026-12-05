@@ -25,7 +25,8 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 | `PRM-011` (PROMPT 011) | `2026-12-03` | `TOOL-005`, `TOOL-006` | 2. Gün Oyun Geliştirme (Kodlama & Test) | `REQ-005`, `REQ-008`, `REQ-013`, `REQ-014`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | 2048 temel oyun mekanikleri (`Core`), Windows/Android kontrolleri (`Input`), temel tahta arayüzü (`UI`), `MainScene.unity`, 14 otomatik Unity testi ve `Project_Report/2_Gun_Calisma_Raporu.docx` | `OUT-052` – `OUT-054` | `Tamamlandı` *(Canlı Play Mode doğrulandı; fiziksel Android testi bekliyor)* | `Assets/Scripts/`, `Assets/Scenes/MainScene.unity`, `Project_Report/2_Gun_Calisma_Raporu.docx` |
 | `PRM-012` (PROMPT 012) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 3. Gün Premium Dark Theme & Menüler | `REQ-010`, `REQ-011`, `REQ-012`, `REQ-013`, `REQ-016` | Premium koyu tema, 9-slice yuvarlatılmış UI, Ana Menü, Ayarlar (`PlayerPrefs`), Pause (`Time.timeScale`), ekran geçişleri, 22/22 test ve `Project_Report/3_Gun_Calisma_Raporu.docx` | `OUT-055`, `OUT-056` | `Tamamlandı` *(GitHub `35772fa`, canlı Play Mode doğrulandı)* | `Assets/Scripts/`, `Assets/Art/`, `Project_Report/3_Gun_Calisma_Raporu.docx` |
 | `PRM-013` (PROMPT 013) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 4. Gün Animasyon, Ses Altyapısı & Polish | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018`, `REQ-019` | Taş animasyonları (spawn/slide/merge), Victory görsel efekti, buton geri bildirimi, `AudioFeedbackHook` + `AudioSource` entegrasyonu, ücretsiz AI ses/müzik araştırması, 32/32 test ve `4_Gun_Calisma_Raporu.docx` | `OUT-057` – `OUT-060` | `Devam Ediyor` *(Kod & 32/32 test tamamlandı; harici AI ses dosyaları kullanıcıdan bekleniyor)* | `Assets/Scripts/`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
-| `PRM-014` (PROMPT 014) | `2026-12-05` | `TOOL-003`, `TOOL-004` | 4. Gün Harici AI SFX & Müzik Üretim Promptları | `REQ-003`, `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018` | 6 özgün SFX ve 1 döngüsel koyu tema arka plan müziği için ücretsiz AI araçlarına hazır kopyala-yapıştır üretim prompt seti | Bekleniyor (`AST-005`, `AST-006`) | `Kullanıcı Üretimi Bekliyor` | `AI_Documentation/Asset_Generation_Log.md`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
+| `PRM-014` (PROMPT 014) | `2026-12-05` | `TOOL-003`, `TOOL-004` | 4. Gün Harici AI SFX & Müzik Üretim Promptları | `REQ-003`, `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018` | 6 özgün SFX ve 1 döngüsel koyu tema arka plan müziği için ücretsiz AI araçlarına hazır kopyala-yapıştır üretim prompt seti | `OUT-061` (`AST-005`, `AST-006`) | `Tamamlandı` (`7/7` dosya üretildi) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
+| `PRM-015` (PROMPT 015) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Gerçek Ses/Müzik Bağlama & Doğrulama | `REQ-008`, `REQ-011`, `REQ-017`, `REQ-018` | `Assets/Audio/SFX` (6 SFX) ve `Assets/Audio/Music` (1 BGM) gerçek `.wav` dosyalarının mevcut `AudioFeedbackHook.cs` ile `MainScene.unity`'ye bağlanması, `GameSettings` & Pause ducking doğrulaması (`33/33` test) ve `5_Gun_Calisma_Raporu.docx` | `OUT-061` – `OUT-063` | `Tamamlandı` *(Canlı dinleme & Android cihaz testi bekliyor)* | `Assets/Scenes/MainScene.unity`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
 
 ---
 
@@ -506,7 +507,28 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
   6. `sfx_game_over`: *"Soft mellow descending muted piano two-note cadence, gentle calm puzzle game over sound, 0.9 seconds, warm dark tone, not harsh"*
   7. `bgm_minimal_dark_loop`: *"Minimalist calm dark ambient lounge instrumental loop for a luxury puzzle game, warm soft felt piano chords, subtle deep sub-pad, gentle lo-fi pulse, 72 BPM, seamless ambient texture, no vocals, no sharp drums, relaxing focus music, 60 seconds"*
 - **Hedef Dosya Konumları:** Ham çıktılar `Evidence/Original_AI_Outputs/`, Unity entegrasyon kopyaları `Assets/Audio/SFX/` ve `Assets/Audio/Music/`.
-- **Durum:** Kullanıcı tarafından harici ücretsiz AI araçlarında üretilmeyi bekliyor; sahte ses dosyası oluşturulmadı.
+- **Durum:** 7 gerçek dosya (`6` SFX + `1` BGM) üretilip `PRM-015` ile `MainScene.unity`'ye bağlandı (`OUT-061`).
+
+---
+
+### PRM-015 (PROMPT 015): 5. Gün Gerçek Ses ve Müzik Dosyalarının Unity'ye Bağlanması ve Doğrulanması
+- **Tarih:** `2026-12-05`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Ses & Müzik Entegrasyonu / Test / Raporlama
+- **İlgili Görev / Gereksinim:** `TASK-018` / `REQ-008`, `REQ-011`, `REQ-017`, `REQ-018`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > D:\2048 projesini incele.
+  >
+  > Assets/Audio/SFX ve Assets/Audio/Music klasörlerindeki gerçek ses dosyalarını kontrol et.
+  > Mevcut AudioFeedbackHook.cs sistemini kullan. Yeni bir ses sistemi oluşturma.
+  > 6 SFX ve 1 BGM dosyasını doğru alanlara bağla. GameSettings ses ve müzik aç/kapa ayarlarını koru. Pause sırasında müzik ducking sistemini doğrula.
+  > Ses dosyaları eksikse sahte dosya oluşturma. Mevcut çalışan sistemi bozma.
+  > Unity derlemesi ve ses bağlantı testlerini çalıştır. Gerçek dosyaların kullanıldığını doğrula.
+  > Asset_Generation_Log.md, AI_Output_Registry.md, AI_Code_Change_Log.md ve Prompt_Archive.md kayıtlarını güncelle.
+  > 5_Gun_Calisma_Raporu.docx oluştur. Ekran görüntülerini rapora ekle. Önceki raporları değiştirme.
+  > Git commit veya push yapma. Sonunda eksikleri ve test sonuçlarını bildir.
+- **Üretilen Çıktı ID:** `OUT-061` – `OUT-063`
+- **Sonuç Değerlendirmesi:** Mevcut `AudioFeedbackHook.cs` korunarak `7/7` gerçek `.wav` dosyası mobil uyumlu import ayarlarıyla `MainScene.unity` içine bağlandı; `33/33` otomatik test (`T33` dahil) `0` hata/uyarı ile geçti; `5_Gun_Calisma_Raporu.docx` oluşturuldu.
 
 ---
 

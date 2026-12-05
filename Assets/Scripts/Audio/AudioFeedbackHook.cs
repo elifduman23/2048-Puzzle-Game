@@ -59,6 +59,15 @@ namespace Puzzle2048.Audio
         public float EffectiveMusicVolume => _isPaused ? musicVolume * pausedMusicVolumeMultiplier : musicVolume;
         public int SfxPlayCount { get; private set; }
         public string LastPlayedSfxKey { get; private set; } = string.Empty;
+        public AudioSource SfxSource => sfxSource;
+        public AudioSource MusicSource => musicSource;
+        public AudioClip ButtonClickClip => buttonClickClip;
+        public AudioClip MoveClip => moveClip;
+        public AudioClip MergeClip => mergeClip;
+        public AudioClip SpawnClip => spawnClip;
+        public AudioClip VictoryClip => victoryClip;
+        public AudioClip GameOverClip => gameOverClip;
+        public AudioClip BackgroundMusicClip => backgroundMusicClip;
 
         private void Awake()
         {
