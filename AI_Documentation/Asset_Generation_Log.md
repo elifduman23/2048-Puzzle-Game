@@ -4,7 +4,7 @@ Bu belge, oyunda kullanılacak tüm görsel, ses efekti, müzik ve arayüz mater
 
 > **Önemli Kural (`REQ-007`):** Projede elle çizilmiş veya hazır asset mağazasından (Unity Asset Store vb.) indirilmiş hiçbir materyal kullanılmayacaktır. Her asset mutlaka bir AI aracına, prompt kaydına ve orijinal çıktı kanıtına bağlanmalıdır.
 
-> **Durum:** `Başlanmadı` — Bu aşamada hiçbir görsel veya ses üretilmemiştir.
+> **Durum:** `Devam Ediyor` — 05.12.2026 (5. Gün) itibarıyla 6 adet SFX (`AST-005`) ve 1 adet arka plan müziği (`AST-006`) ElevenLabs (`elevenlabs.io`) ile özgün olarak üretilmiş, ham `.opus` çıktıları `Evidence/Original_AI_Outputs/` altına arşivlenmiş, CloudConvert ile `.wav` formatına çevrilip Unity `MainScene.unity` içine bağlanmıştır (`7/7`, `T33` GEÇTİ). Harici görsel assetler (`AST-001`–`AST-004`) henüz başlanmamıştır.
 
 ---
 

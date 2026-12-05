@@ -33,6 +33,7 @@ namespace Puzzle2048.Audio
         [SerializeField] private float mergeSfxCooldownSeconds = 0.06f;
 
         private bool _isPaused;
+        private bool _musicPausedBySetting;
         private float _lastMergeSfxUnscaledTime = -10f;
 
         public bool HasAnyAudioClips => AssignedClipCount > 0;
@@ -77,6 +78,11 @@ namespace Puzzle2048.Audio
         private void OnEnable()
         {
             GameSettings.OnSettingsChanged += ApplySettings;
+            ApplySettings();
+        }
+
+        private void Start()
+        {
             ApplySettings();
         }
 
@@ -250,12 +256,22 @@ namespace Puzzle2048.Audio
             {
                 if (!musicSource.isPlaying)
                 {
-                    musicSource.Play();
+                    if (_musicPausedBySetting && musicSource.time > 0f)
+                    {
+                        musicSource.UnPause();
+                    }
+                    else
+                    {
+                        musicSource.Play();
+                    }
                 }
+
+                _musicPausedBySetting = false;
             }
             else if (musicSource.isPlaying)
             {
                 musicSource.Pause();
+                _musicPausedBySetting = true;
             }
         }
 
