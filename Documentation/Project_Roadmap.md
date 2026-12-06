@@ -31,9 +31,9 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-006` | Oyun tahtası, karolar (tiles), butonlar ve menü görsellerinin AI ile üretilmesi (elle çizim veya Asset Store olmadan) | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007` | `Başlanmadı` | `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
-| `TASK-007` | Ses efektlerinin (birleştirme, hareket, buton tıklama, kazanma/kaybetme vb.) AI ile üretilmesi | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`, `REQ-017` | `Devam Ediyor` (Araçlar & `PRM-014` promptları hazır; kullanıcı üretimi bekleniyor) | `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
-| `TASK-008` | Arka plan müziğinin AI ile üretilmesi | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`, `REQ-018` | `Devam Ediyor` (Araçlar & `PRM-014` promptu hazır; kullanıcı üretimi bekleniyor) | `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
+| `TASK-006` | Oyun tahtası, karolar (tiles), butonlar ve menü görsellerinin AI ile üretilmesi (elle çizim veya Asset Store olmadan) | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007` | `Tamamlandı` (Google Gemini `2048: Duman` logosu + Android ikonları + prosedürel 9-slice UI) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/Gemini_2048_Duman_Logo.png` |
+| `TASK-007` | Ses efektlerinin (birleştirme, hareket, buton tıklama, kazanma/kaybetme vb.) AI ile üretilmesi | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`, `REQ-017` | `Tamamlandı` (5. Gün — ElevenLabs 6 SFX) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
+| `TASK-008` | Arka plan müziğinin AI ile üretilmesi | `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`, `REQ-018` | `Tamamlandı` (5. Gün — ElevenLabs 30s BGM) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
 
 ---
 
@@ -52,12 +52,12 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-013` | Splash ekranının oluşturulması | `REQ-009`, `REQ-016` | `Başlanmadı` | `Evidence/Screenshots/Splash_Screen.png` |
-| `TASK-014` | Ana Menü ekranının ve çalışan butonların oluşturulması | `REQ-010`, `REQ-016` | `Tamamlandı` (3. Gün) | `Evidence/Screenshots/Day3_Editor_MainMenu.png` |
+| `TASK-013` | Splash ekranının oluşturulması | `REQ-009`, `REQ-016` | `Devam Ediyor` (6. Gün — `SplashUIView` + `T35`–`T37` geçti; manuel Play Mode SS kullanıcıda) | `Assets/Scripts/UI/SplashUIView.cs`, `Project_Report/6_Gun_Calisma_Raporu.docx` |
+| `TASK-014` | Ana Menü ekranının ve çalışan butonların oluşturulması | `REQ-010`, `REQ-016` | `Tamamlandı` (3. Gün & 6. Gün `2048: Duman` marka güncellemesi) | `Assets/Scripts/UI/MainMenuUIView.cs`, `Project_Report/6_Gun_Calisma_Raporu.docx` |
 | `TASK-015` | Ayarlar ekranının (ses, müzik, titreşim) oluşturulması ve işlevselliğinin bağlanması | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018` | `Tamamlandı` (3–4. Gün; gerçek ses klipleri eklendiğinde doğrulanacak) | `Evidence/Screenshots/Day3_Editor_Settings.png` |
 | `TASK-016` | Pause (Duraklatma) ekranının oluşturulması | `REQ-012`, `REQ-016` | `Tamamlandı` (3. Gün) | `Evidence/Screenshots/Day3_Editor_Pause.png` |
 | `TASK-017` | Game Over ve Victory ekranlarının oluşturulması | `REQ-013`, `REQ-016` | `Tamamlandı` (2–4. Gün) | `Evidence/Screenshots/Day2_GameOver_Live.png`, `Day4_Victory_1920x1080.png` |
-| `TASK-018` | Ses efektleri ve müziğin oyun olaylarına bağlanması | `REQ-017`, `REQ-018`, `REQ-008` | `Devam Ediyor` (`AudioFeedbackHook` & `AudioSource` bağlı, gerçek AI ses dosyaları bekleniyor) | `Assets/Scripts/Audio/AudioFeedbackHook.cs`, `Project_Report/4_Gun_Calisma_Raporu.docx` |
+| `TASK-018` | Ses efektleri ve müziğin oyun olaylarına bağlanması | `REQ-017`, `REQ-018`, `REQ-008` | `Tamamlandı` (5. Gün — 7/7 gerçek ElevenLabs klibi, `T33` & canlı Play Mode geçti) | `Assets/Scripts/Audio/AudioFeedbackHook.cs`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
 
 ---
 

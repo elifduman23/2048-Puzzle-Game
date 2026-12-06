@@ -32,6 +32,13 @@ namespace Puzzle2048.UI
         public static readonly Color BoardOverlayDark = Hex(0x0F, 0x11, 0x17, 236);
         public static readonly Color VictoryOverlayDarkGold = Hex(0x1D, 0x16, 0x09, 238);
 
+        // 2048: Duman brand identity accents (silver/graphite — used strictly for logo & Splash branding)
+        public static readonly Color BrandSplashBackground = Hex(0x10, 0x11, 0x15);
+        public static readonly Color BrandSilver = Hex(0xD0, 0xD6, 0xE0);
+        public static readonly Color BrandMetallicGrey = Hex(0x8E, 0x97, 0xA6);
+        public static readonly Color BrandSilverBorder = Hex(0xC2, 0xCA, 0xD6, 115);
+        public static readonly Color BrandSmokeGlow = Hex(0x9E, 0xA7, 0xB8, 42);
+
         public static Color Hex(byte r, byte g, byte b, byte a = 255)
         {
             return new Color32(r, g, b, a);

@@ -29,8 +29,8 @@ Bu tablo, **2048-Puzzle-Game** projesinin tüm temel gereksinimlerini ve hedef p
 
 | ID | Gereksinim Açıklaması | Zorunluluk | Durum | Kanıt Dosyası / Klasörü | Notlar |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `REQ-009` | Splash ekranı bulunmalı. | Zorunlu | `Başlanmadı` | `Evidence/Screenshots/Splash_Screen.png`, `Test_Reports/Test_Results.md` | Açılış ekranı ve Ana Menüye geçiş doğrulanmalı. |
-| `REQ-010` | Ana menü bulunmalı. | Zorunlu | `Tamamlandı` | `Evidence/Screenshots/Day3_Editor_MainMenu.png`, `Project_Report/3_Gun_Calisma_Raporu.docx` | Premium Dark Theme Ana Menü (`OYNA`, `AYARLAR`, `EN YÜKSEK SKOR`) doğrulandı. |
+| `REQ-009` | Splash ekranı bulunmalı. | Zorunlu | `Tamamlandı` | `Assets/Scripts/UI/SplashUIView.cs`, `Evidence/Screenshots/Day6_Splash.png`, `Evidence/Screenshots/Day6_Mobile_Splash_Portrait.png` | `2048: Duman` Gemini logolu, 2.4s otomatik geçişli ve dokunarak geçilebilen Splash ekranı 43/43 test ve canlı Play Mode (16:9 + 1080×2400) ile doğrulandı (`T35`–`T37`). |
+| `REQ-010` | Ana menü bulunmalı. | Zorunlu | `Tamamlandı` | `Assets/Scripts/UI/MainMenuUIView.cs`, `Evidence/Screenshots/Day6_MainMenu.png`, `Assets/Art/Branding/2048_Duman_Logo.png` | `2048: Duman` markası, Gemini logosu, altın `OYNA`, `AYARLAR` ve `EN YÜKSEK SKOR` otomatik test (`T34`, `T38`) ve canlı Play Mode ile doğrulandı. |
 | `REQ-011` | Ayarlar ekranı bulunmalı (ses / müzik / titreşim ayarları). | Zorunlu | `Tamamlandı` *(Gerçek cihaz titreşim testi bekliyor)* | `Evidence/Screenshots/Day3_Editor_Settings.png`, `Assets/Scripts/Core/GameSettings.cs` | 3 tercih `PlayerPrefs` ile kalıcı; `T17`, `T29`–`T31` ve canlı Play Mode geçti. |
 | `REQ-012` | Pause (Duraklatma) ekranı bulunmalı. | Zorunlu | `Tamamlandı` | `Evidence/Screenshots/Day3_Editor_Pause.png`, `Assets/Scripts/Core/GameFlowManager.cs` | `Time.timeScale=0/1`, tuş kilidi, `DEVAM ET`/`YENİDEN BAŞLAT`/`ANA MENÜ` doğrulandı. |
 | `REQ-013` | Game Over ve Victory ekranları bulunmalı. | Zorunlu | `Tamamlandı` | `Evidence/Screenshots/Day2_GameOver_Live.png`, `Day4_Victory_1920x1080.png` | Kaybetme ve 2048 kazanma + görsel kutlama efekti doğrulandı. |

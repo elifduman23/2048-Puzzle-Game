@@ -5,11 +5,12 @@ using UnityEngine.UI;
 namespace Puzzle2048.UI
 {
     /// <summary>
-    /// Presentation controller for the Premium Dark Theme Main Menu screen.
+    /// Presentation controller for the Premium Dark Theme Main Menu screen (2048: Duman).
     /// </summary>
     public sealed class MainMenuUIView : MonoBehaviour
     {
         [SerializeField] private GameObject rootPanel;
+        [SerializeField] private Image logoImage;
         [SerializeField] private Button playButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Text bestScoreText;
@@ -18,6 +19,7 @@ namespace Puzzle2048.UI
         public event Action OnSettingsClicked;
 
         public bool IsVisible => rootPanel != null && rootPanel.activeSelf;
+        public Image LogoImage => logoImage;
 
         private void Awake()
         {
@@ -64,14 +66,18 @@ namespace Puzzle2048.UI
         public bool HasValidReferences()
         {
             return rootPanel != null
+                && logoImage != null
+                && logoImage.sprite != null
+                && logoImage.preserveAspect
                 && playButton != null
                 && settingsButton != null
                 && bestScoreText != null;
         }
 
-        public void SetReferences(GameObject root, Button play, Button settings, Text bestScore)
+        public void SetReferences(GameObject root, Image logo, Button play, Button settings, Text bestScore)
         {
             rootPanel = root;
+            logoImage = logo;
             playButton = play;
             settingsButton = settings;
             bestScoreText = bestScore;

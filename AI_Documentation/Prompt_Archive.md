@@ -28,6 +28,7 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 | `PRM-014` (PROMPT 014) | `2026-12-05` | `TOOL-003`, `TOOL-004` | 4. Gün Harici AI SFX & Müzik Üretim Promptları | `REQ-003`, `REQ-006`, `REQ-007`, `REQ-017`, `REQ-018` | 6 özgün SFX ve 1 döngüsel koyu tema arka plan müziği için ücretsiz AI araçlarına hazır kopyala-yapıştır üretim prompt seti | `OUT-061` (`AST-005`, `AST-006`) | `Tamamlandı` (`7/7` dosya üretildi) | `AI_Documentation/Asset_Generation_Log.md`, `Evidence/Original_AI_Outputs/` |
 | `PRM-015` (PROMPT 015) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Gerçek Ses/Müzik Bağlama & Doğrulama | `REQ-008`, `REQ-011`, `REQ-017`, `REQ-018` | `Assets/Audio/SFX` (6 SFX) ve `Assets/Audio/Music` (1 BGM) gerçek `.wav` dosyalarının mevcut `AudioFeedbackHook.cs` ile `MainScene.unity`'ye bağlanması, `GameSettings` & Pause ducking doğrulaması (`33/33` test) ve `5_Gun_Calisma_Raporu.docx` | `OUT-061` – `OUT-063` | `Tamamlandı` (`8c9f65e`) | `Assets/Scenes/MainScene.unity`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
 | `PRM-016` (PROMPT 016) | `2026-12-05` | `TOOL-001`, `TOOL-005` | 5. Gün Teknik Denetim & Kapanış | `REQ-002`, `REQ-004`, `REQ-008`, `REQ-017`, `REQ-018` | 5. gün ses/GUID/import doğrulaması, `CHG-005` (`UnPause()`), `33/33` test tekrarı, 10 başlıklı `5_Gun_Calisma_Raporu.docx`, `Day5_Unity_Audio_Folders.png` ve doküman eşitlemesi | `OUT-062`, `OUT-063` | `Tamamlandı` (`201575b`) | `Assets/Scripts/Audio/AudioFeedbackHook.cs`, `Evidence/Screenshots/Day5_Unity_Audio_Folders.png`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
+| `PRM-017` (PROMPT 017) | `2026-12-06` | `TOOL-001`, `TOOL-002`, `TOOL-005` | 6. Gün Marka, Logo, İkon, Splash & Safe Area | `REQ-006`, `REQ-007`, `REQ-009`, `REQ-010`, `SCOPE-001`, `SCOPE-002` | `2048: Duman` marka adlandırması, kullanıcı üretimi Gemini logosu entegrasyonu, Android Adaptive/Legacy/Round ikon altyapısı, `SplashUIView`, güncel `MainMenuUIView`, `SafeAreaController`, `43/43` test ve `6_Gun_Calisma_Raporu.docx` | `OUT-064` – `OUT-066` | `Devam Ediyor` *(43/43 otomatik test tamam; manuel Play Mode & SS kullanıcıda)* | `Assets/Art/Branding/2048_Duman_Logo.png`, `Assets/Scripts/UI/SplashUIView.cs`, `Project_Report/6_Gun_Calisma_Raporu.docx` |
 
 ---
 
@@ -559,6 +560,17 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
   > 7. 8 maddelik sonuç raporu sun.
 - **Üretilen Çıktı ID:** `OUT-062`, `OUT-063`
 - **Sonuç Değerlendirmesi:** 7/7 GUID doğrulaması yapıldı, `CHG-005` (`UnPause()` + `Start()` + doküman tutarlılığı) uygulandı, `33/33` test geçti, `Day5_Unity_Audio_Folders.png` ve Play Mode dinleme teyidi eklendi, 10 başlıklı `5_Gun_Calisma_Raporu.docx` tamamlandı ve `201575b` ile GitHub'a gönderildi.
+
+---
+
+### PRM-017 (PROMPT 017): 6. Gün Master Geliştirme Görevi — 2048: Duman, Gemini Logo, Android İkon, Splash ve Safe Area
+- **Tarih:** `2026-12-06`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-002` (Google Gemini — kullanıcı tarafından üretilen logo), `TOOL-005` (Antigravity)
+- **Kategori:** Marka / UI / Splash / Mobil Uyumluluk / Test / Raporlama
+- **İlgili Görev / Gereksinim:** `TASK-006`, `TASK-013`, `TASK-014` / `REQ-006`, `REQ-007`, `REQ-009`, `REQ-010`, `SCOPE-001`, `SCOPE-002`
+- **Özet:** `2048: Duman` marka adı, kullanıcı tarafından Google Gemini ile üretilen `2048_Duman_Logo.png` entegrasyonu (tasarım değiştirilmeden), Android Adaptive/Legacy/Round ikon altyapısı (package ID korunarak), `2.4s` dokunarak geçilebilir Premium `SplashPanel`, güncellenmiş `MainMenuPanel` (gri marka logosu + korunmuş altın oyun vurguları), `SafeAreaController`, `43/43` otomatik Unity testi, 15 maddelik manuel test rehberi ve 15 bölümlü `6_Gun_Calisma_Raporu.docx`.
+- **Üretilen Çıktı ID:** `OUT-064` – `OUT-066`
+- **Sonuç Değerlendirmesi:** `43/43` otomatik test (`T01`–`T43`) `0` C# hata / `0` uyarı ile geçti; kullanıcının Unity Editor Play Mode doğrulamaları ve 8 gerçek `Day6_*.png` ekran görüntüsü `Evidence/Screenshots/` altına kaydedilip `6_Gun_Calisma_Raporu.docx` içine eklendi.
 
 ---
 

@@ -8,6 +8,7 @@ namespace Puzzle2048.Core
 {
     public enum AppScreen
     {
+        Splash,
         MainMenu,
         Settings,
         Gameplay,
@@ -24,12 +25,13 @@ namespace Puzzle2048.Core
         [SerializeField] private GameController gameController;
         [SerializeField] private InputHandler inputHandler;
         [SerializeField] private AudioFeedbackHook audioFeedbackHook;
+        [SerializeField] private SplashUIView splashView;
         [SerializeField] private MainMenuUIView mainMenuView;
         [SerializeField] private SettingsUIView settingsView;
         [SerializeField] private BoardUIView boardUIView;
         [SerializeField] private PauseUIView pauseView;
 
-        public AppScreen CurrentScreen { get; private set; } = AppScreen.MainMenu;
+        public AppScreen CurrentScreen { get; private set; } = AppScreen.Splash;
 
         public event Action<AppScreen> OnScreenChanged;
 
@@ -50,7 +52,14 @@ namespace Puzzle2048.Core
 
         private void Start()
         {
-            ShowMainMenu();
+            if (splashView != null)
+            {
+                ShowSplash();
+            }
+            else
+            {
+                ShowMainMenu();
+            }
         }
 
         private void OnDestroy()
@@ -60,6 +69,18 @@ namespace Puzzle2048.Core
 
         private void Update()
         {
+            if (CurrentScreen == AppScreen.Splash)
+            {
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)
+                    || UnityEngine.Input.GetKeyDown(KeyCode.Space)
+                    || UnityEngine.Input.GetKeyDown(KeyCode.Return))
+                {
+                    SkipSplash();
+                }
+
+                return;
+            }
+
             if (!UnityEngine.Input.GetKeyDown(KeyCode.Escape))
             {
                 return;
@@ -79,9 +100,84 @@ namespace Puzzle2048.Core
             }
         }
 
+        public void ShowSplash()
+        {
+            Time.timeScale = 1f;
+
+            if (gameController != null)
+            {
+                gameController.SetPaused(false);
+            }
+
+            if (inputHandler != null)
+            {
+                inputHandler.SetInputEnabled(false);
+            }
+
+            if (mainMenuView != null)
+            {
+                mainMenuView.SetVisible(false);
+            }
+
+            if (settingsView != null)
+            {
+                settingsView.SetVisible(false);
+            }
+
+            if (pauseView != null)
+            {
+                pauseView.SetVisible(false);
+            }
+
+            if (boardUIView != null)
+            {
+                boardUIView.SnapAnimations(gameController != null ? gameController.Model : null);
+                boardUIView.HideStatusOverlays();
+                boardUIView.SetVisible(false);
+            }
+
+            if (audioFeedbackHook != null)
+            {
+                audioFeedbackHook.SetPaused(false);
+                audioFeedbackHook.ApplySettings();
+            }
+
+            if (splashView != null)
+            {
+                splashView.BeginSplash();
+                SetScreen(AppScreen.Splash);
+            }
+            else
+            {
+                ShowMainMenu();
+            }
+        }
+
+        public void SkipSplash()
+        {
+            if (CurrentScreen != AppScreen.Splash)
+            {
+                return;
+            }
+
+            if (splashView != null)
+            {
+                splashView.Skip();
+            }
+            else
+            {
+                ShowMainMenu();
+            }
+        }
+
         public void ShowMainMenu()
         {
             Time.timeScale = 1f;
+
+            if (splashView != null)
+            {
+                splashView.SetVisible(false);
+            }
 
             if (gameController != null)
             {
@@ -127,6 +223,11 @@ namespace Puzzle2048.Core
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
 
+            if (splashView != null)
+            {
+                splashView.SetVisible(false);
+            }
+
             if (mainMenuView != null)
             {
                 mainMenuView.SetVisible(false);
@@ -169,6 +270,11 @@ namespace Puzzle2048.Core
             if (inputHandler != null)
             {
                 inputHandler.SetInputEnabled(false);
+            }
+
+            if (splashView != null)
+            {
+                splashView.SetVisible(false);
             }
 
             if (mainMenuView != null)
@@ -314,10 +420,12 @@ namespace Puzzle2048.Core
                 && inputHandler != null
                 && audioFeedbackHook != null
                 && audioFeedbackHook.HasValidAudioSources()
+                && splashView != null
                 && mainMenuView != null
                 && settingsView != null
                 && boardUIView != null
                 && pauseView != null
+                && splashView.HasValidReferences()
                 && mainMenuView.HasValidReferences()
                 && settingsView.HasValidReferences()
                 && boardUIView.HasValidReferences()
@@ -328,6 +436,7 @@ namespace Puzzle2048.Core
             GameController controller,
             InputHandler input,
             AudioFeedbackHook audioHook,
+            SplashUIView splash,
             MainMenuUIView mainMenu,
             SettingsUIView settings,
             BoardUIView boardUI,
@@ -336,10 +445,16 @@ namespace Puzzle2048.Core
             gameController = controller;
             inputHandler = input;
             audioFeedbackHook = audioHook;
+            splashView = splash;
             mainMenuView = mainMenu;
             settingsView = settings;
             boardUIView = boardUI;
             pauseView = pause;
+        }
+
+        private void HandleSplashCompleted()
+        {
+            ShowMainMenu();
         }
 
         private void HandleToggleSfx()
@@ -380,6 +495,11 @@ namespace Puzzle2048.Core
 
         private void SubscribeEvents()
         {
+            if (splashView != null)
+            {
+                splashView.OnSplashCompleted += HandleSplashCompleted;
+            }
+
             if (mainMenuView != null)
             {
                 mainMenuView.OnPlayClicked += StartGameplay;
@@ -409,6 +529,11 @@ namespace Puzzle2048.Core
 
         private void UnsubscribeEvents()
         {
+            if (splashView != null)
+            {
+                splashView.OnSplashCompleted -= HandleSplashCompleted;
+            }
+
             if (mainMenuView != null)
             {
                 mainMenuView.OnPlayClicked -= StartGameplay;

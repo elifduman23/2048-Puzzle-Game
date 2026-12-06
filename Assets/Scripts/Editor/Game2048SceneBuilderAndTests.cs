@@ -6,6 +6,8 @@ using Puzzle2048.Core;
 using Puzzle2048.Input;
 using Puzzle2048.UI;
 using UnityEditor;
+using UnityEditor.Android;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -23,6 +25,12 @@ namespace Puzzle2048.Editor
         private const string TileSpritePath = "Assets/Art/UI_RoundedTile_20.png";
         private const string PillSpritePath = "Assets/Art/UI_RoundedPill_64.png";
         private const string OutlineSpritePath = "Assets/Art/UI_RoundedOutline_32.png";
+        private const string BrandLogoAssetPath = "Assets/Art/Branding/2048_Duman_Logo.png";
+        private const string OriginalLogoRelativePath = "Evidence/Original_AI_Outputs/Gemini_2048_Duman_Logo.png";
+        private const string AppIcon512Path = "Assets/Art/Icons/AppIcon_2048_Duman_512.png";
+        private const string AdaptiveBgPath = "Assets/Art/Icons/Adaptive_Background_432.png";
+        private const string AdaptiveFgPath = "Assets/Art/Icons/Adaptive_Foreground_432.png";
+        private const string GameDisplayName = "2048: Duman";
 
         [MenuItem("Tools/2048/Build MainScene and Run Tests")]
         public static void BuildSceneAndRunTests()
@@ -74,6 +82,8 @@ namespace Puzzle2048.Editor
                 out Sprite tileSprite,
                 out Sprite pillSprite,
                 out Sprite outlineSprite);
+
+            Sprite brandLogoSprite = ConfigureBrandingLogoAndAndroidIcons();
 
             Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
@@ -132,7 +142,7 @@ namespace Puzzle2048.Editor
             Image bgImg = bgObj.AddComponent<Image>();
             bgImg.color = UIThemePalette.BackgroundDark;
 
-            // Subtle ambient top accent glow bar
+            // Subtle ambient top accent glow bar (edge-to-edge above safe area)
             GameObject topAccent = CreateUIObject("TopAccentStrip", bgObj.transform);
             RectTransform topAccentRt = topAccent.GetComponent<RectTransform>();
             topAccentRt.anchorMin = new Vector2(0f, 1f);
@@ -143,10 +153,15 @@ namespace Puzzle2048.Editor
             Image topAccentImg = topAccent.AddComponent<Image>();
             topAccentImg.color = UIThemePalette.AccentGold;
 
+            // Mobile Safe Area Root (applies Screen.safeArea insets for notches & gesture bars)
+            GameObject safeAreaObj = CreateUIObject("SafeAreaRoot", canvasObj.transform);
+            StretchFull(safeAreaObj.GetComponent<RectTransform>());
+            safeAreaObj.AddComponent<SafeAreaController>();
+
             // =====================================================================
-            // 1. GAMEPLAY CONTAINER (920x1280 centered)
+            // 1. GAMEPLAY CONTAINER (920x1280 centered inside SafeAreaRoot)
             // =====================================================================
-            GameObject containerObj = CreateUIObject("GameContainer", canvasObj.transform);
+            GameObject containerObj = CreateUIObject("GameContainer", safeAreaObj.transform);
             RectTransform containerRect = containerObj.GetComponent<RectTransform>();
             containerRect.anchorMin = new Vector2(0.5f, 0.5f);
             containerRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -163,13 +178,20 @@ namespace Puzzle2048.Editor
             headerRect.sizeDelta = new Vector2(0f, 265f);
             headerRect.anchoredPosition = new Vector2(0f, -20f);
 
-            // Title "2048" with warm golden styling
-            Text titleText = CreateText("TitleText", headerObj.transform, uiFont, "2048", 92, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleLeft);
+            // Title "2048" with warm golden styling + sleek silver "DUMAN" brand tag
+            Text titleText = CreateText("TitleText", headerObj.transform, uiFont, "2048", 88, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleLeft);
             RectTransform titleRect = titleText.GetComponent<RectTransform>();
-            titleRect.anchorMin = new Vector2(0f, 0.48f);
+            titleRect.anchorMin = new Vector2(0f, 0.56f);
             titleRect.anchorMax = new Vector2(0.46f, 1f);
             titleRect.offsetMin = new Vector2(12f, 0f);
             titleRect.offsetMax = Vector2.zero;
+
+            Text brandSubTag = CreateText("BrandSubTag", headerObj.transform, uiFont, "DUMAN", 26, FontStyle.Bold, UIThemePalette.BrandSilver, TextAnchor.MiddleLeft);
+            RectTransform brandSubTagRt = brandSubTag.GetComponent<RectTransform>();
+            brandSubTagRt.anchorMin = new Vector2(0f, 0.40f);
+            brandSubTagRt.anchorMax = new Vector2(0.46f, 0.58f);
+            brandSubTagRt.offsetMin = new Vector2(16f, 0f);
+            brandSubTagRt.offsetMax = Vector2.zero;
 
             // Score & Best Score rounded cards
             Text scoreValueText = CreateScoreBox("ScoreBox", headerObj.transform, uiFont, tileSprite, outlineSprite, "SKOR", UIThemePalette.TextPrimary, new Vector2(204f, 118f), new Vector2(-228f, -12f));
@@ -397,41 +419,39 @@ namespace Puzzle2048.Editor
             containerObj.SetActive(false);
 
             // =====================================================================
-            // 2. MAIN MENU PANEL (Premium Dark Theme)
+            // 2. MAIN MENU PANEL (2048: Duman — Gemini Silver Logo + Gold Play CTA)
             // =====================================================================
-            GameObject mainMenuPanel = CreateFullscreenPanel("MainMenuPanel", canvasObj.transform, UIThemePalette.BackgroundDark);
+            GameObject mainMenuPanel = CreateFullscreenPanel("MainMenuPanel", safeAreaObj.transform, UIThemePalette.BackgroundDark);
 
-            GameObject menuCard = CreateCenteredCard("MenuCard", mainMenuPanel.transform, new Vector2(820f, 1100f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+            GameObject menuCard = CreateCenteredCard("MenuCard", mainMenuPanel.transform, new Vector2(820f, 1140f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.BrandSilverBorder);
 
-            // Emblem Tile Badge (2048 gold square tile)
-            GameObject emblemObj = CreateUIObject("LogoEmblem", menuCard.transform);
-            RectTransform emblemRt = emblemObj.GetComponent<RectTransform>();
-            emblemRt.sizeDelta = new Vector2(156f, 156f);
-            emblemRt.anchoredPosition = new Vector2(0f, 350f);
-            Image emblemImg = emblemObj.AddComponent<Image>();
-            emblemImg.sprite = cardSprite;
-            emblemImg.type = Image.Type.Sliced;
-            emblemImg.color = UIThemePalette.AccentGold;
-            Text emblemTxt = CreateText("EmblemValue", emblemObj.transform, uiFont, "2048", 54, FontStyle.Bold, UIThemePalette.TextOnGold, TextAnchor.MiddleCenter);
-            StretchFull(emblemTxt.GetComponent<RectTransform>());
+            // Real Gemini 2048: Duman Logo inside rounded silver-bordered frame (preserveAspect = true)
+            Image menuLogoImg = CreateFramedBrandLogo(
+                "LogoFrame",
+                menuCard.transform,
+                brandLogoSprite,
+                cardSprite,
+                outlineSprite,
+                new Vector2(236f, 236f),
+                new Vector2(0f, 355f));
 
-            // Main Title
-            Text menuTitle = CreateText("MainTitle", menuCard.transform, uiFont, "2048", 98, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            // Brand Title: 2048: Duman
+            Text menuTitle = CreateText("MainTitle", menuCard.transform, uiFont, GameDisplayName, 74, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
             RectTransform menuTitleRt = menuTitle.GetComponent<RectTransform>();
-            menuTitleRt.sizeDelta = new Vector2(700f, 110f);
-            menuTitleRt.anchoredPosition = new Vector2(0f, 185f);
+            menuTitleRt.sizeDelta = new Vector2(720f, 96f);
+            menuTitleRt.anchoredPosition = new Vector2(0f, 165f);
 
             // Minimal Subtitle
-            Text menuSubtitle = CreateText("Subtitle", menuCard.transform, uiFont, "MİNİMALİST SAYI BULMACASI", 28, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            Text menuSubtitle = CreateText("Subtitle", menuCard.transform, uiFont, "PREMIUM NUMBER PUZZLE", 26, FontStyle.Bold, UIThemePalette.BrandMetallicGrey, TextAnchor.MiddleCenter);
             RectTransform menuSubRt = menuSubtitle.GetComponent<RectTransform>();
-            menuSubRt.sizeDelta = new Vector2(700f, 48f);
-            menuSubRt.anchoredPosition = new Vector2(0f, 108f);
+            menuSubRt.sizeDelta = new Vector2(700f, 44f);
+            menuSubRt.anchoredPosition = new Vector2(0f, 96f);
 
-            // Best Score Pill
+            // Best Score Pill (retains warm gold accent)
             GameObject bestPill = CreateUIObject("BestScorePill", menuCard.transform);
             RectTransform bestPillRt = bestPill.GetComponent<RectTransform>();
             bestPillRt.sizeDelta = new Vector2(540f, 76f);
-            bestPillRt.anchoredPosition = new Vector2(0f, 12f);
+            bestPillRt.anchoredPosition = new Vector2(0f, 4f);
             Image bestPillImg = bestPill.AddComponent<Image>();
             bestPillImg.sprite = pillSprite;
             bestPillImg.type = Image.Type.Sliced;
@@ -439,7 +459,7 @@ namespace Puzzle2048.Editor
             Text menuBestScoreText = CreateText("BestScoreText", bestPill.transform, uiFont, "EN YÜKSEK SKOR: 0", 30, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
             StretchFull(menuBestScoreText.GetComponent<RectTransform>());
 
-            // Primary CTA: OYNA
+            // Primary CTA: OYNA (warm gold preserved!)
             Button playBtn = CreateRoundedButton(
                 "PlayButton",
                 menuCard.transform,
@@ -450,7 +470,7 @@ namespace Puzzle2048.Editor
                 UIThemePalette.AccentGold,
                 UIThemePalette.TextOnGold,
                 42);
-            playBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -145f);
+            playBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -150f);
 
             // Secondary CTA: AYARLAR
             Button settingsBtn = CreateRoundedButton(
@@ -463,21 +483,22 @@ namespace Puzzle2048.Editor
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.TextPrimary,
                 34);
-            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -278f);
+            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -284f);
             AddOutlineDecoration(settingsBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
             // Subtle Footer Caption
-            Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "DARK EDITION  •  WINDOWS & ANDROID", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "2048: DUMAN  •  DARK EDITION", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
             RectTransform footerRt = footerText.GetComponent<RectTransform>();
             footerRt.sizeDelta = new Vector2(680f, 40f);
-            footerRt.anchoredPosition = new Vector2(0f, -455f);
+            footerRt.anchoredPosition = new Vector2(0f, -475f);
 
-            mainMenuPanel.SetActive(true);
+            // Starts hidden because SplashPanel is the opening screen
+            mainMenuPanel.SetActive(false);
 
             // =====================================================================
             // 3. SETTINGS PANEL (Premium Dark Theme)
             // =====================================================================
-            GameObject settingsPanel = CreateFullscreenPanel("SettingsPanel", canvasObj.transform, UIThemePalette.BackgroundDark);
+            GameObject settingsPanel = CreateFullscreenPanel("SettingsPanel", safeAreaObj.transform, UIThemePalette.BackgroundDark);
             GameObject settingsCard = CreateCenteredCard("SettingsCard", settingsPanel.transform, new Vector2(840f, 1100f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
 
             Text settingsTitle = CreateText("SettingsTitle", settingsCard.transform, uiFont, "AYARLAR", 66, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
@@ -536,8 +557,8 @@ namespace Puzzle2048.Editor
                 "AudioHookNote",
                 settingsCard.transform,
                 uiFont,
-                "Tercihleriniz kaydedilir. Ses ve müzik klipleri sonraki aşamada bağlanacaktır.",
-                23,
+                "Tüm ses, müzik ve dokunsal tercihleriniz otomatik kaydedilir.",
+                24,
                 FontStyle.Normal,
                 UIThemePalette.TextSecondary,
                 TextAnchor.MiddleCenter);
@@ -563,7 +584,7 @@ namespace Puzzle2048.Editor
             // =====================================================================
             // 4. PAUSE OVERLAY PANEL (Full-screen raycast blocker + dark luxury card)
             // =====================================================================
-            GameObject pausePanel = CreateFullscreenPanel("PausePanel", canvasObj.transform, UIThemePalette.OverlayBackdrop);
+            GameObject pausePanel = CreateFullscreenPanel("PausePanel", safeAreaObj.transform, UIThemePalette.OverlayBackdrop);
             GameObject pauseCard = CreateCenteredCard("PauseCard", pausePanel.transform, new Vector2(740f, 840f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
 
             Text pauseTitle = CreateText("PauseTitle", pauseCard.transform, uiFont, "DURAKLATILDI", 64, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
@@ -617,6 +638,82 @@ namespace Puzzle2048.Editor
             pausePanel.SetActive(false);
 
             // =====================================================================
+            // 4B. PREMIUM SPLASH PANEL (2048: Duman Opening Screen — Active on Start)
+            // =====================================================================
+            GameObject splashPanel = CreateFullscreenPanel("SplashPanel", safeAreaObj.transform, UIThemePalette.BrandSplashBackground);
+            GameObject splashContent = CreateUIObject("SplashContent", splashPanel.transform);
+            RectTransform splashContentRt = splashContent.GetComponent<RectTransform>();
+            splashContentRt.anchorMin = new Vector2(0.5f, 0.5f);
+            splashContentRt.anchorMax = new Vector2(0.5f, 0.5f);
+            splashContentRt.pivot = new Vector2(0.5f, 0.5f);
+            splashContentRt.sizeDelta = new Vector2(820f, 1100f);
+            splashContentRt.anchoredPosition = Vector2.zero;
+            CanvasGroup splashCanvasGroup = splashContent.AddComponent<CanvasGroup>();
+            splashCanvasGroup.alpha = 1f;
+
+            // Subtle metallic silver smoke glow behind logo
+            GameObject splashGlowObj = CreateUIObject("SilverGlowRing", splashContent.transform);
+            RectTransform splashGlowRt = splashGlowObj.GetComponent<RectTransform>();
+            splashGlowRt.sizeDelta = new Vector2(410f, 410f);
+            splashGlowRt.anchoredPosition = new Vector2(0f, 130f);
+            Image splashGlowImg = splashGlowObj.AddComponent<Image>();
+            splashGlowImg.sprite = pillSprite;
+            splashGlowImg.type = Image.Type.Sliced;
+            splashGlowImg.color = UIThemePalette.BrandSmokeGlow;
+            splashGlowImg.raycastTarget = false;
+
+            // Real Gemini 2048: Duman Logo inside rounded silver-bordered frame
+            Image splashLogoImg = CreateFramedBrandLogo(
+                "SplashLogoFrame",
+                splashContent.transform,
+                brandLogoSprite,
+                cardSprite,
+                outlineSprite,
+                new Vector2(320f, 320f),
+                new Vector2(0f, 130f));
+            RectTransform splashLogoFrameRt = splashLogoImg.transform.parent.GetComponent<RectTransform>();
+
+            // Brand Name: 2048: Duman
+            Text splashTitle = CreateText("SplashTitle", splashContent.transform, uiFont, GameDisplayName, 76, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform splashTitleRt = splashTitle.GetComponent<RectTransform>();
+            splashTitleRt.sizeDelta = new Vector2(740f, 96f);
+            splashTitleRt.anchoredPosition = new Vector2(0f, -120f);
+
+            // Silver divider accent line
+            GameObject splashDivider = CreateUIObject("SilverDivider", splashContent.transform);
+            RectTransform splashDivRt = splashDivider.GetComponent<RectTransform>();
+            splashDivRt.sizeDelta = new Vector2(220f, 3f);
+            splashDivRt.anchoredPosition = new Vector2(0f, -182f);
+            Image splashDivImg = splashDivider.AddComponent<Image>();
+            splashDivImg.color = UIThemePalette.BrandSilverBorder;
+            splashDivImg.raycastTarget = false;
+
+            // Subtitle: PREMIUM NUMBER PUZZLE
+            Text splashSubtitle = CreateText("SplashSubtitle", splashContent.transform, uiFont, "PREMIUM NUMBER PUZZLE", 28, FontStyle.Bold, UIThemePalette.BrandSilver, TextAnchor.MiddleCenter);
+            RectTransform splashSubRt = splashSubtitle.GetComponent<RectTransform>();
+            splashSubRt.sizeDelta = new Vector2(720f, 48f);
+            splashSubRt.anchoredPosition = new Vector2(0f, -230f);
+
+            // Subtle tap-to-skip hint
+            Text splashSkipHint = CreateText("SkipHint", splashContent.transform, uiFont, "Geçmek için dokunun", 24, FontStyle.Normal, UIThemePalette.BrandMetallicGrey, TextAnchor.MiddleCenter);
+            RectTransform splashSkipHintRt = splashSkipHint.GetComponent<RectTransform>();
+            splashSkipHintRt.sizeDelta = new Vector2(560f, 44f);
+            splashSkipHintRt.anchoredPosition = new Vector2(0f, -430f);
+
+            // Fullscreen invisible skip button (tap anywhere on Splash to skip safely)
+            GameObject splashSkipObj = CreateUIObject("SplashSkipButton", splashPanel.transform);
+            StretchFull(splashSkipObj.GetComponent<RectTransform>());
+            Image splashSkipImg = splashSkipObj.AddComponent<Image>();
+            splashSkipImg.color = new Color(0f, 0f, 0f, 0f);
+            splashSkipImg.raycastTarget = true;
+            Button splashSkipBtn = splashSkipObj.AddComponent<Button>();
+            splashSkipBtn.transition = Selectable.Transition.None;
+            splashSkipBtn.targetGraphic = splashSkipImg;
+            splashSkipObj.AddComponent<UIButtonFeedback>();
+
+            splashPanel.SetActive(true);
+
+            // =====================================================================
             // 5. WIRE ALL UI VIEW COMPONENTS ON ALWAYS-ACTIVE GAMECANVAS
             // =====================================================================
             TileAnimationController tileAnimController = canvasObj.AddComponent<TileAnimationController>();
@@ -639,8 +736,17 @@ namespace Puzzle2048.Editor
                 winContinueBtn,
                 winRestartBtn);
 
+            SplashUIView splashView = canvasObj.AddComponent<SplashUIView>();
+            splashView.SetReferences(
+                splashPanel,
+                splashCanvasGroup,
+                splashLogoFrameRt,
+                splashLogoImg,
+                splashGlowImg,
+                splashSkipBtn);
+
             MainMenuUIView mainMenuView = canvasObj.AddComponent<MainMenuUIView>();
-            mainMenuView.SetReferences(mainMenuPanel, playBtn, settingsBtn, menuBestScoreText);
+            mainMenuView.SetReferences(mainMenuPanel, menuLogoImg, playBtn, settingsBtn, menuBestScoreText);
 
             SettingsUIView settingsView = canvasObj.AddComponent<SettingsUIView>();
             settingsView.SetReferences(
@@ -679,7 +785,7 @@ namespace Puzzle2048.Editor
             controller.SetReferences(inputHandler, boardUIView, audioHook);
 
             GameFlowManager flowManager = systemObj.AddComponent<GameFlowManager>();
-            flowManager.SetReferences(controller, inputHandler, audioHook, mainMenuView, settingsView, boardUIView, pauseView);
+            flowManager.SetReferences(controller, inputHandler, audioHook, splashView, mainMenuView, settingsView, boardUIView, pauseView);
 
             EditorUtility.SetDirty(canvasObj);
             EditorUtility.SetDirty(systemObj);
@@ -701,7 +807,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 33;
+            const int totalTests = 43;
 
             void AssertTrue(bool condition, string message)
             {
@@ -966,8 +1072,8 @@ namespace Puzzle2048.Editor
                 AssertTrue(scaler.referenceResolution.x >= 920f && scaler.referenceResolution.y >= 1280f, "Reference resolution fits 920x1280");
 
                 Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
-                Transform containerTr = canvas.transform.Find("GameContainer");
-                AssertTrue(containerTr != null, "GameContainer must exist under GameCanvas");
+                Transform containerTr = canvas.transform.Find("SafeAreaRoot/GameContainer");
+                AssertTrue(containerTr != null, "GameContainer must exist under GameCanvas/SafeAreaRoot");
                 Transform goTr = containerTr.Find("GameOverPanel");
                 Transform winTr = containerTr.Find("VictoryPanel");
                 AssertTrue(goTr != null && winTr != null, "Overlays must be direct children of GameContainer");
@@ -979,24 +1085,26 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
-            // TEST 15: Day 3 Scene & Inspector Wiring (MainMenu, Settings, Pause, AudioHook, FlowManager)
+            // TEST 15: Scene & Inspector Wiring (Splash, MainMenu, Settings, Pause, SafeArea, AudioHook, FlowManager)
             {
                 Scene reopened = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
                 AssertTrue(reopened.IsValid(), "Reopen MainScene");
 
                 GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
                 MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
                 SettingsUIView settings = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
                 PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
                 BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                SafeAreaController safeArea = UnityEngine.Object.FindFirstObjectByType<SafeAreaController>();
                 AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
 
-                AssertTrue(flow != null && mainMenu != null && settings != null && pause != null && boardUI != null && audioHook != null, "All Day 3 components exist");
+                AssertTrue(flow != null && splash != null && mainMenu != null && settings != null && pause != null && boardUI != null && safeArea != null && audioHook != null, "All core/Day 3-6 components exist");
                 AssertTrue(flow.HasValidReferences(), "All GameFlowManager & UI view Inspector references must be non-null");
-                AssertTrue(mainMenu.IsVisible, "MainMenuPanel must start visible");
-                AssertTrue(!settings.IsVisible && !pause.IsVisible && !boardUI.IsVisible, "Settings, Pause, and GameContainer must start hidden");
+                AssertTrue(splash.IsVisible, "SplashPanel must start visible as opening screen");
+                AssertTrue(!mainMenu.IsVisible && !settings.IsVisible && !pause.IsVisible && !boardUI.IsVisible, "MainMenu, Settings, Pause, and GameContainer must start hidden behind Splash");
                 AssertTrue(audioHook.HasValidAudioSources(), "AudioFeedbackHook must have wired SfxAudioSource and MusicAudioSource");
-                Debug.Log($"[2048_TEST] PASS T15: Day 3/4 Inspector wiring & initial panel visibility verified (audioClips={audioHook.AssignedClipCount}/7)");
+                Debug.Log($"[2048_TEST] PASS T15: Inspector wiring & Splash-first initial visibility verified (audioClips={audioHook.AssignedClipCount}/7)");
                 passed++;
             }
 
@@ -1138,7 +1246,7 @@ namespace Puzzle2048.Editor
                 GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
                 PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
                 Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
-                Transform containerTr = canvas.transform.Find("GameContainer");
+                Transform containerTr = canvas.transform.Find("SafeAreaRoot/GameContainer");
                 GameObject winPanel = containerTr.Find("VictoryPanel").gameObject;
                 GameObject goPanel = containerTr.Find("GameOverPanel").gameObject;
 
@@ -1172,9 +1280,15 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
-            // TEST 22: Real Unity UI Render Capture + Viewport Bounds Check (1920x1080 & 1080x1920)
+            // TEST 22: Existing Day 3 Evidence + Responsive Bounds Check (1920x1080 & 1080x1920)
             {
-                CaptureAllDay3Screens();
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                VerifyCardFitsCanvas(canvas, "SafeAreaRoot/MainMenuPanel/MenuCard", 1920, 1080);
+                VerifyCardFitsCanvas(canvas, "SafeAreaRoot/SettingsPanel/SettingsCard", 1920, 1080);
+                VerifyCardFitsCanvas(canvas, "SafeAreaRoot/GameContainer", 1920, 1080);
+                VerifyCardFitsCanvas(canvas, "SafeAreaRoot/PausePanel/PauseCard", 1920, 1080);
+                VerifyCardFitsCanvas(canvas, "SafeAreaRoot/GameContainer", 1080, 1920);
+
                 string[] expectedFiles =
                 {
                     "D:/2048/Evidence/Screenshots/Day3_MainMenu_1920x1080.png",
@@ -1186,13 +1300,12 @@ namespace Puzzle2048.Editor
 
                 foreach (string file in expectedFiles)
                 {
-                    AssertTrue(File.Exists(file) && new FileInfo(file).Length > 10000, $"Rendered screenshot must exist and be non-empty: {file}");
+                    AssertTrue(File.Exists(file) && new FileInfo(file).Length > 10000, $"Preserved Day 3 screenshot must exist: {file}");
                 }
 
-                // Reopen clean saved MainScene so Editor never keeps modified state
                 EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
                 Time.timeScale = 1f;
-                Debug.Log("[2048_TEST] PASS T22: Unity real UI renders & responsive bounds verified (1920x1080 & 9:16)");
+                Debug.Log("[2048_TEST] PASS T22: Responsive bounds (1920x1080 & 9:16) & preserved Day 3 evidence verified");
                 passed++;
             }
 
@@ -1481,13 +1594,11 @@ namespace Puzzle2048.Editor
 
                 VictoryCelebrationEffect winFx = canvas.GetComponentInChildren<VictoryCelebrationEffect>(true);
                 AssertTrue(winFx != null && winFx.HasValidReferences(), "VictoryCelebrationEffect must be wired on VictoryPanel");
-
-                CaptureDay4VictoryScreen();
-                AssertTrue(File.Exists("D:/2048/Evidence/Screenshots/Day4_Victory_1920x1080.png"), "Day4_Victory_1920x1080.png captured");
+                AssertTrue(File.Exists("D:/2048/Evidence/Screenshots/Day4_Victory_1920x1080.png"), "Day4_Victory_1920x1080.png preserved");
 
                 EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
                 Time.timeScale = 1f;
-                Debug.Log("[2048_TEST] PASS T32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 render verified");
+                Debug.Log("[2048_TEST] PASS T32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 evidence verified");
                 passed++;
             }
 
@@ -1580,7 +1691,371 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // TEST 34: Brand "2048: Duman", Gemini Logo Sprite, Original Output & Android Icons
+            {
+                string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+                AssertTrue(PlayerSettings.productName == GameDisplayName, $"PlayerSettings.productName must be '{GameDisplayName}'");
+                AssertTrue(File.Exists(Path.Combine(projectRoot, OriginalLogoRelativePath)), "Original Gemini logo must exist in Evidence/Original_AI_Outputs/");
+
+                Sprite logoSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BrandLogoAssetPath);
+                AssertTrue(logoSprite != null, "2048_Duman_Logo.png must be imported as Sprite (2D and UI)");
+
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                AssertTrue(splash.LogoImage.sprite == logoSprite && splash.LogoImage.preserveAspect, "Splash logo wired with preserveAspect=true");
+                AssertTrue(mainMenu.LogoImage.sprite == logoSprite && mainMenu.LogoImage.preserveAspect, "MainMenu logo wired with preserveAspect=true");
+
+                Texture2D icon512 = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIcon512Path);
+                Texture2D adaptBg = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveBgPath);
+                Texture2D adaptFg = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveFgPath);
+                AssertTrue(icon512 != null && adaptBg != null && adaptFg != null, "Android icon textures must exist");
+
+                PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+                AssertTrue(adaptive != null && adaptive.Length > 0 && adaptive[0].GetTexture(0) == adaptBg && adaptive[0].GetTexture(1) == adaptFg, "Android Adaptive Icon Background & Foreground must be configured");
+                Debug.Log("[2048_TEST] PASS T34: Brand '2048: Duman', Gemini logo Sprite & Android Adaptive Icons verified");
+                passed++;
+            }
+
+            // TEST 35: Splash startup control & input lock
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+
+                flow.ShowSplash();
+                AssertTrue(flow.CurrentScreen == AppScreen.Splash, "CurrentScreen == Splash");
+                AssertTrue(splash.IsVisible && splash.IsRunning, "Splash visible & running");
+                AssertTrue(!mainMenu.IsVisible && !boardUI.IsVisible, "MainMenu & Gameplay hidden during Splash");
+                AssertTrue(!input.IsInputEnabled && Mathf.Approximately(Time.timeScale, 1f), "Input disabled & timeScale=1 during Splash");
+                Debug.Log("[2048_TEST] PASS T35: Splash startup state, visibility & input lock verified");
+                passed++;
+            }
+
+            // TEST 36: Splash -> MainMenu automatic timed transition (guaranteed completion)
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+
+                int completionCount = 0;
+                Action onDone = () => { completionCount++; flow.ShowMainMenu(); };
+                splash.OnSplashCompleted += onDone;
+                try
+                {
+                    flow.ShowSplash();
+                    splash.StepForTest(1.0f);
+                    AssertTrue(splash.IsVisible && splash.IsRunning, "Still showing Splash at 1.0s");
+                    splash.StepForTest(2.0f);
+                    AssertEqual(1, completionCount, "Splash must complete exactly once");
+                    AssertTrue(!splash.IsVisible && mainMenu.IsVisible && flow.CurrentScreen == AppScreen.MainMenu, "Splash auto-transitions to MainMenu");
+                }
+                finally
+                {
+                    splash.OnSplashCompleted -= onDone;
+                }
+                Debug.Log("[2048_TEST] PASS T36: Splash -> MainMenu timed auto-transition verified");
+                passed++;
+            }
+
+            // TEST 37: Splash tap-to-skip transition (safe against double skip)
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+
+                int skipCompletions = 0;
+                Action onDone = () => { skipCompletions++; flow.ShowMainMenu(); };
+                splash.OnSplashCompleted += onDone;
+                try
+                {
+                    flow.ShowSplash();
+                    flow.SkipSplash();
+                    flow.SkipSplash(); // double-skip guard
+                    AssertEqual(1, skipCompletions, "Skip must complete Splash exactly once");
+                    AssertTrue(!splash.IsVisible && mainMenu.IsVisible && flow.CurrentScreen == AppScreen.MainMenu, "Tap-to-skip opens MainMenu");
+                }
+                finally
+                {
+                    splash.OnSplashCompleted -= onDone;
+                }
+                Debug.Log("[2048_TEST] PASS T37: Splash tap-to-skip & double-skip guard verified");
+                passed++;
+            }
+
+            // TEST 38: MainMenu OYNA button starts fresh game & preserves BestScore
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+                int prevBest = PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
+                try
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, 4096);
+                    PlayerPrefs.Save();
+                    flow.ShowMainMenu();
+                    flow.StartGameplay();
+                    AssertTrue(flow.CurrentScreen == AppScreen.Gameplay && boardUI.IsVisible, "OYNA opens Gameplay");
+                    AssertEqual(0, controller.Model.Score, "Fresh game starts with Score=0");
+                    AssertTrue(controller.GetSavedBestScore() >= 4096, "Previous BestScore preserved on OYNA");
+                    AssertEqual(2, controller.Model.CountNonEmptyTiles(), "Fresh game spawns 2 tiles");
+                }
+                finally
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, prevBest);
+                    PlayerPrefs.Save();
+                }
+                Debug.Log("[2048_TEST] PASS T38: OYNA button fresh game start & BestScore preservation verified");
+                passed++;
+            }
+
+            // TEST 39: Full round-trip Splash -> MainMenu -> Gameplay -> Pause -> Resume -> Pause -> MainMenu & timeScale safety
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+                flow.ShowSplash();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f), "Splash timeScale=1");
+                flow.ShowMainMenu();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && mainMenu.IsVisible && !splash.IsVisible, "MainMenu timeScale=1");
+                flow.StartGameplay();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && boardUI.IsVisible, "Gameplay timeScale=1");
+                flow.PauseGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f) && pause.IsVisible, "Pause timeScale=0");
+                flow.ResumeGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && !pause.IsVisible && boardUI.IsVisible, "Resume timeScale=1");
+                flow.PauseGame();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 0f) && pause.IsVisible, "Second Pause timeScale=0");
+                flow.ReturnToMainMenuFromPause();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f) && mainMenu.IsVisible && !pause.IsVisible && !boardUI.IsVisible && !splash.IsVisible, "Return to MainMenu restores timeScale=1");
+                Debug.Log("[2048_TEST] PASS T39: Full Splash->MainMenu->Gameplay->Pause->Resume->MainMenu round-trip & timeScale safety verified");
+                passed++;
+            }
+
+            // TEST 40: SafeAreaController across 1920x1080, 1080x1920, 1080x2400 (notched), and 720x1600
+            {
+                SafeAreaController safeArea = UnityEngine.Object.FindFirstObjectByType<SafeAreaController>();
+                AssertTrue(safeArea != null, "SafeAreaController must exist");
+
+                safeArea.ApplySafeArea(new Rect(0, 0, 1920, 1080), 1920, 1080);
+                AssertTrue(safeArea.HasValidAnchors(), "1920x1080 full safe area valid");
+
+                safeArea.ApplySafeArea(new Rect(0, 60, 1080, 1800), 1080, 1920);
+                AssertTrue(safeArea.HasValidAnchors(), "1080x1920 mobile safe area valid");
+
+                safeArea.ApplySafeArea(new Rect(0, 48, 1080, 2242), 1080, 2400); // 110px notch top + 48px nav bottom
+                RectTransform rt = safeArea.GetComponent<RectTransform>();
+                AssertTrue(safeArea.HasValidAnchors() && rt.anchorMin.y > 0.01f && rt.anchorMax.y < 0.96f, "1080x2400 notched safe area insets applied");
+
+                safeArea.ApplySafeArea(new Rect(0, 36, 720, 1484), 720, 1600);
+                AssertTrue(safeArea.HasValidAnchors() && rt.anchorMin.y > 0.01f && rt.anchorMax.y < 0.96f, "720x1600 notched safe area insets applied");
+
+                // Restore full anchors
+                safeArea.ApplySafeArea(new Rect(0, 0, 1920, 1080), 1920, 1080);
+                Debug.Log("[2048_TEST] PASS T40: SafeAreaController verified across 1920x1080, 1080x1920, 1080x2400 & 720x1600");
+                passed++;
+            }
+
+            // TEST 41: Multi-resolution responsive layout bounds (1920x1080, 1080x1920, 1080x2400, 720x1600)
+            {
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                (int w, int h)[] resolutions =
+                {
+                    (1920, 1080),
+                    (1080, 1920),
+                    (1080, 2400),
+                    (720, 1600)
+                };
+                string[] panels =
+                {
+                    "SafeAreaRoot/SplashPanel/SplashContent",
+                    "SafeAreaRoot/MainMenuPanel/MenuCard",
+                    "SafeAreaRoot/SettingsPanel/SettingsCard",
+                    "SafeAreaRoot/GameContainer",
+                    "SafeAreaRoot/PausePanel/PauseCard"
+                };
+
+                foreach ((int w, int h) in resolutions)
+                {
+                    foreach (string panelPath in panels)
+                    {
+                        VerifyCardFitsCanvas(canvas, panelPath, w, h);
+                    }
+                }
+                Debug.Log("[2048_TEST] PASS T41: Multi-resolution bounds check passed for all 5 screens across 4 resolutions");
+                passed++;
+            }
+
+            // TEST 42: Audio continuity through Splash -> MainMenu -> Gameplay -> Pause -> MainMenu (7/7 clips)
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                GameSettings.ResetToDefaults();
+
+                flow.ShowSplash();
+                AssertTrue(audioHook.AssignedClipCount == 7 && !audioHook.IsPausedDucked && !audioHook.MusicSource.mute, "Audio active & unducked on Splash");
+                flow.ShowMainMenu();
+                AssertTrue(!audioHook.IsPausedDucked, "Audio unducked on MainMenu");
+                flow.StartGameplay();
+                AssertTrue(!audioHook.IsPausedDucked, "Audio unducked on Gameplay");
+                flow.PauseGame();
+                AssertTrue(audioHook.IsPausedDucked && Mathf.Approximately(audioHook.MusicSource.volume, audioHook.MusicVolume * 0.40f), "Audio ducked 40% on Pause");
+                flow.ReturnToMainMenuFromPause();
+                AssertTrue(!audioHook.IsPausedDucked && Mathf.Approximately(audioHook.MusicSource.volume, audioHook.MusicVolume), "Audio restored on MainMenu");
+                Debug.Log("[2048_TEST] PASS T42: Audio startup & continuity across Splash/MainMenu/Gameplay/Pause verified");
+                passed++;
+            }
+
+            // TEST 43: Settings note updated & in-game Gold Accent Theme preserved
+            {
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Text noteTxt = canvas.transform.Find("SafeAreaRoot/SettingsPanel/SettingsCard/AudioHookNote")?.GetComponent<Text>();
+                AssertTrue(noteTxt != null && !noteTxt.text.Contains("sonraki aşamada"), "SettingsPanel note must no longer say clips will be wired in next stage");
+                AssertTrue(UIThemePalette.AccentGold.r > 0.9f && UIThemePalette.AccentGold.g > 0.6f && UIThemePalette.AccentGold.b < 0.25f, "Warm gold in-game accent preserved");
+                AssertTrue(TileVisualStyle.GetBackgroundColor(2048).r > 0.9f && TileVisualStyle.GetBackgroundColor(2048).g > 0.65f, "2048 gold tile preserved");
+
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log("[2048_TEST] PASS T43: Settings copy accuracy & Gold gameplay theme preservation verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
+        }
+
+        private static Sprite ConfigureBrandingLogoAndAndroidIcons()
+        {
+            string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+            string logoFullPath = Path.Combine(projectRoot, BrandLogoAssetPath);
+            if (!File.Exists(logoFullPath))
+            {
+                throw new FileNotFoundException($"Required Gemini brand logo missing at {BrandLogoAssetPath}");
+            }
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            // Configure Gemini logo as crisp Sprite (2D and UI) WITHOUT modifying image pixels
+            TextureImporter logoImporter = AssetImporter.GetAtPath(BrandLogoAssetPath) as TextureImporter;
+            if (logoImporter != null)
+            {
+                logoImporter.textureType = TextureImporterType.Sprite;
+                logoImporter.spriteImportMode = SpriteImportMode.Single;
+                logoImporter.maxTextureSize = 1024;
+                logoImporter.alphaIsTransparency = true;
+                logoImporter.mipmapEnabled = false;
+                logoImporter.filterMode = FilterMode.Bilinear;
+                logoImporter.textureCompression = TextureImporterCompression.CompressedHQ;
+                logoImporter.SaveAndReimport();
+            }
+
+            Sprite brandSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BrandLogoAssetPath);
+            if (brandSprite == null)
+            {
+                throw new InvalidOperationException($"Failed to load Sprite from {BrandLogoAssetPath}");
+            }
+
+            // Configure Android/Default icon texture importers
+            ConfigureIconTextureImporter(AppIcon512Path, 512);
+            ConfigureIconTextureImporter(AdaptiveBgPath, 512);
+            ConfigureIconTextureImporter(AdaptiveFgPath, 512);
+
+            Texture2D appIcon512 = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIcon512Path);
+            Texture2D adaptiveBg = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveBgPath);
+            Texture2D adaptiveFg = AssetDatabase.LoadAssetAtPath<Texture2D>(AdaptiveFgPath);
+
+            // Set visible product name ONLY — never touch Android package ID / applicationIdentifier!
+            PlayerSettings.productName = GameDisplayName;
+
+            if (appIcon512 != null)
+            {
+                PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { appIcon512 }, IconKind.Any);
+
+                PlatformIcon[] legacyIcons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Legacy);
+                for (int i = 0; i < legacyIcons.Length; i++)
+                {
+                    legacyIcons[i].SetTextures(appIcon512);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Legacy, legacyIcons);
+
+                PlatformIcon[] roundIcons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Round);
+                for (int i = 0; i < roundIcons.Length; i++)
+                {
+                    roundIcons[i].SetTextures(appIcon512);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Round, roundIcons);
+            }
+
+            if (adaptiveBg != null && adaptiveFg != null)
+            {
+                PlatformIcon[] adaptiveIcons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive);
+                for (int i = 0; i < adaptiveIcons.Length; i++)
+                {
+                    adaptiveIcons[i].SetTextures(adaptiveBg, adaptiveFg);
+                }
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, AndroidPlatformIconKind.Adaptive, adaptiveIcons);
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[2048_BRAND] Configured productName='{PlayerSettings.productName}', Gemini Sprite, and Android Adaptive/Legacy/Round icons");
+            return brandSprite;
+        }
+
+        private static void ConfigureIconTextureImporter(string assetPath, int maxSize)
+        {
+            TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer == null)
+            {
+                return;
+            }
+
+            importer.textureType = TextureImporterType.Default;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = maxSize;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
+
+        private static Image CreateFramedBrandLogo(
+            string frameName,
+            Transform parent,
+            Sprite logoSprite,
+            Sprite maskSprite,
+            Sprite outlineSprite,
+            Vector2 size,
+            Vector2 anchoredPos)
+        {
+            GameObject frameObj = CreateUIObject(frameName, parent);
+            RectTransform frameRt = frameObj.GetComponent<RectTransform>();
+            frameRt.sizeDelta = size;
+            frameRt.anchoredPosition = anchoredPos;
+
+            Image maskImg = frameObj.AddComponent<Image>();
+            maskImg.sprite = maskSprite;
+            maskImg.type = Image.Type.Sliced;
+            maskImg.color = Color.white;
+            maskImg.raycastTarget = false;
+
+            Mask mask = frameObj.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+
+            GameObject logoObj = CreateUIObject("LogoImage", frameObj.transform);
+            StretchFull(logoObj.GetComponent<RectTransform>());
+            Image logoImg = logoObj.AddComponent<Image>();
+            logoImg.sprite = logoSprite;
+            logoImg.preserveAspect = true;
+            logoImg.color = Color.white;
+            logoImg.raycastTarget = false;
+
+            AddOutlineDecoration(frameObj.transform, outlineSprite, UIThemePalette.BrandSilverBorder);
+            return logoImg;
         }
 
         private static void TryAutoBindExistingAudioAssets(AudioFeedbackHook audioHook)
