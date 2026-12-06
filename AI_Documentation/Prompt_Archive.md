@@ -574,6 +574,17 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-018 (PROMPT 018): 7. Gün Master Geliştirme, Build, Gerçek Cihaz Testi ve Final Teslim Görevi
+- **Tarih:** `2026-12-06`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Build/Test), `TOOL-002` (Google Gemini — Feature Graphic `1024×500`), `TOOL-005` (Antigravity)
+- **Kategori:** Build (Android APK & Windows EXE) / Mağaza Görseli / Gerçek Cihaz Testi / Hata Düzeltme / Final Raporu
+- **İlgili Görev / Gereksinim:** `TASK-010`, `TASK-019`, `TASK-020`, `TASK-021` / `REQ-001`–`REQ-021`, `SCOPE-001`, `SCOPE-002`
+- **Özet & Gemini Feature Graphic Promptu:** Proje denetimi, Android (`com.elifduman.duman2048`, IL2CPP+ARM64, API 23→36) Test APK (`Builds/Android/2048_Duman_Test.apk`), Windows x64 (`Builds/Windows/2048_Duman.exe`), Google Gemini ile `1024×500` Feature Graphic üretimi (*"Yüklediğim '2048: Duman' metalik gri/gümüş logosunu ve koyu antrasit tasarım kimliğini koruyarak, Google Play Store için yatay (1024x500 oranında, 2:1 geniş) profesyonel bir Feature Graphic tanıtım görseli oluştur..."*), gerçek PC ve gerçek Android cihaz testleri, tespit edilen 3 kullanıcı/donanım iyileştirmesinin uygulanması (`CHG-007`: Ana Menü `ÇIKIŞ` butonu, `CHG-008`: Android dokunmatik `IsPointerOverInteractiveUI` + `CompressedInMemory` BGM preload, `CHG-009`: Game Over & Victory `ANA MENÜ` butonları), `51/51` otomatik test, `7_Gun_Calisma_Raporu.docx` ve 25 bölümlü `Final_Project_Report.docx`.
+- **Üretilen Çıktı ID:** `OUT-067` – `OUT-072`
+- **Sonuç Değerlendirmesi:** `51/51` otomatik test (`T01`–`T51`, `0` hata/uyarı) geçti; `Builds/Windows/2048_Duman.exe` ve `Builds/Android/2048_Duman_Test.apk` başarıyla üretilip gerçek PC (`5` SS, `BestScore=232`) ve gerçek Android telefonda (`2` SS, `Skor=1348`, `En İyi=1988`) doğrulandı; Google Play `.aab` imzalama için kullanıcının özel Release Keystore oluşturması dürüstçe açık iş olarak bırakıldı.
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:

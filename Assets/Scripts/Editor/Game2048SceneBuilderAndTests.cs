@@ -8,6 +8,7 @@ using Puzzle2048.UI;
 using UnityEditor;
 using UnityEditor.Android;
 using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -342,11 +343,25 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "TEKRAR OYNA",
-                new Vector2(360f, 92f),
+                new Vector2(380f, 90f),
                 UIThemePalette.AccentGold,
                 UIThemePalette.TextOnGold,
                 34);
-            goRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -120f);
+            goRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -108f);
+
+            // CHG-009: ANA MENÜ button on Game Over overlay
+            Button goMainMenuBtn = CreateRoundedButton(
+                "GameOverMainMenuButton",
+                gameOverPanel.transform,
+                uiFont,
+                tileSprite,
+                "ANA MENÜ",
+                new Vector2(380f, 84f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                32);
+            goMainMenuBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -214f);
+            AddOutlineDecoration(goMainMenuBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
             gameOverPanel.SetActive(false);
 
             // Victory Overlay Panel (sibling of BoardPanel under GameContainer — HATA-02 guard)
@@ -395,11 +410,11 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "DEVAM ET",
-                new Vector2(300f, 88f),
+                new Vector2(300f, 86f),
                 UIThemePalette.AccentGold,
                 UIThemePalette.TextOnGold,
                 32);
-            winContinueBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-165f, -125f);
+            winContinueBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(-165f, -110f);
 
             Button winRestartBtn = CreateRoundedButton(
                 "VictoryRestartButton",
@@ -407,12 +422,26 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "YENİ OYUN",
-                new Vector2(300f, 88f),
+                new Vector2(300f, 86f),
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.TextPrimary,
                 32);
-            winRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(165f, -125f);
+            winRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(165f, -110f);
             AddOutlineDecoration(winRestartBtn.transform, outlineSprite, UIThemePalette.DividerLine);
+
+            // CHG-009: ANA MENÜ button on Victory overlay
+            Button winMainMenuBtn = CreateRoundedButton(
+                "VictoryMainMenuButton",
+                victoryPanel.transform,
+                uiFont,
+                tileSprite,
+                "ANA MENÜ",
+                new Vector2(380f, 82f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.TextPrimary,
+                30);
+            winMainMenuBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -214f);
+            AddOutlineDecoration(winMainMenuBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
             victoryPanel.SetActive(false);
 
             // Start with gameplay hidden; Main Menu is the opening screen
@@ -479,18 +508,32 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "AYARLAR",
-                new Vector2(560f, 96f),
+                new Vector2(560f, 92f),
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.TextPrimary,
                 34);
-            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -284f);
+            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -278f);
             AddOutlineDecoration(settingsBtn.transform, outlineSprite, UIThemePalette.DividerLine);
+
+            // Exit CTA: ÇIKIŞ (Day 7 CHG-007 — clean Windows & Android exit with PlayerPrefs.Save)
+            Button quitBtn = CreateRoundedButton(
+                "QuitButton",
+                menuCard.transform,
+                uiFont,
+                tileSprite,
+                "ÇIKIŞ",
+                new Vector2(560f, 84f),
+                UIThemePalette.ElevatedSurface,
+                UIThemePalette.TextSecondary,
+                30);
+            quitBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -390f);
+            AddOutlineDecoration(quitBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
             // Subtle Footer Caption
             Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "2048: DUMAN  •  DARK EDITION", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
             RectTransform footerRt = footerText.GetComponent<RectTransform>();
             footerRt.sizeDelta = new Vector2(680f, 40f);
-            footerRt.anchoredPosition = new Vector2(0f, -475f);
+            footerRt.anchoredPosition = new Vector2(0f, -496f);
 
             // Starts hidden because SplashPanel is the opening screen
             mainMenuPanel.SetActive(false);
@@ -734,7 +777,9 @@ namespace Puzzle2048.Editor
                 victoryPanel,
                 victoryScoreText,
                 winContinueBtn,
-                winRestartBtn);
+                winRestartBtn,
+                goMainMenuBtn,
+                winMainMenuBtn);
 
             SplashUIView splashView = canvasObj.AddComponent<SplashUIView>();
             splashView.SetReferences(
@@ -746,7 +791,7 @@ namespace Puzzle2048.Editor
                 splashSkipBtn);
 
             MainMenuUIView mainMenuView = canvasObj.AddComponent<MainMenuUIView>();
-            mainMenuView.SetReferences(mainMenuPanel, menuLogoImg, playBtn, settingsBtn, menuBestScoreText);
+            mainMenuView.SetReferences(mainMenuPanel, menuLogoImg, playBtn, settingsBtn, menuBestScoreText, quitBtn);
 
             SettingsUIView settingsView = canvasObj.AddComponent<SettingsUIView>();
             settingsView.SetReferences(
@@ -807,7 +852,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 43;
+            const int totalTests = 51;
 
             void AssertTrue(bool condition, string message)
             {
@@ -1925,7 +1970,284 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // T44: Day 7 — Zero Missing Scripts across MainScene.unity & BuildSettings index 0
+            {
+                EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+                AssertTrue(scenes != null && scenes.Length >= 1 && scenes[0].enabled && scenes[0].path == MainScenePath,
+                    "MainScene.unity must be enabled at BuildSettings index 0");
+
+                Scene activeScene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                int missingScriptCount = 0;
+                foreach (GameObject root in activeScene.GetRootGameObjects())
+                {
+                    foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        missingScriptCount += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+                    }
+                }
+                AssertEqual(0, missingScriptCount, "Zero missing scripts in MainScene.unity");
+                Debug.Log("[2048_TEST] PASS T44: BuildSettings index 0 & zero Missing Scripts verified");
+                passed++;
+            }
+
+            // T45: Day 7 — Zero Missing Assets (Logo, Android Icons, Rounded UI, 6 SFX + 1 BGM)
+            {
+                string[] requiredAssets =
+                {
+                    BrandLogoAssetPath,
+                    "Assets/Art/Icons/AppIcon_2048_Duman_512.png",
+                    "Assets/Art/Icons/Adaptive_Foreground_432.png",
+                    "Assets/Art/Icons/Adaptive_Background_432.png",
+                    "Assets/Art/UI_RoundedCard_32.png",
+                    "Assets/Art/UI_RoundedTile_20.png",
+                    "Assets/Art/UI_RoundedPill_64.png",
+                    "Assets/Art/UI_RoundedOutline_32.png",
+                    "Assets/Audio/SFX/sfx_tile_move.wav",
+                    "Assets/Audio/SFX/sfx_tile_merge.wav",
+                    "Assets/Audio/SFX/sfx_tile_spawn.wav",
+                    "Assets/Audio/SFX/sfx_button_click.wav",
+                    "Assets/Audio/SFX/sfx_victory.wav",
+                    "Assets/Audio/SFX/sfx_game_over.wav",
+                    "Assets/Audio/Music/bgm_minimal_dark_loop.wav"
+                };
+
+                foreach (string assetPath in requiredAssets)
+                {
+                    UnityEngine.Object loaded = AssetDatabase.LoadMainAssetAtPath(assetPath);
+                    AssertTrue(loaded != null, $"Required asset missing or unloadable: {assetPath}");
+                }
+                Debug.Log("[2048_TEST] PASS T45: All 15 required visual & audio assets verified non-null");
+                passed++;
+            }
+
+            // T46: Day 7 — Android Build Readiness (ProductName, Min/Target API, IL2CPP, ARM64, Version)
+            {
+                ConfigureAndroidBuildSettings();
+                AssertTrue(PlayerSettings.productName == "2048: Duman", "ProductName must be '2048: Duman'");
+                AssertTrue(PlayerSettings.Android.minSdkVersion >= AndroidSdkVersions.AndroidApiLevel23, "Android MinSdk >= 23");
+                AssertTrue(PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) == ScriptingImplementation.IL2CPP,
+                    "Android ScriptingBackend must be IL2CPP for ARM64");
+                AssertTrue((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) != 0,
+                    "Android ARM64 architecture must be enabled");
+                AssertTrue(PlayerSettings.Android.bundleVersionCode >= 1, "Android bundleVersionCode >= 1");
+                AssertTrue(!string.IsNullOrEmpty(PlayerSettings.bundleVersion), "bundleVersion must be set");
+                Debug.Log("[2048_TEST] PASS T46: Android Build Readiness (IL2CPP, ARM64, API23+, Version) verified");
+                passed++;
+            }
+
+            // T47: Day 7 — Windows Standalone Build Readiness
+            {
+                AssertTrue(PlayerSettings.defaultScreenWidth == 1920 && PlayerSettings.defaultScreenHeight == 1080,
+                    "Windows default resolution 1920x1080");
+                AssertTrue(EditorBuildSettings.scenes.Length >= 1 && EditorBuildSettings.scenes[0].path == MainScenePath,
+                    "Windows start scene is MainScene.unity");
+                Debug.Log("[2048_TEST] PASS T47: Windows Standalone Build Readiness verified");
+                passed++;
+            }
+
+            // T48: Day 7 — Final Core & UI Reference Wiring Check
+            {
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<GameFlowManager>() != null, "GameFlowManager present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<SplashUIView>() != null, "SplashUIView present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<SafeAreaController>() != null, "SafeAreaController present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>() != null, "MainMenuUIView present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<SettingsUIView>() != null, "SettingsUIView present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<PauseUIView>() != null, "PauseUIView present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<BoardUIView>() != null, "BoardUIView present");
+                AssertTrue(UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>() != null, "AudioFeedbackHook present");
+                Debug.Log("[2048_TEST] PASS T48: All Core, UI, Splash, SafeArea & Audio references verified");
+                passed++;
+            }
+
+            // T49: Day 7 CHG-007 — Main Menu ÇIKIŞ Button Wiring & Safe QuitApplication Guard
+            {
+                MainMenuUIView menuView = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                AssertTrue(menuView != null && menuView.QuitButton != null, "MainMenuUIView must expose wired QuitButton");
+                Text quitLabel = menuView.QuitButton.GetComponentInChildren<Text>();
+                AssertTrue(quitLabel != null && quitLabel.text == "ÇIKIŞ", "QuitButton label must be 'ÇIKIŞ'");
+                flow.QuitApplication();
+                AssertTrue(Mathf.Approximately(Time.timeScale, 1f), "QuitApplication preserves Time.timeScale == 1");
+                Debug.Log("[2048_TEST] PASS T49: Main Menu ÇIKIŞ button & safe QuitApplication verified");
+                passed++;
+            }
+
+            // T50: Day 7 CHG-008 — Android Touch Interactive-Only Guard & CompressedInMemory BGM Preload
+            {
+                AudioImporter bgmImporter = AssetImporter.GetAtPath("Assets/Audio/Music/bgm_minimal_dark_loop.wav") as AudioImporter;
+                AssertTrue(bgmImporter != null, "BGM AudioImporter must exist");
+                AssertTrue(bgmImporter.defaultSampleSettings.loadType == AudioClipLoadType.CompressedInMemory,
+                    "BGM must use CompressedInMemory for reliable Android APK looping");
+                AssertTrue(bgmImporter.defaultSampleSettings.preloadAudioData,
+                    "BGM must enable preloadAudioData for immediate Android playback");
+
+                InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
+                AssertTrue(input != null, "InputHandler present");
+                AssertTrue(!input.IsPointerOverInteractiveUI(new Vector2(-9999f, -9999f)),
+                    "Non-button position must not block Android touch swipe");
+
+                Debug.Log("[2048_TEST] PASS T50: Android CompressedInMemory BGM & non-blocking touch swipe verified");
+                passed++;
+            }
+
+            // T51: Day 7 CHG-009 — Game Over & Victory ANA MENÜ Buttons Wired & Transition Safely
+            {
+                BoardUIView boardView = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                AssertTrue(boardView != null && boardView.GameOverMainMenuButton != null && boardView.VictoryMainMenuButton != null,
+                    "Game Over & Victory overlays must expose wired ANA MENÜ buttons");
+                Text goLbl = boardView.GameOverMainMenuButton.GetComponentInChildren<Text>();
+                Text winLbl = boardView.VictoryMainMenuButton.GetComponentInChildren<Text>();
+                AssertTrue(goLbl != null && goLbl.text == "ANA MENÜ" && winLbl != null && winLbl.text == "ANA MENÜ",
+                    "Both overlay buttons must be labeled 'ANA MENÜ'");
+                // Bind runtime event in EditMode test
+                boardView.OnMainMenuClicked += flow.ReturnToMainMenuFromPause;
+                try
+                {
+                    flow.StartGameplay();
+                    boardView.TriggerMainMenuForTest();
+                    AssertTrue(flow.CurrentScreen == AppScreen.MainMenu && Mathf.Approximately(Time.timeScale, 1f),
+                        "Overlay ANA MENÜ button transitions safely back to MainMenu");
+                }
+                finally
+                {
+                    boardView.OnMainMenuClicked -= flow.ReturnToMainMenuFromPause;
+                }
+                Debug.Log("[2048_TEST] PASS T51: Game Over & Victory ANA MENÜ buttons verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
+        }
+
+        private static void ConfigureAndroidBuildSettings()
+        {
+            // Approved by user on Day 7 (2026-12-06); companyName kept untouched to preserve Windows PlayerPrefs
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.elifduman.duman2048");
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Tools/2048/Build Windows x64 (Day 7)")]
+        public static void BuildWindowsStandalone()
+        {
+            try
+            {
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Windows");
+                Directory.CreateDirectory(outDir);
+                string exePath = Path.Combine(outDir, "2048_Duman.exe");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = exePath,
+                    target = BuildTarget.StandaloneWindows64,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(exePath))
+                {
+                    throw new Exception($"Windows build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long exeBytes = new FileInfo(exePath).Length;
+                Debug.Log($"[2048_BUILD] WINDOWS_BUILD_SUCCESS path={exePath} bytes={exeBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] WINDOWS_BUILD_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Tools/2048/Build Android Test APK (Day 7)")]
+        public static void BuildAndroidTestApk()
+        {
+            try
+            {
+                ConfigureAndroidBuildSettings();
+                EditorUserBuildSettings.buildAppBundle = false;
+
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Android");
+                Directory.CreateDirectory(outDir);
+                string apkPath = Path.Combine(outDir, "2048_Duman_Test.apk");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = apkPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(apkPath))
+                {
+                    throw new Exception($"Android APK build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long apkBytes = new FileInfo(apkPath).Length;
+                Debug.Log($"[2048_BUILD] ANDROID_APK_SUCCESS path={apkPath} bytes={apkBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] ANDROID_APK_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Tools/2048/Build Android Release AAB (Day 7)")]
+        public static void BuildAndroidReleaseAab()
+        {
+            try
+            {
+                ConfigureAndroidBuildSettings();
+                if (!PlayerSettings.Android.useCustomKeystore || string.IsNullOrEmpty(PlayerSettings.Android.keystoreName) || !File.Exists(PlayerSettings.Android.keystoreName))
+                {
+                    Debug.LogWarning("[2048_BUILD] KEYSTORE_REQUIRED: Release AAB requires a configured custom keystore before building.");
+                    return;
+                }
+
+                EditorUserBuildSettings.buildAppBundle = true;
+
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Android");
+                Directory.CreateDirectory(outDir);
+                string aabPath = Path.Combine(outDir, "2048_Duman_Release.aab");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = aabPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(aabPath))
+                {
+                    throw new Exception($"Android AAB build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long aabBytes = new FileInfo(aabPath).Length;
+                Debug.Log($"[2048_BUILD] ANDROID_AAB_SUCCESS path={aabPath} bytes={aabBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] ANDROID_AAB_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
         }
 
         private static Sprite ConfigureBrandingLogoAndAndroidIcons()
@@ -2106,14 +2428,17 @@ namespace Puzzle2048.Editor
 
             bool desiredForceToMono = !isMusic;
             AudioImporterSampleSettings desired = importer.defaultSampleSettings;
-            desired.loadType = isMusic ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            // CHG-008: CompressedInMemory + preloadAudioData guarantees instant, stall-free BGM looping inside compressed Android APKs
+            desired.loadType = isMusic ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
             desired.compressionFormat = AudioCompressionFormat.Vorbis;
             desired.quality = 0.7f;
+            desired.preloadAudioData = true;
 
             AudioImporterSampleSettings current = importer.defaultSampleSettings;
             bool changed = importer.forceToMono != desiredForceToMono
                 || current.loadType != desired.loadType
                 || current.compressionFormat != desired.compressionFormat
+                || current.preloadAudioData != desired.preloadAudioData
                 || Mathf.Abs(current.quality - desired.quality) > 0.01f;
 
             if (changed)

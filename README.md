@@ -2,15 +2,16 @@
 
 Unity 6 LTS (`6000.0.63f1`, 2D Built-in Render Pipeline) ile **Android** ve **Windows/PC** platformları için geliştirilen, Premium Dark Theme tasarımına sahip **2048: Duman** bulmaca oyunudur (iOS hedef platform değildir).
 
-## Mevcut Durum (6. Gün Tamamlandı — 06.12.2026)
+## Mevcut Durum (7. Gün Final Teslimi Tamamlandı — 06.12.2026)
 
-- **Marka ve Görsel Kimlik:** Oyun adı `2048: Duman` olarak yapılandırıldı. Google Gemini ile kullanıcı tarafından üretilen logo ([2048_Duman_Logo.png](Assets/Art/Branding/2048_Duman_Logo.png)) orijinal tasarımı korunarak Splash ve Ana Menüye entegre edildi; Android Legacy/Round/Adaptive ikon altyapısı (`Assets/Art/Icons/`) kuruldu.
-- **Oyun Mekaniği ve Kontroller:** 4×4 2048 çekirdek motoru (`BoardModel`, `GameController`, `InputHandler`), Windows yön tuşları/WASD + Android kaydırma (swipe) kontrolleri, `PlayerPrefs` ile kalıcı en yüksek skor (`BestScore`), Victory (`2048`) ve Game Over akışları tamamlandı.
-- **Ekranlar ve Mobil Uyumluluk:** Premium Splash (`SplashUIView` — `2.4 sn` + dokunarak geçme), Ana Menü (`MainMenuUIView`), Ayarlar (`SettingsUIView`), Duraklatma (`PauseUIView` — `Time.timeScale = 0/1`) ve çentik/hareket çubuğu uyumlu `SafeAreaController` (`1920×1080`, `1080×1920`, `1080×2400`, `720×1600`) tamamlandı.
-- **Animasyon ve Ses Sistemi:** 16 slotlu taş animasyon havuzu (`TileAnimationController`), buton geri bildirimi (`UIButtonFeedback`), kazanma efekti (`VictoryCelebrationEffect`) ve **ElevenLabs** ile üretilen 6 gerçek SFX + 1 gerçek 30 sn döngüsel BGM (`Assets/Audio/`) aktif ve doğrulanmıştır.
-- **Test ve Doğrulama:** Unity 6 batchmode üzerinde **43/43 otomatik test (`T01`–`T43`)** `0` C# hatası ve `0` uyarı ile geçti; Unity Editor Play Mode manuel kontrolleri ekran görüntüleriyle (`Evidence/Screenshots/Day6_*.png`) doğrulandı.
-- **Raporlar (Lokal Word `.docx`):** `1_Gun`–`6_Gun_Calisma_Raporu.docx` (`Project_Report/`) ve `AI_Prompt_ve_Cikti_Arsivi.docx` (`AI_Documentation/`, `PRM-001`–`PRM-017`) günceldir (`.gitignore` gereği `.docx` dosyaları yerel olarak saklanır).
-- **Sıradaki Aşama (7. Gün):** Windows (`.exe`) ve Android (`.apk` / `.aab`) derlemeleri, fiziksel Android cihaz testleri (dokunma, ses, Safe Area, titreşim) ve 8 bölümlü Final Raporu ([Final_Report_Outline.md](Project_Report/Final_Report_Outline.md)).
+- **Marka, Logo ve Play Store Görselleri:** Oyun adı `2048: Duman` (`com.elifduman.duman2048`) olarak yapılandırıldı. Google Gemini ile kullanıcı tarafından üretilen logo ([2048_Duman_Logo.png](Assets/Art/Branding/2048_Duman_Logo.png)) ve Google Play Feature Graphic ([FeatureGraphic_1024x500.png](Assets/Art/Store/FeatureGraphic_1024x500.png), `1024×500`) + Store Icon ([PlayStore_Icon_512x512.png](Assets/Art/Store/PlayStore_Icon_512x512.png), `512×512`) ile Android Legacy/Round/Adaptive ikonları (`Assets/Art/Icons/`) tamamlandı.
+- **Oyun Mekaniği ve Kontroller:** 4×4 2048 çekirdek motoru (`BoardModel`, `GameController`, `InputHandler`), Windows yön tuşları/WASD + DPI uyumlu Android dokunmatik kaydırma (`CHG-008`), `PlayerPrefs` ile kalıcı en yüksek skor (`BestScore`), Victory (`2048`) ve Game Over (`ANA MENÜ` + `TEKRAR OYNA` — `CHG-009`) tamamlandı.
+- **Ekranlar ve Mobil Uyumluluk:** Premium Splash (`SplashUIView`), Ana Menü (`OYNA`, `AYARLAR`, `ÇIKIŞ` — `CHG-007`), Ayarlar (`SettingsUIView`), Duraklatma (`PauseUIView` — `Time.timeScale = 0/1`) ve çentik uyumlu `SafeAreaController` tamamlandı.
+- **Animasyon ve Ses Sistemi:** 16 slotlu taş animasyon havuzu (`TileAnimationController`), `UIButtonFeedback`, `VictoryCelebrationEffect` ve **ElevenLabs** ile üretilen 6 gerçek SFX + 1 gerçek 30 sn döngüsel BGM (`CompressedInMemory` + `preloadAudioData` Android optimizasyonu — `CHG-008`) aktif ve doğrulanmıştır.
+- **Derlemeler (Build — Lokal `Builds/`, `.gitignore` ile hariç):**
+  - **Windows x64:** `Builds/Windows/2048_Duman.exe` — gerçek PC'de tam ekran test edildi (`5` SS, `BestScore = 232` kalıcılığı, `ÇIKIŞ` doğrulandı).
+  - **Android IL2CPP ARM64:** `Builds/Android/2048_Duman_Test.apk` (`19.7 MB`, API 23→36) — gerçek Android telefonda test edildi (`2` SS, `Skor = 1348`, `En İyi = 1988`, dokunmatik 4 yön, müzik/SFX, Safe Area, Game Over `ANA MENÜ` doğrulandı). *(Google Play `2048_Duman_Release.aab` imzası kullanıcının özel Release Keystore oluşturması için hazır altyapıdadır.)*
+- **Test ve Raporlar:** Unity 6 batchmode **51/51 otomatik test (`T01`–`T51`, `0` hata, `0` uyarı)** geçti. Lokal Word raporları: `1_Gun`–`7_Gun_Calisma_Raporu.docx`, 25 başlıklı `Final_Project_Report.docx` (`Project_Report/`) ve `AI_Prompt_ve_Cikti_Arsivi.docx` (`PRM-001`–`PRM-018`).
 
 ## Proje Klasör Yapısı
 

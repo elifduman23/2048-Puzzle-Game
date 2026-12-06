@@ -13,13 +13,16 @@ namespace Puzzle2048.UI
         [SerializeField] private Image logoImage;
         [SerializeField] private Button playButton;
         [SerializeField] private Button settingsButton;
+        [SerializeField] private Button quitButton;
         [SerializeField] private Text bestScoreText;
 
         public event Action OnPlayClicked;
         public event Action OnSettingsClicked;
+        public event Action OnQuitClicked;
 
         public bool IsVisible => rootPanel != null && rootPanel.activeSelf;
         public Image LogoImage => logoImage;
+        public Button QuitButton => quitButton;
 
         private void Awake()
         {
@@ -31,6 +34,11 @@ namespace Puzzle2048.UI
             if (settingsButton != null)
             {
                 settingsButton.onClick.AddListener(HandleSettingsClick);
+            }
+
+            if (quitButton != null)
+            {
+                quitButton.onClick.AddListener(HandleQuitClick);
             }
         }
 
@@ -44,6 +52,11 @@ namespace Puzzle2048.UI
             if (settingsButton != null)
             {
                 settingsButton.onClick.RemoveListener(HandleSettingsClick);
+            }
+
+            if (quitButton != null)
+            {
+                quitButton.onClick.RemoveListener(HandleQuitClick);
             }
         }
 
@@ -71,16 +84,18 @@ namespace Puzzle2048.UI
                 && logoImage.preserveAspect
                 && playButton != null
                 && settingsButton != null
+                && quitButton != null
                 && bestScoreText != null;
         }
 
-        public void SetReferences(GameObject root, Image logo, Button play, Button settings, Text bestScore)
+        public void SetReferences(GameObject root, Image logo, Button play, Button settings, Text bestScore, Button quit = null)
         {
             rootPanel = root;
             logoImage = logo;
             playButton = play;
             settingsButton = settings;
             bestScoreText = bestScore;
+            quitButton = quit;
         }
 
         public void TriggerPlayForTest()
@@ -93,6 +108,11 @@ namespace Puzzle2048.UI
             HandleSettingsClick();
         }
 
+        public void TriggerQuitForTest()
+        {
+            HandleQuitClick();
+        }
+
         private void HandlePlayClick()
         {
             OnPlayClicked?.Invoke();
@@ -101,6 +121,11 @@ namespace Puzzle2048.UI
         private void HandleSettingsClick()
         {
             OnSettingsClicked?.Invoke();
+        }
+
+        private void HandleQuitClick()
+        {
+            OnQuitClicked?.Invoke();
         }
     }
 }

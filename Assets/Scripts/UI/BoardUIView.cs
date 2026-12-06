@@ -28,19 +28,24 @@ namespace Puzzle2048.UI
         [SerializeField] private GameObject gameOverPanel;
         [SerializeField] private Text gameOverScoreText;
         [SerializeField] private Button gameOverRestartButton;
+        [SerializeField] private Button gameOverMainMenuButton;
 
         [SerializeField] private GameObject victoryPanel;
         [SerializeField] private Text victoryScoreText;
         [SerializeField] private Button victoryContinueButton;
         [SerializeField] private Button victoryRestartButton;
+        [SerializeField] private Button victoryMainMenuButton;
 
         public event Action OnRestartClicked;
         public event Action OnContinueClicked;
         public event Action OnPauseClicked;
+        public event Action OnMainMenuClicked;
 
         public bool IsVisible => rootContainer != null && rootContainer.activeSelf;
         public TileAnimationController AnimationController => animationController;
         public TileCellView[] CellViews => cellViews;
+        public Button GameOverMainMenuButton => gameOverMainMenuButton;
+        public Button VictoryMainMenuButton => victoryMainMenuButton;
 
         private void Awake()
         {
@@ -67,6 +72,16 @@ namespace Puzzle2048.UI
             if (victoryContinueButton != null)
             {
                 victoryContinueButton.onClick.AddListener(HandleContinueClick);
+            }
+
+            if (gameOverMainMenuButton != null)
+            {
+                gameOverMainMenuButton.onClick.AddListener(HandleMainMenuClick);
+            }
+
+            if (victoryMainMenuButton != null)
+            {
+                victoryMainMenuButton.onClick.AddListener(HandleMainMenuClick);
             }
         }
 
@@ -95,6 +110,16 @@ namespace Puzzle2048.UI
             if (victoryContinueButton != null)
             {
                 victoryContinueButton.onClick.RemoveListener(HandleContinueClick);
+            }
+
+            if (gameOverMainMenuButton != null)
+            {
+                gameOverMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
+            }
+
+            if (victoryMainMenuButton != null)
+            {
+                victoryMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
             }
         }
 
@@ -260,10 +285,12 @@ namespace Puzzle2048.UI
                 && gameOverPanel != null
                 && gameOverScoreText != null
                 && gameOverRestartButton != null
+                && gameOverMainMenuButton != null
                 && victoryPanel != null
                 && victoryScoreText != null
                 && victoryContinueButton != null
                 && victoryRestartButton != null
+                && victoryMainMenuButton != null
                 && animationController != null
                 && animationController.HasValidReferences();
         }
@@ -282,7 +309,9 @@ namespace Puzzle2048.UI
             GameObject winPanel,
             Text winScoreText,
             Button winContinueBtn,
-            Button winRestartBtn)
+            Button winRestartBtn,
+            Button goMainMenuBtn = null,
+            Button winMainMenuBtn = null)
         {
             rootContainer = root;
             cellViews = cells;
@@ -294,16 +323,20 @@ namespace Puzzle2048.UI
             gameOverPanel = goPanel;
             gameOverScoreText = goScoreText;
             gameOverRestartButton = goRestartBtn;
+            gameOverMainMenuButton = goMainMenuBtn;
             victoryPanel = winPanel;
             victoryScoreText = winScoreText;
             victoryContinueButton = winContinueBtn;
             victoryRestartButton = winRestartBtn;
+            victoryMainMenuButton = winMainMenuBtn;
         }
 
         public void TriggerPauseForTest() => HandlePauseClick();
+        public void TriggerMainMenuForTest() => HandleMainMenuClick();
 
         private void HandleRestartClick() => OnRestartClicked?.Invoke();
         private void HandleContinueClick() => OnContinueClicked?.Invoke();
         private void HandlePauseClick() => OnPauseClicked?.Invoke();
+        private void HandleMainMenuClick() => OnMainMenuClicked?.Invoke();
     }
 }

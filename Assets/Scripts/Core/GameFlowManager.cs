@@ -97,6 +97,9 @@ namespace Puzzle2048.Core
                 case AppScreen.Settings:
                     CloseSettings();
                     break;
+                case AppScreen.MainMenu:
+                    QuitApplication();
+                    break;
             }
         }
 
@@ -452,6 +455,22 @@ namespace Puzzle2048.Core
             pauseView = pause;
         }
 
+        public void QuitApplication()
+        {
+            audioFeedbackHook?.NotifyButtonClick();
+            Time.timeScale = 1f;
+            PlayerPrefs.Save();
+
+            if (!Application.isBatchMode)
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#else
+                Application.Quit();
+#endif
+            }
+        }
+
         private void HandleSplashCompleted()
         {
             ShowMainMenu();
@@ -504,6 +523,7 @@ namespace Puzzle2048.Core
             {
                 mainMenuView.OnPlayClicked += StartGameplay;
                 mainMenuView.OnSettingsClicked += OpenSettings;
+                mainMenuView.OnQuitClicked += QuitApplication;
             }
 
             if (settingsView != null)
@@ -517,6 +537,7 @@ namespace Puzzle2048.Core
             if (boardUIView != null)
             {
                 boardUIView.OnPauseClicked += PauseGame;
+                boardUIView.OnMainMenuClicked += ReturnToMainMenuFromPause;
             }
 
             if (pauseView != null)
@@ -538,6 +559,7 @@ namespace Puzzle2048.Core
             {
                 mainMenuView.OnPlayClicked -= StartGameplay;
                 mainMenuView.OnSettingsClicked -= OpenSettings;
+                mainMenuView.OnQuitClicked -= QuitApplication;
             }
 
             if (settingsView != null)
@@ -551,6 +573,7 @@ namespace Puzzle2048.Core
             if (boardUIView != null)
             {
                 boardUIView.OnPauseClicked -= PauseGame;
+                boardUIView.OnMainMenuClicked -= ReturnToMainMenuFromPause;
             }
 
             if (pauseView != null)

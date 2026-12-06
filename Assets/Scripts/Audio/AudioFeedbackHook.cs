@@ -28,7 +28,7 @@ namespace Puzzle2048.Audio
 
         [Header("Balanced Volume Levels & Anti-Stacking")]
         [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.85f;
-        [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.55f;
         [Range(0f, 1f)] [SerializeField] private float pausedMusicVolumeMultiplier = 0.40f;
         [SerializeField] private float mergeSfxCooldownSeconds = 0.06f;
 
@@ -89,6 +89,22 @@ namespace Puzzle2048.Audio
         private void OnDisable()
         {
             GameSettings.OnSettingsChanged -= ApplySettings;
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus)
+            {
+                ApplyMusicChannelState();
+            }
+        }
+
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (!pauseStatus)
+            {
+                ApplyMusicChannelState();
+            }
         }
 
         public bool HasValidAudioSources()
@@ -250,6 +266,11 @@ namespace Puzzle2048.Audio
             if (musicSource.clip != backgroundMusicClip)
             {
                 musicSource.clip = backgroundMusicClip;
+            }
+
+            if (backgroundMusicClip.loadState == AudioDataLoadState.Unloaded)
+            {
+                backgroundMusicClip.LoadAudioData();
             }
 
             if (GameSettings.MusicEnabled)

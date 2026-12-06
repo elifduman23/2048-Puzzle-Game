@@ -1,19 +1,23 @@
 using System;
+using System.Collections.Generic;
 using Puzzle2048.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using MoveDirection = Puzzle2048.Core.MoveDirection;
 
 namespace Puzzle2048.Input
 {
     /// <summary>
     /// Handles both Windows keyboard (Arrow keys + WASD) and Android touch swipes.
-    /// Guarantees at most one move per swipe gesture and avoids conflicts between inputs.
+    /// Guarantees at most one move per swipe gesture and ignores touches starting on interactive Buttons
+    /// while allowing swipes anywhere on the board or dark background UI.
     /// </summary>
     public sealed class InputHandler : MonoBehaviour
     {
-        [SerializeField] private float minSwipeDistancePixels = 60f;
+        [SerializeField] private float minSwipeDistancePixels = 55f;
 
+        private readonly List<RaycastResult> _uiRaycastBuffer = new List<RaycastResult>(8);
         private int _activeFingerId = -1;
         private Vector2 _touchStartPosition;
         private bool _swipeConsumed;
@@ -90,13 +94,15 @@ namespace Puzzle2048.Input
                 return;
             }
 
+            float effectiveThreshold = GetEffectiveSwipeThresholdPixels();
+
             for (int i = 0; i < touchCount; i++)
             {
                 Touch touch = UnityEngine.Input.GetTouch(i);
 
                 if (_activeFingerId == -1 && touch.phase == TouchPhase.Began)
                 {
-                    if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+                    if (IsPointerOverInteractiveUI(touch.position))
                     {
                         continue;
                     }
@@ -115,7 +121,7 @@ namespace Puzzle2048.Input
                 if (!_swipeConsumed && (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Ended))
                 {
                     Vector2 delta = touch.position - _touchStartPosition;
-                    MoveDirection? detected = EvaluateSwipe(delta, minSwipeDistancePixels);
+                    MoveDirection? detected = EvaluateSwipe(delta, effectiveThreshold);
                     if (detected.HasValue)
                     {
                         _swipeConsumed = true;
@@ -129,6 +135,55 @@ namespace Puzzle2048.Input
                     _swipeConsumed = false;
                 }
             }
+        }
+
+        private float GetEffectiveSwipeThresholdPixels()
+        {
+            if (Screen.dpi > 0f)
+            {
+                // ~0.22 inch swipe across any Android screen DPI (clamped for comfort)
+                return Mathf.Clamp(Screen.dpi * 0.22f, 40f, 110f);
+            }
+
+            return minSwipeDistancePixels;
+        }
+
+        /// <summary>
+        /// Returns true ONLY when the touch starts on an active interactive UI control (e.g. Button),
+        /// never blocking swipes over non-interactive board/background Canvas images.
+        /// </summary>
+        public bool IsPointerOverInteractiveUI(Vector2 screenPosition)
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return false;
+            }
+
+            PointerEventData pointerData = new PointerEventData(eventSystem)
+            {
+                position = screenPosition
+            };
+
+            _uiRaycastBuffer.Clear();
+            eventSystem.RaycastAll(pointerData, _uiRaycastBuffer);
+
+            for (int i = 0; i < _uiRaycastBuffer.Count; i++)
+            {
+                GameObject hitObj = _uiRaycastBuffer[i].gameObject;
+                if (hitObj == null)
+                {
+                    continue;
+                }
+
+                Selectable selectable = hitObj.GetComponentInParent<Selectable>();
+                if (selectable != null && selectable.IsInteractable())
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
