@@ -2,7 +2,7 @@
 
 Bu belge, yapay zekâ araçlarından elde edilen tüm çıktıları kayıt altına alır ve proje/kanıt dosyalarıyla eşleştirir (`REQ-004`, `REQ-006`, `REQ-008`).
 
-> **Durum:** `Devam Ediyor` — Birleştirilmiş 1. Çalışma Günü (01–02.12.2026, `PRM-001` – `PRM-010`) kapsamındaki dokümantasyon, Unity proje kurulumu, düzeltilmiş ana Word raporu (`Project_Report/1_Gun_Calisma_Raporu.docx`) ve ayrı AI Prompt/Çıktı Word arşivi (`AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`) kaydedilmiştir (`OUT-001` – `OUT-051`). Henüz 2048 oyun kodu, görsel veya ses çıktısı üretilmemiştir.
+> **Durum:** `Tamamlandı (06.12.2026 — 7. Gün Final Teslimi)` — 1.–7. çalışma günleri (`PRM-001` – `PRM-018`) kapsamındaki tüm dokümantasyon, Unity C# kodları, Google Gemini logo & Feature Graphic, ElevenLabs 6 SFX + 1 BGM, Windows `.exe` / Android `.apk` derlemeleri, `1_Gun`–`7_Gun_Calisma_Raporu.docx`, `Project_Report/Final_Project_Report.docx` ve `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx` çıktıları kayıt altına alınmıştır (`OUT-001` – `OUT-072`). *(Not: `Daily_Logs/2026-12-06_Log.md` dosyası bulunmamakta olup 6. ve 7. gün kayıtları Word raporlarındadır.)*
 
 > **Model Notu:** `TOOL-006` = Gemini 4 Neon (High) (Antigravity ortamında). Önceki kayıtlarda bu araç yanlışlıkla "Claude" olarak geçiyordu; PROMPT 005 ile düzeltildi.
 
@@ -89,10 +89,10 @@ Bu belge, yapay zekâ araçlarından elde edilen tüm çıktıları kayıt altı
 
 ## Kanıt Klasörlerinin Kullanım Amacı
 
-| Klasör | Kullanım Amacı | 01.12.2026 İtibarıyla Durum |
+| Klasör | Kullanım Amacı | 06.12.2026 İtibarıyla Gerçek Durum |
 | :--- | :--- | :--- |
-| `Evidence/Original_AI_Outputs/` | AI araçlarının ürettiği **ilk, hiç düzenlenmemiş** çıktıların (C# kodu, görsel, ses efekti, müzik, gerekirse doküman taslakları) saklanacağı klasördür (`REQ-004`). | Boş (yalnızca `.gitkeep`). Henüz ham çıktı dosyası kaydedilmemiştir. |
-| `Evidence/Intermediate_Versions/` | AI çıktısı ile son hâli arasındaki **ara/düzenlenmiş sürümlerin** (kod/asset revizyonları ve belge yedekleri) saklanacağı klasördür (`REQ-005`). | `Backup_2026-12-02/` altında 9 orijinal belge yedeği mevcut; oyun kodu/asset ara sürümü henüz yok. |
+| `Evidence/Original_AI_Outputs/` | AI araçlarının ürettiği **ilk, hiç düzenlenmemiş** ham çıktıların saklandığı klasördür (`REQ-004`). | **9 ham dosya mevcut:** 7 adet ElevenLabs `.opus` ses/müzik dosyası, `Gemini_2048_Duman_Logo.png` (`2048×2048`) ve `Gemini_FeatureGraphic_Original.png` (`2912×1440`). |
+| `Evidence/Intermediate_Versions/` | AI çıktısı ile son hâli arasındaki **ara/düzenlenmiş sürümlerin** ve değişiklik öncesi yedeklerin saklandığı klasördür (`REQ-005`). | **4 yerel yedek klasörü mevcut** (`Backup_2026-12-02`, `Backup_2026-12-05_Day5`, `Backup_2026-12-06_Day6`, `Backup_2026-12-06_Day7` — `.gitignore` ile yerel tutulur); kod değişiklik geçmişi `AI_Code_Change_Log.md` (`CHG-001`–`CHG-009`) ve Git commit geçmişinde izlenir. |
 
 > **Not:** `PRM-001` – `PRM-003` dokümantasyon çıktıları doğrudan proje dosyalarına yazılmıştır; bu dosyaların ayrı ham kopyaları `Evidence/Original_AI_Outputs/` klasörüne kaydedilmemiştir. `PRM-002` öncesindeki `Requirements_Checklist.md` ve `Project_Roadmap.md` ilk sürümleri de ayrıca saklanmamıştır (henüz Git commit'i yoktur). Bu çıktıların kaydı yalnızca Antigravity konuşma geçmişinde bulunmaktadır ve proje deposuna kopyalanmamıştır.
 
