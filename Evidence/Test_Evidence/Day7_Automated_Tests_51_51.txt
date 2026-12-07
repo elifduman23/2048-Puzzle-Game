@@ -1,0 +1,58 @@
+# 2048: Duman — Unity 6 Otomatik Test Kanıt Çıktısı (51/51 GEÇTİ)
+# Kaynak Log: Logs/day7_chg009_tests.log (Tarih: 2026-12-06, UNITY_EXIT_CODE=0, 0 C# hata, 0 uyarı)
+
+[2048_AUDIO] Bound real audio clips from Assets/Audio: 7/7
+[2048_TEST] PASS T01: 4x4 grid & 2 starting tiles (2 or 4)
+[2048_TEST] PASS T02: Spawn values strictly 2 or 4
+[2048_TEST] PASS T03: Movement in all 4 directions (Up, Down, Left, Right)
+[2048_TEST] PASS T04: Tile merging & score calculation
+[2048_TEST] PASS T05: Single merge per tile per move rule verified
+[2048_TEST] PASS T06: Valid move spawns 1 new tile
+[2048_TEST] PASS T07: Invalid move spawns 0 tiles
+[2048_TEST] PASS T08: Game Over detection verified
+[2048_TEST] PASS T09: 2048 Victory & ContinueAfterWin verified
+[2048_TEST] PASS T10: Swipe direction & deadzone threshold verified
+[2048_TEST] PASS T11: MainScene integrity & BoardUIView wiring verified
+[2048_TEST] PASS T12: GameController + BoardUIView runtime integration verified
+[2048_TEST] PASS T13: [4,4,4,4]->[8,8,0,0], non-merge 0 score & BestScore reset persistence
+[2048_TEST] PASS T14: UI layout & overlay regression checks (HATA-01 & HATA-02)
+[2048_TEST] PASS T15: Inspector wiring & Splash-first initial visibility verified (audioClips=7/7)
+[2048_TEST] PASS T16: Main Menu -> OYNA -> Gameplay transition verified
+[2048_TEST] PASS T17: Settings toggles & PlayerPrefs persistence across reopen verified
+[2048_TEST] PASS T18: Pause blocks input/timeScale & Resume preserves board state
+[2048_TEST] PASS T19: Pause -> Restart resets game & restores timeScale
+[2048_TEST] PASS T20: Pause -> Main Menu resets timeScale=1 & isolates controls
+[2048_TEST] PASS T21: VictoryPanel & GameOverPanel non-conflict with Pause verified
+[2048_TEST] PASS T22: Responsive bounds (1920x1080 & 9:16) & preserved Day 3 evidence verified
+[2048_TEST] PASS T23: BoardModel TileTransition slide/merge/spawn metadata verified
+[2048_TEST] PASS T24: Spawn scale-in animation lifecycle verified
+[2048_TEST] PASS T25: Tile slide animation & ghost pool verified
+[2048_TEST] PASS T26: Merge punch scale animation & visual sync verified
+[2048_TEST] PASS T27: Rapid 20-move stress test visual/logical sync verified
+[2048_TEST] PASS T28: Pause (timeScale=0) animation freeze & audio ducking verified
+[2048_TEST] PASS T29: SFX ON/OFF, merge anti-stacking & Victory/GameOver routing verified
+[2048_AUDIO] Bound real audio clips from Assets/Audio: 7/7
+[2048_TEST] PASS T30: Music ON/OFF, volume balance & Menu/Gameplay/Pause behavior verified
+[2048_TEST] PASS T31: Settings PlayerPrefs persistence across restart verified
+[2048_TEST] PASS T32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 evidence verified
+[2048_TEST] PASS T33: All 7 real audio clips bound & verified (BGM=bgm_minimal_dark_loop 30,0s, 6 SFX, settings & pause ducking OK)
+[2048_TEST] PASS T34: Brand '2048: Duman', Gemini logo Sprite & Android Adaptive Icons verified
+[2048_TEST] PASS T35: Splash startup state, visibility & input lock verified
+[2048_TEST] PASS T36: Splash -> MainMenu timed auto-transition verified
+[2048_TEST] PASS T37: Splash tap-to-skip & double-skip guard verified
+[2048_TEST] PASS T38: OYNA button fresh game start & BestScore preservation verified
+[2048_TEST] PASS T39: Full Splash->MainMenu->Gameplay->Pause->Resume->MainMenu round-trip & timeScale safety verified
+[2048_TEST] PASS T40: SafeAreaController verified across 1920x1080, 1080x1920, 1080x2400 & 720x1600
+[2048_TEST] PASS T41: Multi-resolution bounds check passed for all 5 screens across 4 resolutions
+[2048_TEST] PASS T42: Audio startup & continuity across Splash/MainMenu/Gameplay/Pause verified
+[2048_TEST] PASS T43: Settings copy accuracy & Gold gameplay theme preservation verified
+[2048_TEST] PASS T44: BuildSettings index 0 & zero Missing Scripts verified
+[2048_TEST] PASS T45: All 15 required visual & audio assets verified non-null
+[2048_TEST] PASS T46: Android Build Readiness (IL2CPP, ARM64, API23+, Version) verified
+[2048_TEST] PASS T47: Windows Standalone Build Readiness verified
+[2048_TEST] PASS T48: All Core, UI, Splash, SafeArea & Audio references verified
+[2048_TEST] PASS T49: Main Menu ÇIKIŞ button & safe QuitApplication verified
+[2048_TEST] PASS T50: Android CompressedInMemory BGM & non-blocking touch swipe verified
+[2048_TEST] PASS T51: Game Over & Victory ANA MENÜ buttons verified
+[2048_TEST_SUMMARY] PASSED=51/51
+[2048_VERIFY] ALL_BUILD_AND_TESTS_PASSED
