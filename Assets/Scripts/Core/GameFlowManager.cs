@@ -16,8 +16,8 @@ namespace Puzzle2048.Core
     }
 
     /// <summary>
-    /// Coordinates screen transitions across Main Menu, Settings, Gameplay, and Pause,
-    /// guaranteeing consistent input locking and Time.timeScale restoration.
+    /// Coordinates screen transitions across Splash, Main Menu, Settings, Gameplay, and Pause,
+    /// guaranteeing consistent input locking, board size selection, and Time.timeScale restoration.
     /// </summary>
     [DefaultExecutionOrder(50)]
     public sealed class GameFlowManager : MonoBehaviour
@@ -176,6 +176,7 @@ namespace Puzzle2048.Core
         public void ShowMainMenu()
         {
             Time.timeScale = 1f;
+            GameSettings.Load();
 
             if (splashView != null)
             {
@@ -215,6 +216,7 @@ namespace Puzzle2048.Core
             {
                 int best = gameController != null ? gameController.GetSavedBestScore() : PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
                 mainMenuView.UpdateBestScore(best);
+                mainMenuView.UpdateBoardSize(GameSettings.BoardSize);
                 mainMenuView.SetVisible(true);
             }
 
@@ -253,7 +255,7 @@ namespace Puzzle2048.Core
 
             if (gameController != null)
             {
-                gameController.StartNewGame();
+                gameController.StartNewGame(GameSettings.BoardSize);
                 gameController.SetPaused(false);
             }
             else if (inputHandler != null)
@@ -297,7 +299,11 @@ namespace Puzzle2048.Core
 
             if (settingsView != null)
             {
-                settingsView.Render(GameSettings.SfxEnabled, GameSettings.MusicEnabled, GameSettings.VibrationEnabled);
+                settingsView.Render(
+                    GameSettings.SfxEnabled,
+                    GameSettings.MusicEnabled,
+                    GameSettings.VibrationEnabled,
+                    GameSettings.BoardSize);
                 settingsView.SetVisible(true);
             }
 
@@ -400,7 +406,7 @@ namespace Puzzle2048.Core
 
             if (gameController != null)
             {
-                gameController.StartNewGame();
+                gameController.StartNewGame(GameSettings.BoardSize);
                 gameController.SetPaused(false);
             }
             else if (inputHandler != null)
@@ -415,6 +421,21 @@ namespace Puzzle2048.Core
         {
             audioFeedbackHook?.NotifyButtonClick();
             ShowMainMenu();
+        }
+
+        public void SelectBoardSize(int boardSize)
+        {
+            int normalized = BoardModel.NormalizeBoardSize(boardSize);
+            GameSettings.SetBoardSize(normalized);
+            audioFeedbackHook?.NotifyButtonClick();
+
+            // Never silently wipe an active mid-game board: size change applies when starting a new game.
+            if (mainMenuView != null)
+            {
+                mainMenuView.UpdateBoardSize(normalized);
+            }
+
+            RefreshSettingsView();
         }
 
         public bool HasValidReferences()
@@ -498,11 +519,20 @@ namespace Puzzle2048.Core
             RefreshSettingsView();
         }
 
+        private void HandleBoardSizeSelected(int size)
+        {
+            SelectBoardSize(size);
+        }
+
         private void RefreshSettingsView()
         {
             if (settingsView != null)
             {
-                settingsView.Render(GameSettings.SfxEnabled, GameSettings.MusicEnabled, GameSettings.VibrationEnabled);
+                settingsView.Render(
+                    GameSettings.SfxEnabled,
+                    GameSettings.MusicEnabled,
+                    GameSettings.VibrationEnabled,
+                    GameSettings.BoardSize);
             }
         }
 
@@ -524,6 +554,7 @@ namespace Puzzle2048.Core
                 mainMenuView.OnPlayClicked += StartGameplay;
                 mainMenuView.OnSettingsClicked += OpenSettings;
                 mainMenuView.OnQuitClicked += QuitApplication;
+                mainMenuView.OnBoardSizeSelected += HandleBoardSizeSelected;
             }
 
             if (settingsView != null)
@@ -531,6 +562,7 @@ namespace Puzzle2048.Core
                 settingsView.OnSfxToggleClicked += HandleToggleSfx;
                 settingsView.OnMusicToggleClicked += HandleToggleMusic;
                 settingsView.OnVibrationToggleClicked += HandleToggleVibration;
+                settingsView.OnBoardSizeSelected += HandleBoardSizeSelected;
                 settingsView.OnBackClicked += CloseSettings;
             }
 
@@ -560,6 +592,7 @@ namespace Puzzle2048.Core
                 mainMenuView.OnPlayClicked -= StartGameplay;
                 mainMenuView.OnSettingsClicked -= OpenSettings;
                 mainMenuView.OnQuitClicked -= QuitApplication;
+                mainMenuView.OnBoardSizeSelected -= HandleBoardSizeSelected;
             }
 
             if (settingsView != null)
@@ -567,6 +600,7 @@ namespace Puzzle2048.Core
                 settingsView.OnSfxToggleClicked -= HandleToggleSfx;
                 settingsView.OnMusicToggleClicked -= HandleToggleMusic;
                 settingsView.OnVibrationToggleClicked -= HandleToggleVibration;
+                settingsView.OnBoardSizeSelected -= HandleBoardSizeSelected;
                 settingsView.OnBackClicked -= CloseSettings;
             }
 

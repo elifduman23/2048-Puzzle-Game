@@ -41,7 +41,7 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-009` | 2048 ızgara (grid), sayı üretme, kaydırma ve birleştirme mantığının AI ile geliştirilmesi ve doğrulanması | `REQ-003`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-008`, `REQ-020` | `Tamamlandı` (2. Gün, `T01`–`T14`) | `Assets/Scripts/Core/BoardModel.cs`, `Project_Report/2_Gun_Calisma_Raporu.docx` |
+| `TASK-009` | 2048 ızgara (grid), sayı üretme, kaydırma ve birleştirme mantığının AI ile geliştirilmesi ve doğrulanması | `REQ-003`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-008`, `REQ-020` | `Tamamlandı` (2. Gün `T01`–`T14` + 7. Gün Final: `3×3`/`4×4`/`5×5`, 20 hamle Undo `CHG-010`/`011` ve erken Game Over düzeltmesi `CHG-012`, `T52`–`T74`) | `Assets/Scripts/Core/BoardModel.cs`, `Project_Report/7_Gun_Calisma_Raporu.docx` |
 | `TASK-010` | Android (dokunmatik kaydırma) ve Windows/PC (klavye) giriş kontrollerinin entegre edilmesi | `SCOPE-001`, `SCOPE-002`, `REQ-005`, `REQ-008` | `Tamamlandı` (7. Gün — `CHG-008` sonrası gerçek Android cihaz + Windows `.exe` doğrulandı) | `Assets/Scripts/Input/InputHandler.cs`, `Evidence/Screenshots/Day7/` |
 | `TASK-011` | Skor, High Score (ve gerekliyse kayıt/isim) sistemlerinin geliştirilmesi | `REQ-014`, `REQ-015`, `REQ-008` | `Tamamlandı` (`PlayerPrefs` BestScore; `REQ-015` koşullu) | `Assets/Scripts/Core/GameController.cs` |
 | `TASK-012` | Temel animasyonlar ve görsel geri bildirimlerin eklenmesi | `REQ-019`, `REQ-008` | `Tamamlandı` (4. Gün, `T23`–`T28`, `T32`) | `TileAnimationController.cs`, `UIButtonFeedback.cs`, `VictoryCelebrationEffect.cs` |
@@ -65,9 +65,9 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-019` | Unity oyun testlerinin ve Android ile Windows/PC platform testlerinin çalıştırılması | `REQ-008`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (7. Gün — `51/51` otomatik test, Windows `.exe` ve gerçek Android `.apk` doğrulandı; `.aab` release keystore kullanıcı onayıyla alınabilir) | `Builds/Windows/2048_Duman.exe`, `Builds/Android/2048_Duman_Test.apk`, `Evidence/Screenshots/Day7/` |
-| `TASK-020` | Tüm gereksinim kanıtlarının, proje kapsamı kararlarının ve AI kayıtlarının eksiksizliğinin kontrol edilmesi | `REQ-001` – `REQ-021`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (7. Gün — `06.12.2026`) | `Documentation/Requirements_Checklist.md`, `AI_Documentation/` |
-| `TASK-021` | Final raporunun belirlenen 8 bölüm sırasıyla Word (`.docx`) formatında hazırlanması | `REQ-021` | `Tamamlandı` (7. Gün — 25 alt başlıklı final Word raporu ve 7. gün raporu üretildi) | `Project_Report/Final_Project_Report.docx`, `Project_Report/7_Gun_Calisma_Raporu.docx` |
+| `TASK-019` | Unity oyun testlerinin ve Android ile Windows/PC platform testlerinin çalıştırılması | `REQ-008`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` *(7. Gün Final: `74/74` otomatik test geçti; güncel Windows `.exe` & Android `.apk` derlendi; yeni Undo/boyut/Game Over manuel testi `MANUEL_TEST_REHBERI.md` ile kullanıcıda)* | `Builds/Windows/2048_Duman.exe`, `Builds/Android/2048_Duman_Test.apk`, `Evidence/Test_Evidence/Day7_Automated_Tests_74_74.txt`, `MANUEL_TEST_REHBERI.md` |
+| `TASK-020` | Tüm gereksinim kanıtlarının, proje kapsamı kararlarının ve AI kayıtlarının eksiksizliğinin kontrol edilmesi | `REQ-001` – `REQ-021`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (7. Gün Final — `11.12.2026`) | `Documentation/Requirements_Checklist.md`, `AI_Documentation/` |
+| `TASK-021` | Final raporunun belirlenen 8 bölüm sırasıyla Word (`.docx`) formatında hazırlanması | `REQ-021` | `Tamamlandı` (7. Gün Final — mevcut `7_Gun_Calisma_Raporu.docx` ve `Final_Project_Report.docx` içine yeni bölüm eklendi) | `Project_Report/Final_Project_Report.docx`, `Project_Report/7_Gun_Calisma_Raporu.docx` |
 
 ---
 

@@ -4,15 +4,26 @@ using UnityEngine.UI;
 namespace Puzzle2048.UI
 {
     /// <summary>
-    /// Renders a single tile cell on the 4x4 board and supports scale animation helpers.
+    /// Renders a single tile cell on the NxN (3x3, 4x4, 5x5) board with responsive font scaling and animation helpers.
     /// </summary>
     public sealed class TileCellView : MonoBehaviour
     {
         [SerializeField] private Image backgroundImage;
         [SerializeField] private Text valueText;
 
+        private float _fontScale = 1f;
+
         public int CurrentValue { get; private set; }
         public RectTransform RectTransform => (RectTransform)transform;
+
+        public void SetFontScale(float scale)
+        {
+            _fontScale = Mathf.Clamp(scale, 0.55f, 1.35f);
+            if (valueText != null && CurrentValue > 0)
+            {
+                valueText.fontSize = Mathf.Max(18, Mathf.RoundToInt(TileVisualStyle.GetFontSize(CurrentValue) * _fontScale));
+            }
+        }
 
         public void SetValue(int value)
         {
@@ -33,7 +44,7 @@ namespace Puzzle2048.UI
                 {
                     valueText.text = value.ToString();
                     valueText.color = TileVisualStyle.GetTextColor(value);
-                    valueText.fontSize = TileVisualStyle.GetFontSize(value);
+                    valueText.fontSize = Mathf.Max(18, Mathf.RoundToInt(TileVisualStyle.GetFontSize(value) * _fontScale));
                 }
             }
         }

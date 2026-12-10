@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Puzzle2048.UI
 {
     /// <summary>
-    /// Renders the 4x4 2048 board, scores, pause trigger, and Win / Game Over overlays.
+    /// Renders the dynamic NxN (3x3, 4x4, 5x5) 2048 board, scores, Undo/Restart/Pause controls, and Win / Game Over overlays.
+    /// Defers Win / Game Over overlays during active move animations until all tiles finish sliding/merging/spawning.
     /// Contains presentation logic only; all game rules live in BoardModel.
     /// </summary>
     public sealed class BoardUIView : MonoBehaviour
@@ -14,19 +15,23 @@ namespace Puzzle2048.UI
         [Header("Root Gameplay Container")]
         [SerializeField] private GameObject rootContainer;
 
-        [Header("Grid Cells (16 elements, row-major top-left to bottom-right)")]
-        [SerializeField] private TileCellView[] cellViews = new TileCellView[BoardModel.GridSize * BoardModel.GridSize];
+        [Header("Grid Cells (25 pre-allocated elements for 3x3, 4x4, and 5x5 boards)")]
+        [SerializeField] private GridLayoutGroup boardGridLayout;
+        [SerializeField] private TileCellView[] cellViews = new TileCellView[BoardModel.MaxCells];
         [SerializeField] private TileAnimationController animationController;
 
         [Header("Score & Header Controls")]
         [SerializeField] private Text scoreValueText;
         [SerializeField] private Text bestScoreValueText;
+        [SerializeField] private Text boardSizeBadgeText;
+        [SerializeField] private Button undoButton;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button pauseButton;
 
         [Header("Status Overlays")]
         [SerializeField] private GameObject gameOverPanel;
         [SerializeField] private Text gameOverScoreText;
+        [SerializeField] private Button gameOverUndoButton;
         [SerializeField] private Button gameOverRestartButton;
         [SerializeField] private Button gameOverMainMenuButton;
 
@@ -36,19 +41,38 @@ namespace Puzzle2048.UI
         [SerializeField] private Button victoryRestartButton;
         [SerializeField] private Button victoryMainMenuButton;
 
+        private int _configuredGridSize = -1;
+
         public event Action OnRestartClicked;
         public event Action OnContinueClicked;
         public event Action OnPauseClicked;
         public event Action OnMainMenuClicked;
+        public event Action OnUndoClicked;
 
         public bool IsVisible => rootContainer != null && rootContainer.activeSelf;
         public TileAnimationController AnimationController => animationController;
         public TileCellView[] CellViews => cellViews;
+        public GridLayoutGroup BoardGridLayout => boardGridLayout;
+        public int ActiveGridSize => _configuredGridSize > 0 ? _configuredGridSize : BoardModel.GridSize;
+        public Button UndoButton => undoButton;
+        public Button GameOverUndoButton => gameOverUndoButton;
         public Button GameOverMainMenuButton => gameOverMainMenuButton;
         public Button VictoryMainMenuButton => victoryMainMenuButton;
+        public bool IsGameOverOverlayVisible => gameOverPanel != null && gameOverPanel.activeSelf;
+        public bool IsVictoryOverlayVisible => victoryPanel != null && victoryPanel.activeSelf;
 
         private void Awake()
         {
+            if (undoButton != null)
+            {
+                undoButton.onClick.AddListener(HandleUndoClick);
+            }
+
+            if (gameOverUndoButton != null)
+            {
+                gameOverUndoButton.onClick.AddListener(HandleUndoClick);
+            }
+
             if (restartButton != null)
             {
                 restartButton.onClick.AddListener(HandleRestartClick);
@@ -87,6 +111,16 @@ namespace Puzzle2048.UI
 
         private void OnDestroy()
         {
+            if (undoButton != null)
+            {
+                undoButton.onClick.RemoveListener(HandleUndoClick);
+            }
+
+            if (gameOverUndoButton != null)
+            {
+                gameOverUndoButton.onClick.RemoveListener(HandleUndoClick);
+            }
+
             if (restartButton != null)
             {
                 restartButton.onClick.RemoveListener(HandleRestartClick);
@@ -152,6 +186,71 @@ namespace Puzzle2048.UI
             }
         }
 
+        /// <summary>
+        /// Dynamically configures GridLayoutGroup cell size, spacing, padding, active cell count, and typography scale for 3x3, 4x4, or 5x5.
+        /// </summary>
+        public void ConfigureGridSize(int size)
+        {
+            int normalized = BoardModel.NormalizeBoardSize(size);
+            if (_configuredGridSize == normalized)
+            {
+                return;
+            }
+
+            _configuredGridSize = normalized;
+            GetGridMetrics(normalized, out int pad, out float spacing, out Vector2 cellSize, out float fontScale);
+
+            if (boardGridLayout != null)
+            {
+                boardGridLayout.padding = new RectOffset(pad, pad, pad, pad);
+                boardGridLayout.spacing = new Vector2(spacing, spacing);
+                boardGridLayout.cellSize = cellSize;
+                boardGridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+                boardGridLayout.constraintCount = normalized;
+            }
+
+            int activeCount = normalized * normalized;
+            if (cellViews != null)
+            {
+                for (int i = 0; i < cellViews.Length; i++)
+                {
+                    TileCellView cell = cellViews[i];
+                    if (cell == null)
+                    {
+                        continue;
+                    }
+
+                    bool active = i < activeCount;
+                    cell.gameObject.SetActive(active);
+                    cell.ResetVisualScale();
+                    cell.SetFontScale(fontScale);
+                    if (!active)
+                    {
+                        cell.SetValue(0);
+                    }
+                }
+            }
+
+            if (boardGridLayout != null)
+            {
+                RectTransform gridRt = boardGridLayout.GetComponent<RectTransform>();
+                if (gridRt != null)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(gridRt);
+                }
+            }
+
+            if (animationController != null)
+            {
+                animationController.ConfigureForGridSize(normalized, cellSize, fontScale);
+            }
+
+            if (boardSizeBadgeText != null)
+            {
+                boardSizeBadgeText.text = $"DUMAN  •  {normalized}×{normalized}";
+            }
+        }
+
         public void Render(BoardModel model)
         {
             if (model == null)
@@ -159,17 +258,19 @@ namespace Puzzle2048.UI
                 return;
             }
 
+            ConfigureGridSize(model.Size);
+
             if (animationController != null)
             {
                 animationController.SnapToModel(model, cellViews);
             }
-            else if (cellViews != null && cellViews.Length == BoardModel.GridSize * BoardModel.GridSize)
+            else if (cellViews != null && cellViews.Length >= model.Size * model.Size)
             {
-                for (int r = 0; r < BoardModel.GridSize; r++)
+                for (int r = 0; r < model.Size; r++)
                 {
-                    for (int c = 0; c < BoardModel.GridSize; c++)
+                    for (int c = 0; c < model.Size; c++)
                     {
-                        int idx = r * BoardModel.GridSize + c;
+                        int idx = r * model.Size + c;
                         if (cellViews[idx] != null)
                         {
                             cellViews[idx].ResetVisualScale();
@@ -179,7 +280,8 @@ namespace Puzzle2048.UI
                 }
             }
 
-            UpdateScoreAndOverlays(model);
+            UpdateScoreAndControls(model);
+            UpdateOverlays(model);
         }
 
         public void RenderNewGame(BoardModel model)
@@ -188,6 +290,8 @@ namespace Puzzle2048.UI
             {
                 return;
             }
+
+            ConfigureGridSize(model.Size);
 
             if (animationController != null)
             {
@@ -199,7 +303,8 @@ namespace Puzzle2048.UI
                 return;
             }
 
-            UpdateScoreAndOverlays(model);
+            UpdateScoreAndControls(model);
+            UpdateOverlays(model);
         }
 
         public void RenderMove(BoardModel model, MoveResult result)
@@ -209,20 +314,53 @@ namespace Puzzle2048.UI
                 return;
             }
 
+            ConfigureGridSize(model.Size);
+
             if (animationController != null && result.Moved)
             {
-                animationController.PlayMoveAnimation(model, result, cellViews);
+                UpdateScoreAndControls(model);
+
+                // Never cover the board with GameOver/Victory while tiles are still sliding/merging/spawning.
+                HideStatusOverlays();
+
+                animationController.PlayMoveAnimation(model, result, cellViews, () =>
+                {
+                    UpdateScoreAndControls(model);
+                    UpdateOverlays(model);
+                });
             }
             else
             {
                 Render(model);
-                return;
             }
-
-            UpdateScoreAndOverlays(model);
         }
 
-        private void UpdateScoreAndOverlays(BoardModel model)
+        public static void GetGridMetrics(int size, out int padding, out float spacing, out Vector2 cellSize, out float fontScale)
+        {
+            switch (BoardModel.NormalizeBoardSize(size))
+            {
+                case 3:
+                    padding = 28;
+                    spacing = 24f;
+                    cellSize = new Vector2(265f, 265f);
+                    fontScale = 1.20f;
+                    break;
+                case 5:
+                    padding = 18;
+                    spacing = 14f;
+                    cellSize = new Vector2(161f, 161f);
+                    fontScale = 0.78f;
+                    break;
+                default:
+                    padding = 24;
+                    spacing = 20f;
+                    cellSize = new Vector2(198f, 198f);
+                    fontScale = 1.00f;
+                    break;
+            }
+        }
+
+        private void UpdateScoreAndControls(BoardModel model)
         {
             if (scoreValueText != null)
             {
@@ -234,13 +372,26 @@ namespace Puzzle2048.UI
                 bestScoreValueText.text = model.BestScore.ToString();
             }
 
-            bool isGameOver = model.State == GameState.GameOver;
-            bool isVictory = model.State == GameState.Won;
-
             if (pauseButton != null)
             {
                 pauseButton.interactable = model.State == GameState.Playing;
             }
+
+            if (undoButton != null)
+            {
+                undoButton.interactable = model.CanUndo;
+            }
+
+            if (gameOverUndoButton != null)
+            {
+                gameOverUndoButton.interactable = model.CanUndo;
+            }
+        }
+
+        private void UpdateOverlays(BoardModel model)
+        {
+            bool isGameOver = model.State == GameState.GameOver;
+            bool isVictory = model.State == GameState.Won;
 
             if (gameOverPanel != null)
             {
@@ -250,6 +401,11 @@ namespace Puzzle2048.UI
             if (isGameOver && gameOverScoreText != null)
             {
                 gameOverScoreText.text = $"Skor: {model.Score}";
+            }
+
+            if (gameOverUndoButton != null)
+            {
+                gameOverUndoButton.interactable = model.CanUndo;
             }
 
             if (victoryPanel != null)
@@ -265,7 +421,7 @@ namespace Puzzle2048.UI
 
         public bool HasValidReferences()
         {
-            if (rootContainer == null || cellViews == null || cellViews.Length != BoardModel.GridSize * BoardModel.GridSize)
+            if (rootContainer == null || boardGridLayout == null || cellViews == null || cellViews.Length < BoardModel.MaxCells)
             {
                 return false;
             }
@@ -280,10 +436,12 @@ namespace Puzzle2048.UI
 
             return scoreValueText != null
                 && bestScoreValueText != null
+                && undoButton != null
                 && restartButton != null
                 && pauseButton != null
                 && gameOverPanel != null
                 && gameOverScoreText != null
+                && gameOverUndoButton != null
                 && gameOverRestartButton != null
                 && gameOverMainMenuButton != null
                 && victoryPanel != null
@@ -311,17 +469,25 @@ namespace Puzzle2048.UI
             Button winContinueBtn,
             Button winRestartBtn,
             Button goMainMenuBtn = null,
-            Button winMainMenuBtn = null)
+            Button winMainMenuBtn = null,
+            GridLayoutGroup gridLayout = null,
+            Button topUndoBtn = null,
+            Button goUndoBtn = null,
+            Text sizeBadgeText = null)
         {
             rootContainer = root;
+            boardGridLayout = gridLayout;
             cellViews = cells;
             animationController = animController;
             scoreValueText = scoreText;
             bestScoreValueText = bestText;
+            boardSizeBadgeText = sizeBadgeText;
+            undoButton = topUndoBtn;
             restartButton = topRestart;
             pauseButton = topPause;
             gameOverPanel = goPanel;
             gameOverScoreText = goScoreText;
+            gameOverUndoButton = goUndoBtn;
             gameOverRestartButton = goRestartBtn;
             gameOverMainMenuButton = goMainMenuBtn;
             victoryPanel = winPanel;
@@ -333,7 +499,9 @@ namespace Puzzle2048.UI
 
         public void TriggerPauseForTest() => HandlePauseClick();
         public void TriggerMainMenuForTest() => HandleMainMenuClick();
+        public void TriggerUndoForTest() => HandleUndoClick();
 
+        private void HandleUndoClick() => OnUndoClicked?.Invoke();
         private void HandleRestartClick() => OnRestartClicked?.Invoke();
         private void HandleContinueClick() => OnContinueClicked?.Invoke();
         private void HandlePauseClick() => OnPauseClicked?.Invoke();

@@ -8,6 +8,7 @@ namespace Puzzle2048.Core
 {
     /// <summary>
     /// Coordinates BoardModel, InputHandler, BoardUIView, and optional AudioFeedbackHook while persisting BestScore.
+    /// Supports Undo and dynamic board sizes (3x3, 4x4, 5x5).
     /// </summary>
     public sealed class GameController : MonoBehaviour
     {
@@ -19,6 +20,8 @@ namespace Puzzle2048.Core
 
         public BoardModel Model { get; private set; }
         public bool IsPaused { get; private set; }
+        public bool CanUndo => Model != null && Model.CanUndo;
+        public int CurrentBoardSize => Model != null ? Model.Size : GameSettings.BoardSize;
 
         public event Action<BoardModel, MoveResult> OnBoardUpdated;
 
@@ -38,6 +41,7 @@ namespace Puzzle2048.Core
             {
                 boardUIView.OnRestartClicked += RestartGame;
                 boardUIView.OnContinueClicked += ContinueAfterWin;
+                boardUIView.OnUndoClicked += HandleUndoClicked;
             }
         }
 
@@ -52,6 +56,7 @@ namespace Puzzle2048.Core
             {
                 boardUIView.OnRestartClicked -= RestartGame;
                 boardUIView.OnContinueClicked -= ContinueAfterWin;
+                boardUIView.OnUndoClicked -= HandleUndoClicked;
             }
         }
 
@@ -79,15 +84,46 @@ namespace Puzzle2048.Core
 
         public void StartNewGame()
         {
+            StartNewGame(GameSettings.BoardSize);
+        }
+
+        public void StartNewGame(int boardSize)
+        {
+            int normalizedSize = BoardModel.NormalizeBoardSize(boardSize);
+            GameSettings.SetBoardSize(normalizedSize);
+
             EnsureModelInitialized();
             IsPaused = false;
-            Model.Reset();
+
+            if (Model.Size != normalizedSize)
+            {
+                Model.SetBoardSize(normalizedSize);
+            }
+            else
+            {
+                Model.Reset();
+            }
+
             if (boardUIView != null)
             {
                 boardUIView.RenderNewGame(Model);
             }
 
             OnBoardUpdated?.Invoke(Model, MoveResult.NotMoved());
+        }
+
+        /// <summary>
+        /// Updates preferred board size. Never silently wipes an active mid-game board unless startImmediately is true.
+        /// </summary>
+        public void SetBoardSizePreference(int boardSize, bool startImmediately = false)
+        {
+            int normalizedSize = BoardModel.NormalizeBoardSize(boardSize);
+            GameSettings.SetBoardSize(normalizedSize);
+
+            if (startImmediately)
+            {
+                StartNewGame(normalizedSize);
+            }
         }
 
         public void RestartGame()
@@ -106,6 +142,32 @@ namespace Puzzle2048.Core
             audioFeedbackHook?.NotifyButtonClick();
             Model.ContinueAfterWin();
             RefreshView(MoveResult.NotMoved());
+        }
+
+        /// <summary>
+        /// Undoes the last valid move, restoring board tiles and score without spawning a tile or lowering BestScore.
+        /// </summary>
+        public bool PerformUndo()
+        {
+            if (IsPaused || Model == null || !Model.CanUndo)
+            {
+                return false;
+            }
+
+            if (boardUIView != null)
+            {
+                boardUIView.SnapAnimations(Model);
+            }
+
+            bool undone = Model.TryUndo();
+            if (!undone)
+            {
+                return false;
+            }
+
+            audioFeedbackHook?.NotifyButtonClick();
+            RefreshView(MoveResult.NotMoved());
+            return true;
         }
 
         public MoveResult PerformMove(MoveDirection direction)
@@ -132,13 +194,18 @@ namespace Puzzle2048.Core
             if (Model == null)
             {
                 int savedBest = PlayerPrefs.GetInt(BestScoreKey, 0);
-                Model = new BoardModel(savedBest);
+                Model = new BoardModel(savedBest, null, GameSettings.BoardSize);
             }
         }
 
         private void HandleMoveRequested(MoveDirection direction)
         {
             PerformMove(direction);
+        }
+
+        private void HandleUndoClicked()
+        {
+            PerformUndo();
         }
 
         private void SaveBestScoreIfNeeded()

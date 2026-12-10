@@ -601,6 +601,24 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-019 (PROMPT 019): 7. Gün Final Oynanış İyileştirmeleri ve Hata Düzeltmeleri (Undo, 3×3/4×4/5×5, Erken Game Over)
+- **Tarih:** `2026-12-11`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test/Build), `TOOL-005` (Antigravity)
+- **Kategori:** Oynanış / UI / Hata Düzeltme / Otomatik Test / Derleme / Rapor Güncelleme
+- **İlgili Görev / Gereksinim:** `TASK-009`, `TASK-014`, `TASK-015`, `TASK-017`, `TASK-019`, `TASK-020`, `TASK-021` / `REQ-001`–`REQ-021`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Özeti ve Kapsamı (7. Gün Final Görevi):**
+  > 2048: DUMAN — DAY 7 FINAL GAMEPLAY IMPROVEMENTS & BUG FIXES:
+  > 1. **Geri Al (Undo) Butonu:** Oyun ekranında Premium Dark Theme uyumlu `GERİ AL` butonu (ve Game Over ekranında `SON HAMLEYİ GERİ AL`), en fazla 20 hamlelik geri alma geçmişi, yeni taş üretmeden tahta ve mevcut skoru geri alma, `EN İYİ` (`BestScore`) değerini kesinlikle düşürmeme, başlangıçta pasif / ilk geçerli hamle sonrası aktif, geçersiz hamleleri kaydetmeme.
+  > 2. **Tahta Boyutu Seçimi (`3×3`, `4×4`, `5×5`):** Ana Menü ve Ayarlar'da kolay seçilebilir, aktif seçimi altınla vurgulayan `TAHTA BOYUTU` seçici; `BoardModel`, `BoardUIView` (`GridLayoutGroup`), `TileAnimationController` ve `TileCellView` için sabit 4/5 bağımlılıklarının kaldırılması; oyun ortasında aktif tahtayı sessizce silmeme (yeni oyun başlangıcında uygulama); `PlayerPrefs` (`Puzzle2048_BoardSize`) kalıcılığı; mevcut `BestScore` ve ayar anahtarlarının korunması.
+  > 3. **Kritik Bug Fix — Erken Game Over Sorunu:** Kök nedenin bulunup çözülmesi (animasyon bitmeden `GameOverPanel`/`VictoryPanel` açılması ve 4 komşu kontrolünün kesinleştirilmesi); yalnızca sıfır boş hücre VE sıfır eşit komşu (sol/sağ/üst/alt) durumunda Game Over; animasyon tamamlanmadan overlay açılmaması; Undo sonrası Game Over durumunun yeniden hesaplanması.
+  > 4. **Otomatik Testler:** Mevcut 51 test korunarak Undo, `3×3`/`4×4`/`5×5` ve Game Over için yeni testlerin eklenip Unity Test Framework / batchmode üzerinden çalıştırılması (`74/74` GEÇTİ).
+  > 5. **Manuel Test Rehberi, Derlemeler ve Rapor Güncellemesi:** `MANUEL_TEST_REHBERI.md` oluşturulması; Windows `.exe` ve Android Test `.apk` yeniden derlenmesi; yeni günlük rapor açmadan mevcut `7_Gun_Calisma_Raporu.docx`, `Final_Project_Report.docx`, `AI_Prompt_ve_Cikti_Arsivi.docx` ve AI/proje Markdown kayıtlarına eklenmesi; manuel testlerin henüz kullanıcı tarafından yapılmadığının açıkça belirtilmesi; izinsiz `git push` yapılmaması.
+- **Üretilen Çıktı ID:** `OUT-073` – `OUT-075`
+- **İlgili Kod Değişiklikleri:** `CHG-010` (Undo), `CHG-011` (`3×3`/`4×4`/`5×5`), `CHG-012` (Erken Game Over animasyon/4-komşu düzeltmesi)
+- **Sonuç Değerlendirmesi:** `74/74` otomatik test (`T01`–`T74`, `0` C# hata / `0` uyarı) geçti; `Builds/Windows/2048_Duman.exe` (`0` hata/uyarı) ve `Builds/Android/2048_Duman_Test.apk` (`20.7 MB`, `0` hata/uyarı) yeniden derlendi; `MANUEL_TEST_REHBERI.md` hazırlandı; mevcut `7_Gun_Calisma_Raporu.docx` ve `Final_Project_Report.docx` içine eski bölümler bozulmadan yeni bölüm eklendi. *(Fiziksel telefon ve Windows manuel testleri kullanıcı tarafından yapılacaktır.)*
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:

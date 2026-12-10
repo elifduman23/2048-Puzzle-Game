@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Puzzle2048.Core;
 using UnityEngine;
@@ -5,9 +6,9 @@ using UnityEngine;
 namespace Puzzle2048.UI
 {
     /// <summary>
-    /// Animates 2048 tile sliding, merge punch, and spawn scale-in using a pre-allocated pool.
-    /// Runs Update only while an animation is active (zero idle overhead) and snaps cleanly on rapid moves.
-    /// Respects Time.timeScale == 0 during Pause.
+    /// Animates 2048 tile sliding, merge punch, and spawn scale-in across 3x3, 4x4, and 5x5 boards using a pre-allocated pool.
+    /// Fires OnAnimationCompleted only after all slide/merge/spawn animations finish so Game Over / Victory overlays never appear early.
+    /// Runs Update only while an animation is active (zero idle overhead) and respects Time.timeScale == 0 during Pause.
     /// </summary>
     public sealed class TileAnimationController : MonoBehaviour
     {
@@ -31,18 +32,22 @@ namespace Puzzle2048.UI
         [SerializeField] private float mergePunchAmplitude = 0.18f;
         [SerializeField] private float spawnInitialScale = 0.20f;
 
-        [Header("Pre-Allocated Slide Pool (Sibling of BoardPanel under GameContainer)")]
+        [Header("Pre-Allocated Slide Pool (Sibling of BoardPanel under GameContainer, 25 slots for up to 5x5)")]
         [SerializeField] private RectTransform slideLayer;
-        [SerializeField] private TileCellView[] ghostPool = new TileCellView[BoardModel.GridSize * BoardModel.GridSize];
+        [SerializeField] private TileCellView[] ghostPool = new TileCellView[BoardModel.MaxCells];
 
-        private readonly List<ActiveGhost> _activeGhosts = new List<ActiveGhost>(BoardModel.GridSize * BoardModel.GridSize);
-        private readonly List<int> _mergedCellIndices = new List<int>(8);
+        private readonly List<ActiveGhost> _activeGhosts = new List<ActiveGhost>(BoardModel.MaxCells);
+        private readonly List<int> _mergedCellIndices = new List<int>(12);
         private readonly List<int> _spawnedCellIndices = new List<int>(4);
 
         private AnimationPhase _phase = AnimationPhase.Idle;
         private float _elapsed;
+        private int _activeGridSize = BoardModel.GridSize;
         private BoardModel _pendingModel;
         private TileCellView[] _targetCells;
+        private Action _pendingCompletionCallback;
+
+        public event Action OnAnimationCompleted;
 
         public bool IsAnimating => _phase != AnimationPhase.Idle;
         public int ActiveGhostCount => _activeGhosts.Count;
@@ -59,7 +64,7 @@ namespace Puzzle2048.UI
         {
             if (_phase != AnimationPhase.Idle && _targetCells != null)
             {
-                SnapToModel(_pendingModel, _targetCells);
+                SnapToModelInternal(_pendingModel, _targetCells, invokeCompletion: false);
             }
         }
 
@@ -82,6 +87,28 @@ namespace Puzzle2048.UI
         }
 
         /// <summary>
+        /// Updates pooled ghost dimensions and typography scale whenever the active board size changes (3x3, 4x4, 5x5).
+        /// </summary>
+        public void ConfigureForGridSize(int gridSize, Vector2 cellSize, float fontScale)
+        {
+            _activeGridSize = BoardModel.NormalizeBoardSize(gridSize);
+            if (ghostPool == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < ghostPool.Length; i++)
+            {
+                TileCellView ghost = ghostPool[i];
+                if (ghost != null)
+                {
+                    ghost.RectTransform.sizeDelta = cellSize;
+                    ghost.SetFontScale(fontScale);
+                }
+            }
+        }
+
+        /// <summary>
         /// Deterministically steps animation time (used both by Update and automated tests).
         /// </summary>
         public void StepForTest(float deltaTime)
@@ -96,30 +123,43 @@ namespace Puzzle2048.UI
 
         /// <summary>
         /// Plays slide -> merge punch + spawn scale-in for a valid move.
-        /// Immediately settles any previous in-flight animation to stay synchronized on rapid inputs.
+        /// Invokes onComplete strictly after all animations settle.
         /// </summary>
-        public void PlayMoveAnimation(BoardModel model, MoveResult result, TileCellView[] staticCells)
+        public void PlayMoveAnimation(BoardModel model, MoveResult result, TileCellView[] staticCells, Action onComplete = null)
         {
-            if (model == null || staticCells == null || staticCells.Length != BoardModel.GridSize * BoardModel.GridSize)
+            if (model == null || staticCells == null)
             {
+                onComplete?.Invoke();
                 return;
             }
 
-            // Guarantee zero desync on rapid consecutive moves
-            SnapToModel(model, staticCells);
+            int gridSize = model.Size;
+            int requiredCells = gridSize * gridSize;
+            if (staticCells.Length < requiredCells)
+            {
+                onComplete?.Invoke();
+                return;
+            }
+
+            _activeGridSize = gridSize;
+
+            // Settle any previous in-flight animation cleanly WITHOUT invoking stale completion callbacks
+            SnapToModelInternal(model, staticCells, invokeCompletion: false);
 
             if (!result.Moved)
             {
+                onComplete?.Invoke();
                 return;
             }
 
             _pendingModel = model;
             _targetCells = staticCells;
+            _pendingCompletionCallback = onComplete;
             _activeGhosts.Clear();
             _mergedCellIndices.Clear();
             _spawnedCellIndices.Clear();
 
-            bool[] hiddenDestinations = new bool[staticCells.Length];
+            bool[] hiddenDestinations = new bool[requiredCells];
 
             if (result.Transitions != null && HasValidPool())
             {
@@ -127,8 +167,12 @@ namespace Puzzle2048.UI
                 for (int i = 0; i < result.Transitions.Count && ghostIndex < ghostPool.Length; i++)
                 {
                     TileTransition tr = result.Transitions[i];
-                    int fromIdx = tr.FromRow * BoardModel.GridSize + tr.FromCol;
-                    int toIdx = tr.ToRow * BoardModel.GridSize + tr.ToCol;
+                    int fromIdx = tr.FromRow * gridSize + tr.FromCol;
+                    int toIdx = tr.ToRow * gridSize + tr.ToCol;
+                    if (fromIdx < 0 || fromIdx >= requiredCells || toIdx < 0 || toIdx >= requiredCells)
+                    {
+                        continue;
+                    }
 
                     if (tr.IsMerge && !_mergedCellIndices.Contains(toIdx))
                     {
@@ -162,19 +206,22 @@ namespace Puzzle2048.UI
 
             if (result.SpawnedTile && result.SpawnedRow >= 0 && result.SpawnedCol >= 0)
             {
-                int spawnIdx = result.SpawnedRow * BoardModel.GridSize + result.SpawnedCol;
-                _spawnedCellIndices.Add(spawnIdx);
-                hiddenDestinations[spawnIdx] = true;
+                int spawnIdx = result.SpawnedRow * gridSize + result.SpawnedCol;
+                if (spawnIdx >= 0 && spawnIdx < requiredCells)
+                {
+                    _spawnedCellIndices.Add(spawnIdx);
+                    hiddenDestinations[spawnIdx] = true;
+                }
             }
 
             if (_activeGhosts.Count > 0)
             {
                 // Keep static board showing stationary tiles while sliding/spawned cells appear empty underneath
-                for (int r = 0; r < BoardModel.GridSize; r++)
+                for (int r = 0; r < gridSize; r++)
                 {
-                    for (int c = 0; c < BoardModel.GridSize; c++)
+                    for (int c = 0; c < gridSize; c++)
                     {
-                        int idx = r * BoardModel.GridSize + c;
+                        int idx = r * gridSize + c;
                         staticCells[idx].ResetVisualScale();
                         staticCells[idx].SetValue(hiddenDestinations[idx] ? 0 : model.GetTile(r, c));
                     }
@@ -195,7 +242,7 @@ namespace Puzzle2048.UI
             }
             else
             {
-                SnapToModel(model, staticCells);
+                SnapToModelInternal(model, staticCells, invokeCompletion: true);
             }
         }
 
@@ -204,26 +251,35 @@ namespace Puzzle2048.UI
         /// </summary>
         public void PlaySpawnResetAnimation(BoardModel model, TileCellView[] staticCells)
         {
-            if (model == null || staticCells == null || staticCells.Length != BoardModel.GridSize * BoardModel.GridSize)
+            if (model == null || staticCells == null)
             {
                 return;
             }
 
-            SnapToModel(model, staticCells);
+            int gridSize = model.Size;
+            int requiredCells = gridSize * gridSize;
+            if (staticCells.Length < requiredCells)
+            {
+                return;
+            }
+
+            _activeGridSize = gridSize;
+            SnapToModelInternal(model, staticCells, invokeCompletion: false);
 
             _pendingModel = model;
             _targetCells = staticCells;
+            _pendingCompletionCallback = null;
             _activeGhosts.Clear();
             _mergedCellIndices.Clear();
             _spawnedCellIndices.Clear();
 
-            for (int r = 0; r < BoardModel.GridSize; r++)
+            for (int r = 0; r < gridSize; r++)
             {
-                for (int c = 0; c < BoardModel.GridSize; c++)
+                for (int c = 0; c < gridSize; c++)
                 {
                     if (model.GetTile(r, c) > 0)
                     {
-                        int idx = r * BoardModel.GridSize + c;
+                        int idx = r * gridSize + c;
                         _spawnedCellIndices.Add(idx);
                     }
                 }
@@ -236,37 +292,11 @@ namespace Puzzle2048.UI
         }
 
         /// <summary>
-        /// Immediately cancels active animations and syncs all 16 static tiles to the exact BoardModel state.
+        /// Immediately cancels active animations and syncs all active static tiles to the exact BoardModel state.
         /// </summary>
         public void SnapToModel(BoardModel model, TileCellView[] staticCells)
         {
-            _phase = AnimationPhase.Idle;
-            _elapsed = 0f;
-            _activeGhosts.Clear();
-            _mergedCellIndices.Clear();
-            _spawnedCellIndices.Clear();
-            HideAllGhosts();
-
-            if (staticCells != null && staticCells.Length == BoardModel.GridSize * BoardModel.GridSize)
-            {
-                for (int r = 0; r < BoardModel.GridSize; r++)
-                {
-                    for (int c = 0; c < BoardModel.GridSize; c++)
-                    {
-                        int idx = r * BoardModel.GridSize + c;
-                        if (staticCells[idx] != null)
-                        {
-                            staticCells[idx].ResetVisualScale();
-                            if (model != null)
-                            {
-                                staticCells[idx].SetValue(model.GetTile(r, c));
-                            }
-                        }
-                    }
-                }
-            }
-
-            enabled = false;
+            SnapToModelInternal(model, staticCells, invokeCompletion: false);
         }
 
         public bool HasValidReferences()
@@ -278,6 +308,62 @@ namespace Puzzle2048.UI
         {
             slideLayer = layer;
             ghostPool = pool;
+        }
+
+        private void SnapToModelInternal(BoardModel model, TileCellView[] staticCells, bool invokeCompletion)
+        {
+            Action callback = invokeCompletion ? _pendingCompletionCallback : null;
+            _pendingCompletionCallback = null;
+
+            _phase = AnimationPhase.Idle;
+            _elapsed = 0f;
+            _activeGhosts.Clear();
+            _mergedCellIndices.Clear();
+            _spawnedCellIndices.Clear();
+            HideAllGhosts();
+
+            int gridSize = model != null ? model.Size : _activeGridSize;
+            _activeGridSize = BoardModel.NormalizeBoardSize(gridSize);
+            int requiredCells = _activeGridSize * _activeGridSize;
+
+            if (staticCells != null)
+            {
+                if (staticCells.Length >= requiredCells)
+                {
+                    for (int r = 0; r < _activeGridSize; r++)
+                    {
+                        for (int c = 0; c < _activeGridSize; c++)
+                        {
+                            int idx = r * _activeGridSize + c;
+                            if (staticCells[idx] != null)
+                            {
+                                staticCells[idx].ResetVisualScale();
+                                if (model != null)
+                                {
+                                    staticCells[idx].SetValue(model.GetTile(r, c));
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Keep inactive pooled cells reset to scale 1.0 as well
+                for (int i = requiredCells; i < staticCells.Length; i++)
+                {
+                    if (staticCells[i] != null)
+                    {
+                        staticCells[i].ResetVisualScale();
+                    }
+                }
+            }
+
+            enabled = false;
+
+            if (invokeCompletion)
+            {
+                callback?.Invoke();
+                OnAnimationCompleted?.Invoke();
+            }
         }
 
         private void AdvanceAnimation(float dt)
@@ -321,7 +407,7 @@ namespace Puzzle2048.UI
                 for (int i = 0; i < _mergedCellIndices.Count; i++)
                 {
                     int idx = _mergedCellIndices[i];
-                    if (_targetCells != null && _targetCells[idx] != null)
+                    if (_targetCells != null && idx >= 0 && idx < _targetCells.Length && _targetCells[idx] != null)
                     {
                         _targetCells[idx].SetVisualScale(mergeScale);
                     }
@@ -331,7 +417,7 @@ namespace Puzzle2048.UI
                 for (int i = 0; i < _spawnedCellIndices.Count; i++)
                 {
                     int idx = _spawnedCellIndices[i];
-                    if (_targetCells != null && _targetCells[idx] != null)
+                    if (_targetCells != null && idx >= 0 && idx < _targetCells.Length && _targetCells[idx] != null)
                     {
                         _targetCells[idx].SetVisualScale(spawnScale);
                     }
@@ -339,7 +425,7 @@ namespace Puzzle2048.UI
 
                 if (t >= 1f)
                 {
-                    SnapToModel(_pendingModel, _targetCells);
+                    SnapToModelInternal(_pendingModel, _targetCells, invokeCompletion: true);
                 }
             }
         }
@@ -348,32 +434,37 @@ namespace Puzzle2048.UI
         {
             if (_pendingModel != null && _targetCells != null)
             {
-                for (int r = 0; r < BoardModel.GridSize; r++)
+                int gridSize = _pendingModel.Size;
+                int requiredCells = gridSize * gridSize;
+                if (_targetCells.Length >= requiredCells)
                 {
-                    for (int c = 0; c < BoardModel.GridSize; c++)
+                    for (int r = 0; r < gridSize; r++)
                     {
-                        int idx = r * BoardModel.GridSize + c;
-                        if (_targetCells[idx] != null)
+                        for (int c = 0; c < gridSize; c++)
                         {
-                            _targetCells[idx].SetValue(_pendingModel.GetTile(r, c));
-                            _targetCells[idx].ResetVisualScale();
+                            int idx = r * gridSize + c;
+                            if (_targetCells[idx] != null)
+                            {
+                                _targetCells[idx].SetValue(_pendingModel.GetTile(r, c));
+                                _targetCells[idx].ResetVisualScale();
+                            }
                         }
                     }
-                }
 
-                for (int i = 0; i < _spawnedCellIndices.Count; i++)
-                {
-                    int idx = _spawnedCellIndices[i];
-                    if (_targetCells[idx] != null)
+                    for (int i = 0; i < _spawnedCellIndices.Count; i++)
                     {
-                        _targetCells[idx].SetVisualScale(spawnInitialScale);
+                        int idx = _spawnedCellIndices[i];
+                        if (idx >= 0 && idx < requiredCells && _targetCells[idx] != null)
+                        {
+                            _targetCells[idx].SetVisualScale(spawnInitialScale);
+                        }
                     }
                 }
             }
 
             if (_mergedCellIndices.Count == 0 && _spawnedCellIndices.Count == 0)
             {
-                SnapToModel(_pendingModel, _targetCells);
+                SnapToModelInternal(_pendingModel, _targetCells, invokeCompletion: true);
                 return;
             }
 
@@ -403,7 +494,7 @@ namespace Puzzle2048.UI
 
         private bool HasValidPool()
         {
-            if (slideLayer == null || ghostPool == null || ghostPool.Length != BoardModel.GridSize * BoardModel.GridSize)
+            if (slideLayer == null || ghostPool == null || ghostPool.Length < BoardModel.MaxCells)
             {
                 return false;
             }
