@@ -11,13 +11,14 @@ namespace Puzzle2048.Core
         Splash,
         MainMenu,
         Settings,
+        Themes,
         Gameplay,
         Paused
     }
 
     /// <summary>
-    /// Coordinates screen transitions across Splash, Main Menu, Settings, Gameplay, and Pause,
-    /// guaranteeing consistent input locking, board size selection, and Time.timeScale restoration.
+    /// Coordinates screen transitions across Splash, Main Menu, Settings, Themes, Gameplay, and Pause,
+    /// guaranteeing consistent input locking, live TR/EN localization, instant theme switching, and Time.timeScale restoration.
     /// </summary>
     [DefaultExecutionOrder(50)]
     public sealed class GameFlowManager : MonoBehaviour
@@ -25,11 +26,15 @@ namespace Puzzle2048.Core
         [SerializeField] private GameController gameController;
         [SerializeField] private InputHandler inputHandler;
         [SerializeField] private AudioFeedbackHook audioFeedbackHook;
+        [SerializeField] private ThemeManager themeManager;
         [SerializeField] private SplashUIView splashView;
         [SerializeField] private MainMenuUIView mainMenuView;
         [SerializeField] private SettingsUIView settingsView;
+        [SerializeField] private ThemeSelectionUIView themeSelectionView;
         [SerializeField] private BoardUIView boardUIView;
         [SerializeField] private PauseUIView pauseView;
+
+        private AppScreen _themeReturnScreen = AppScreen.Settings;
 
         public AppScreen CurrentScreen { get; private set; } = AppScreen.Splash;
 
@@ -38,6 +43,7 @@ namespace Puzzle2048.Core
         private void Awake()
         {
             GameSettings.Load();
+            ApplyThemeAndLocalization();
         }
 
         private void OnEnable()
@@ -52,6 +58,8 @@ namespace Puzzle2048.Core
 
         private void Start()
         {
+            ApplyThemeAndLocalization();
+
             if (splashView != null)
             {
                 ShowSplash();
@@ -97,6 +105,9 @@ namespace Puzzle2048.Core
                 case AppScreen.Settings:
                     CloseSettings();
                     break;
+                case AppScreen.Themes:
+                    CloseThemes();
+                    break;
                 case AppScreen.MainMenu:
                     QuitApplication();
                     break;
@@ -106,31 +117,15 @@ namespace Puzzle2048.Core
         public void ShowSplash()
         {
             Time.timeScale = 1f;
+            GameSettings.Load();
+            ApplyThemeAndLocalization();
 
-            if (gameController != null)
-            {
-                gameController.SetPaused(false);
-            }
-
-            if (inputHandler != null)
-            {
-                inputHandler.SetInputEnabled(false);
-            }
-
-            if (mainMenuView != null)
-            {
-                mainMenuView.SetVisible(false);
-            }
-
-            if (settingsView != null)
-            {
-                settingsView.SetVisible(false);
-            }
-
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
+            if (gameController != null) gameController.SetPaused(false);
+            if (inputHandler != null) inputHandler.SetInputEnabled(false);
+            if (mainMenuView != null) mainMenuView.SetVisible(false);
+            if (settingsView != null) settingsView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
+            if (pauseView != null) pauseView.SetVisible(false);
 
             if (boardUIView != null)
             {
@@ -158,10 +153,7 @@ namespace Puzzle2048.Core
 
         public void SkipSplash()
         {
-            if (CurrentScreen != AppScreen.Splash)
-            {
-                return;
-            }
+            if (CurrentScreen != AppScreen.Splash) return;
 
             if (splashView != null)
             {
@@ -177,31 +169,14 @@ namespace Puzzle2048.Core
         {
             Time.timeScale = 1f;
             GameSettings.Load();
+            ApplyThemeAndLocalization();
 
-            if (splashView != null)
-            {
-                splashView.SetVisible(false);
-            }
-
-            if (gameController != null)
-            {
-                gameController.SetPaused(false);
-            }
-
-            if (inputHandler != null)
-            {
-                inputHandler.SetInputEnabled(false);
-            }
-
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
-
-            if (settingsView != null)
-            {
-                settingsView.SetVisible(false);
-            }
+            if (splashView != null) splashView.SetVisible(false);
+            if (gameController != null) gameController.SetPaused(false);
+            if (inputHandler != null) inputHandler.SetInputEnabled(false);
+            if (pauseView != null) pauseView.SetVisible(false);
+            if (settingsView != null) settingsView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
 
             if (boardUIView != null)
             {
@@ -217,6 +192,7 @@ namespace Puzzle2048.Core
                 int best = gameController != null ? gameController.GetSavedBestScore() : PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
                 mainMenuView.UpdateBestScore(best);
                 mainMenuView.UpdateBoardSize(GameSettings.BoardSize);
+                mainMenuView.ApplyLocalization();
                 mainMenuView.SetVisible(true);
             }
 
@@ -227,29 +203,17 @@ namespace Puzzle2048.Core
         {
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
+            ApplyThemeAndLocalization();
 
-            if (splashView != null)
-            {
-                splashView.SetVisible(false);
-            }
-
-            if (mainMenuView != null)
-            {
-                mainMenuView.SetVisible(false);
-            }
-
-            if (settingsView != null)
-            {
-                settingsView.SetVisible(false);
-            }
-
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
+            if (splashView != null) splashView.SetVisible(false);
+            if (mainMenuView != null) mainMenuView.SetVisible(false);
+            if (settingsView != null) settingsView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
+            if (pauseView != null) pauseView.SetVisible(false);
 
             if (boardUIView != null)
             {
+                boardUIView.ApplyLocalization();
                 boardUIView.SetVisible(true);
             }
 
@@ -271,31 +235,14 @@ namespace Puzzle2048.Core
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
             GameSettings.Load();
+            ApplyThemeAndLocalization();
 
-            if (inputHandler != null)
-            {
-                inputHandler.SetInputEnabled(false);
-            }
-
-            if (splashView != null)
-            {
-                splashView.SetVisible(false);
-            }
-
-            if (mainMenuView != null)
-            {
-                mainMenuView.SetVisible(false);
-            }
-
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
-
-            if (boardUIView != null)
-            {
-                boardUIView.SetVisible(false);
-            }
+            if (inputHandler != null) inputHandler.SetInputEnabled(false);
+            if (splashView != null) splashView.SetVisible(false);
+            if (mainMenuView != null) mainMenuView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
+            if (pauseView != null) pauseView.SetVisible(false);
+            if (boardUIView != null) boardUIView.SetVisible(false);
 
             if (settingsView != null)
             {
@@ -303,7 +250,9 @@ namespace Puzzle2048.Core
                     GameSettings.SfxEnabled,
                     GameSettings.MusicEnabled,
                     GameSettings.VibrationEnabled,
-                    GameSettings.BoardSize);
+                    GameSettings.BoardSize,
+                    GameSettings.Language,
+                    GameSettings.Theme);
                 settingsView.SetVisible(true);
             }
 
@@ -316,16 +265,64 @@ namespace Puzzle2048.Core
             ShowMainMenu();
         }
 
+        /// <summary>
+        /// Opens the Theme Selection screen from Settings or Pause.
+        /// When opened from Pause, keeps Gameplay state intact so theme applies live without restarting!
+        /// </summary>
+        public void OpenThemes()
+        {
+            audioFeedbackHook?.NotifyButtonClick();
+            _themeReturnScreen = CurrentScreen == AppScreen.Paused ? AppScreen.Paused : AppScreen.Settings;
+
+            if (settingsView != null) settingsView.SetVisible(false);
+            if (pauseView != null) pauseView.SetVisible(false);
+            if (mainMenuView != null) mainMenuView.SetVisible(false);
+
+            if (themeSelectionView != null)
+            {
+                themeSelectionView.Render(GameSettings.Theme);
+                themeSelectionView.SetVisible(true);
+            }
+
+            SetScreen(AppScreen.Themes);
+        }
+
+        public void CloseThemes()
+        {
+            audioFeedbackHook?.NotifyButtonClick();
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
+
+            if (_themeReturnScreen == AppScreen.Paused)
+            {
+                if (pauseView != null)
+                {
+                    int score = gameController != null && gameController.Model != null ? gameController.Model.Score : 0;
+                    int best = gameController != null ? gameController.GetSavedBestScore() : 0;
+                    pauseView.UpdateScore(score, best);
+                    pauseView.ApplyLocalization();
+                    pauseView.SetVisible(true);
+                }
+
+                SetScreen(AppScreen.Paused);
+            }
+            else
+            {
+                if (settingsView != null)
+                {
+                    RefreshSettingsView();
+                    settingsView.SetVisible(true);
+                }
+
+                SetScreen(AppScreen.Settings);
+            }
+        }
+
         public void PauseGame()
         {
-            if (CurrentScreen != AppScreen.Gameplay)
-            {
-                return;
-            }
+            if (CurrentScreen != AppScreen.Gameplay) return;
 
             if (gameController != null && gameController.Model != null && gameController.Model.State != GameState.Playing)
             {
-                // Never overlap VictoryPanel or GameOverPanel
                 return;
             }
 
@@ -338,11 +335,7 @@ namespace Puzzle2048.Core
             }
             else
             {
-                if (inputHandler != null)
-                {
-                    inputHandler.SetInputEnabled(false);
-                }
-
+                if (inputHandler != null) inputHandler.SetInputEnabled(false);
                 audioFeedbackHook?.SetPaused(true);
             }
 
@@ -351,6 +344,7 @@ namespace Puzzle2048.Core
                 int score = gameController != null && gameController.Model != null ? gameController.Model.Score : 0;
                 int best = gameController != null ? gameController.GetSavedBestScore() : 0;
                 pauseView.UpdateScore(score, best);
+                pauseView.ApplyLocalization();
                 pauseView.SetVisible(true);
             }
 
@@ -359,18 +353,13 @@ namespace Puzzle2048.Core
 
         public void ResumeGame()
         {
-            if (CurrentScreen != AppScreen.Paused)
-            {
-                return;
-            }
+            if (CurrentScreen != AppScreen.Paused) return;
 
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
 
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
+            if (pauseView != null) pauseView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
 
             if (gameController != null)
             {
@@ -378,11 +367,7 @@ namespace Puzzle2048.Core
             }
             else
             {
-                if (inputHandler != null)
-                {
-                    inputHandler.SetInputEnabled(true);
-                }
-
+                if (inputHandler != null) inputHandler.SetInputEnabled(true);
                 audioFeedbackHook?.SetPaused(false);
             }
 
@@ -394,15 +379,9 @@ namespace Puzzle2048.Core
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
 
-            if (pauseView != null)
-            {
-                pauseView.SetVisible(false);
-            }
-
-            if (boardUIView != null)
-            {
-                boardUIView.SetVisible(true);
-            }
+            if (pauseView != null) pauseView.SetVisible(false);
+            if (themeSelectionView != null) themeSelectionView.SetVisible(false);
+            if (boardUIView != null) boardUIView.SetVisible(true);
 
             if (gameController != null)
             {
@@ -429,13 +408,44 @@ namespace Puzzle2048.Core
             GameSettings.SetBoardSize(normalized);
             audioFeedbackHook?.NotifyButtonClick();
 
-            // Never silently wipe an active mid-game board: size change applies when starting a new game.
-            if (mainMenuView != null)
+            if (mainMenuView != null) mainMenuView.UpdateBoardSize(normalized);
+            RefreshSettingsView();
+        }
+
+        public void SelectLanguage(AppLanguage language)
+        {
+            GameSettings.SetLanguage(language);
+            audioFeedbackHook?.NotifyButtonClick();
+            ApplyLocalizationToAllViews();
+            RefreshSettingsView();
+        }
+
+        public void SelectTheme(GameThemeId themeId)
+        {
+            GameSettings.SetTheme(themeId);
+            audioFeedbackHook?.NotifyButtonClick();
+
+            if (themeManager != null)
             {
-                mainMenuView.UpdateBoardSize(normalized);
+                themeManager.ApplyTheme(GameSettings.Theme);
+            }
+
+            if (themeSelectionView != null)
+            {
+                themeSelectionView.Render(GameSettings.Theme);
             }
 
             RefreshSettingsView();
+        }
+
+        public void ApplyLocalizationToAllViews()
+        {
+            if (splashView != null) splashView.ApplyLocalization();
+            if (mainMenuView != null) mainMenuView.ApplyLocalization();
+            if (settingsView != null) settingsView.ApplyLocalization();
+            if (themeSelectionView != null) themeSelectionView.ApplyLocalization();
+            if (boardUIView != null) boardUIView.ApplyLocalization();
+            if (pauseView != null) pauseView.ApplyLocalization();
         }
 
         public bool HasValidReferences()
@@ -444,14 +454,18 @@ namespace Puzzle2048.Core
                 && inputHandler != null
                 && audioFeedbackHook != null
                 && audioFeedbackHook.HasValidAudioSources()
+                && themeManager != null
+                && themeManager.HasValidReferences()
                 && splashView != null
                 && mainMenuView != null
                 && settingsView != null
+                && themeSelectionView != null
                 && boardUIView != null
                 && pauseView != null
                 && splashView.HasValidReferences()
                 && mainMenuView.HasValidReferences()
                 && settingsView.HasValidReferences()
+                && themeSelectionView.HasValidReferences()
                 && boardUIView.HasValidReferences()
                 && pauseView.HasValidReferences();
         }
@@ -464,14 +478,18 @@ namespace Puzzle2048.Core
             MainMenuUIView mainMenu,
             SettingsUIView settings,
             BoardUIView boardUI,
-            PauseUIView pause)
+            PauseUIView pause,
+            ThemeManager themeMgr = null,
+            ThemeSelectionUIView themeView = null)
         {
             gameController = controller;
             inputHandler = input;
             audioFeedbackHook = audioHook;
+            themeManager = themeMgr;
             splashView = splash;
             mainMenuView = mainMenu;
             settingsView = settings;
+            themeSelectionView = themeView;
             boardUIView = boardUI;
             pauseView = pause;
         }
@@ -492,10 +510,17 @@ namespace Puzzle2048.Core
             }
         }
 
-        private void HandleSplashCompleted()
+        private void ApplyThemeAndLocalization()
         {
-            ShowMainMenu();
+            LocalizationManager.SyncFromSettings(notify: true);
+            ApplyLocalizationToAllViews();
+            if (themeManager != null)
+            {
+                themeManager.ApplyTheme(GameSettings.Theme);
+            }
         }
+
+        private void HandleSplashCompleted() => ShowMainMenu();
 
         private void HandleToggleSfx()
         {
@@ -519,10 +544,9 @@ namespace Puzzle2048.Core
             RefreshSettingsView();
         }
 
-        private void HandleBoardSizeSelected(int size)
-        {
-            SelectBoardSize(size);
-        }
+        private void HandleBoardSizeSelected(int size) => SelectBoardSize(size);
+        private void HandleLanguageSelected(AppLanguage language) => SelectLanguage(language);
+        private void HandleThemeSelected(GameThemeId themeId) => SelectTheme(themeId);
 
         private void RefreshSettingsView()
         {
@@ -532,7 +556,9 @@ namespace Puzzle2048.Core
                     GameSettings.SfxEnabled,
                     GameSettings.MusicEnabled,
                     GameSettings.VibrationEnabled,
-                    GameSettings.BoardSize);
+                    GameSettings.BoardSize,
+                    GameSettings.Language,
+                    GameSettings.Theme);
             }
         }
 
@@ -544,10 +570,7 @@ namespace Puzzle2048.Core
 
         private void SubscribeEvents()
         {
-            if (splashView != null)
-            {
-                splashView.OnSplashCompleted += HandleSplashCompleted;
-            }
+            if (splashView != null) splashView.OnSplashCompleted += HandleSplashCompleted;
 
             if (mainMenuView != null)
             {
@@ -563,7 +586,15 @@ namespace Puzzle2048.Core
                 settingsView.OnMusicToggleClicked += HandleToggleMusic;
                 settingsView.OnVibrationToggleClicked += HandleToggleVibration;
                 settingsView.OnBoardSizeSelected += HandleBoardSizeSelected;
+                settingsView.OnLanguageSelected += HandleLanguageSelected;
+                settingsView.OnThemesClicked += OpenThemes;
                 settingsView.OnBackClicked += CloseSettings;
+            }
+
+            if (themeSelectionView != null)
+            {
+                themeSelectionView.OnThemeSelected += HandleThemeSelected;
+                themeSelectionView.OnBackClicked += CloseThemes;
             }
 
             if (boardUIView != null)
@@ -575,6 +606,7 @@ namespace Puzzle2048.Core
             if (pauseView != null)
             {
                 pauseView.OnResumeClicked += ResumeGame;
+                pauseView.OnThemesClicked += OpenThemes;
                 pauseView.OnRestartClicked += RestartFromPause;
                 pauseView.OnMainMenuClicked += ReturnToMainMenuFromPause;
             }
@@ -582,10 +614,7 @@ namespace Puzzle2048.Core
 
         private void UnsubscribeEvents()
         {
-            if (splashView != null)
-            {
-                splashView.OnSplashCompleted -= HandleSplashCompleted;
-            }
+            if (splashView != null) splashView.OnSplashCompleted -= HandleSplashCompleted;
 
             if (mainMenuView != null)
             {
@@ -601,7 +630,15 @@ namespace Puzzle2048.Core
                 settingsView.OnMusicToggleClicked -= HandleToggleMusic;
                 settingsView.OnVibrationToggleClicked -= HandleToggleVibration;
                 settingsView.OnBoardSizeSelected -= HandleBoardSizeSelected;
+                settingsView.OnLanguageSelected -= HandleLanguageSelected;
+                settingsView.OnThemesClicked -= OpenThemes;
                 settingsView.OnBackClicked -= CloseSettings;
+            }
+
+            if (themeSelectionView != null)
+            {
+                themeSelectionView.OnThemeSelected -= HandleThemeSelected;
+                themeSelectionView.OnBackClicked -= CloseThemes;
             }
 
             if (boardUIView != null)
@@ -613,6 +650,7 @@ namespace Puzzle2048.Core
             if (pauseView != null)
             {
                 pauseView.OnResumeClicked -= ResumeGame;
+                pauseView.OnThemesClicked -= OpenThemes;
                 pauseView.OnRestartClicked -= RestartFromPause;
                 pauseView.OnMainMenuClicked -= ReturnToMainMenuFromPause;
             }

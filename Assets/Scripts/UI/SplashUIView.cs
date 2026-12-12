@@ -1,4 +1,5 @@
 using System;
+using Puzzle2048.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,8 +7,7 @@ namespace Puzzle2048.UI
 {
     /// <summary>
     /// Premium Splash screen controller displaying the 2048: Duman logo with
-    /// smooth opacity/scale animation, guaranteed auto-transition (2.4s), and tap-to-skip.
-    /// Uses unscaledDeltaTime and disables Update automatically when hidden.
+    /// smooth opacity/scale animation, guaranteed auto-transition (2.4s), tap-to-skip, and live localization.
     /// </summary>
     public sealed class SplashUIView : MonoBehaviour
     {
@@ -18,6 +18,8 @@ namespace Puzzle2048.UI
         [SerializeField] private Image logoImage;
         [SerializeField] private Image glowRingImage;
         [SerializeField] private Button skipButton;
+        [SerializeField] private Text subtitleText;
+        [SerializeField] private Text skipHintText;
 
         [Header("Animation Timings (Seconds)")]
         [SerializeField] private float displayDuration = 2.4f;
@@ -34,6 +36,7 @@ namespace Puzzle2048.UI
         public bool IsRunning => _running;
         public float DisplayDuration => displayDuration;
         public Image LogoImage => logoImage;
+        public Text SkipHintText => skipHintText;
 
         private void Awake()
         {
@@ -45,6 +48,17 @@ namespace Puzzle2048.UI
             enabled = false;
         }
 
+        private void OnEnable()
+        {
+            LocalizationManager.OnLanguageChanged += HandleLanguageChanged;
+            ApplyLocalization();
+        }
+
+        private void OnDisable()
+        {
+            LocalizationManager.OnLanguageChanged -= HandleLanguageChanged;
+        }
+
         private void OnDestroy()
         {
             if (skipButton != null)
@@ -53,11 +67,25 @@ namespace Puzzle2048.UI
             }
         }
 
+        public void ApplyLocalization()
+        {
+            if (subtitleText != null)
+            {
+                subtitleText.text = LocalizationManager.Get("brand_subtitle");
+            }
+
+            if (skipHintText != null)
+            {
+                skipHintText.text = LocalizationManager.Get("splash_skip");
+            }
+        }
+
         public void BeginSplash()
         {
             _elapsed = 0f;
             _completed = false;
             _running = true;
+            ApplyLocalization();
 
             if (rootPanel != null)
             {
@@ -92,9 +120,6 @@ namespace Puzzle2048.UI
             CompleteSplash();
         }
 
-        /// <summary>
-        /// Deterministically steps Splash elapsed time (used by Update and automated tests).
-        /// </summary>
         public void StepForTest(float deltaTime)
         {
             if (!_running || _completed || deltaTime <= 0f)
@@ -217,7 +242,9 @@ namespace Puzzle2048.UI
             RectTransform logoFrame,
             Image logo,
             Image glowRing,
-            Button skip)
+            Button skip,
+            Text subtitle = null,
+            Text skipHint = null)
         {
             rootPanel = root;
             contentGroup = group;
@@ -225,12 +252,12 @@ namespace Puzzle2048.UI
             logoImage = logo;
             glowRingImage = glowRing;
             skipButton = skip;
+            subtitleText = subtitle;
+            skipHintText = skipHint;
         }
 
-        private void HandleSkipClick()
-        {
-            Skip();
-        }
+        private void HandleLanguageChanged(AppLanguage _) => ApplyLocalization();
+        private void HandleSkipClick() => Skip();
 
         private static float EaseOutCubic(float t)
         {

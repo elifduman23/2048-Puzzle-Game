@@ -65,9 +65,9 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-019` | Unity oyun testlerinin ve Android ile Windows/PC platform testlerinin çalıştırılması | `REQ-008`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` *(7. Gün Final: `74/74` otomatik test geçti; güncel Windows `.exe` & Android `.apk` derlendi; yeni Undo/boyut/Game Over manuel testi `MANUEL_TEST_REHBERI.md` ile kullanıcıda)* | `Builds/Windows/2048_Duman.exe`, `Builds/Android/2048_Duman_Test.apk`, `Evidence/Test_Evidence/Day7_Automated_Tests_74_74.txt`, `MANUEL_TEST_REHBERI.md` |
-| `TASK-020` | Tüm gereksinim kanıtlarının, proje kapsamı kararlarının ve AI kayıtlarının eksiksizliğinin kontrol edilmesi | `REQ-001` – `REQ-021`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (7. Gün Final — `11.12.2026`) | `Documentation/Requirements_Checklist.md`, `AI_Documentation/` |
-| `TASK-021` | Final raporunun belirlenen 8 bölüm sırasıyla Word (`.docx`) formatında hazırlanması | `REQ-021` | `Tamamlandı` (7. Gün Final — mevcut `7_Gun_Calisma_Raporu.docx` ve `Final_Project_Report.docx` içine yeni bölüm eklendi) | `Project_Report/Final_Project_Report.docx`, `Project_Report/7_Gun_Calisma_Raporu.docx` |
+| `TASK-019` | Unity oyun testlerinin ve Android ile Windows/PC platform testlerinin çalıştırılması | `REQ-008`, `REQ-016`, `REQ-020`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` *(3. Gün Final: `86/86` otomatik test geçti; 9 Dil & Tema ekran görüntüsü alındı; güncel Windows `.exe` & Android `.apk` derlendi; yeni özelliklerin fiziksel cihaz manuel testi kullanıcıda)* | `Builds/Windows/2048_Duman.exe`, `Builds/Android/2048_Duman_Test.apk`, `Evidence/Test_Evidence/Day3_LangTheme_Tests_86_86.txt`, `Evidence/Screenshots/Day3_LangTheme/` |
+| `TASK-020` | Tüm gereksinim kanıtlarının, proje kapsamı kararlarının ve AI kayıtlarının eksiksizliğinin kontrol edilmesi | `REQ-001` – `REQ-021`, `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (3. Gün Final — `12.12.2026`) | `Documentation/Requirements_Checklist.md`, `AI_Documentation/` |
+| `TASK-021` | Final raporunun belirlenen 8 bölüm sırasıyla Word (`.docx`) formatında hazırlanması | `REQ-021` | `Tamamlandı` (3. Gün Final — mevcut `3_Gun_Calisma_Raporu.docx` ve `Final_Project_Report.docx` içine Dil & Tema bölümü eklendi) | `Project_Report/Final_Project_Report.docx`, `Project_Report/3_Gun_Calisma_Raporu.docx` |
 
 ---
 

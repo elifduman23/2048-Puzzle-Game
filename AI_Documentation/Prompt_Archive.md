@@ -619,6 +619,75 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-020 (PROMPT 020): Dil Desteği (Türkçe / İngilizce) ve 4 Temalı Arka Plan Sistemi Geliştirme
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test/Build), `TOOL-002` (Google Gemini — 4 tema görseli kullanıcı üretimi), `TOOL-005` (Antigravity)
+- **Kategori:** Yerelleştirme (Localization) / Tema Sistemi / Görsel Entegrasyon / Test / Raporlama
+- **İlgili Görev / Gereksinim:** `REQ-001`–`REQ-021`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Özeti:**
+  > 2048: DUMAN — DİL DESTEĞİ VE OYUN İÇİ TEMA SİSTEMİ GELİŞTİRME:
+  > 1. **Türkçe / İngilizce Dil Seçimi:** Ayarlar'a `DİL / LANGUAGE` (`Türkçe` | `English`) eklenmesi; tüm oyun ekranlarının merkezi `LocalizationManager` üzerinden anında çevrilmesi; `PlayerPrefs` (`Puzzle2048_Language`) ile kalıcı kayıt, ilk kurulumda varsayılan Türkçe; Türkçe karakter (`ç, ğ, ı, İ, ö, ş, ü`) font doğrulaması.
+  > 2. **4 Temalı Oyun İçi Arka Plan Sistemi:** `Duman`, `Midnight Blue`, `Emerald Forest`, `Crimson Night`; 2×2 önizlemeli `TEMALAR / THEMES` ekranı, aktif temada altın çerçeve + `SEÇİLİ` rozeti; `PlayerPrefs` (`Puzzle2048_Theme`, varsayılan `Duman`) ile kalıcı kayıt; mevcut oyunu sıfırlamadan anında uygulanabilme; dil/tema/skor/tahta boyutu bağımsızlığı.
+  > 3. **Mevcut Sistemlerin Korunması & İstatistik Ekranı Eklenmemesi:** `3×3/4×4/5×5`, 20 hamle `GERİ AL`, `CHG-012` erken Game Over düzeltmesi, ses/müzik/titreşim, Splash, Safe Area korunur.
+  > 4. **Test, 9 Gerçek Ekran Görüntüsü, Build ve 3. Gün Raporu Güncellemesi:** `74/74` testin korunup yeni testlerin eklenmesi (`86/86`), 9 ekran görüntüsünün `Evidence/Screenshots/Day3_LangTheme/` içine kaydedilmesi, yeni günlük rapor açmadan mevcut `3_Gun_Calisma_Raporu.docx`, `Final_Project_Report.docx`, `AI_Prompt_ve_Cikti_Arsivi.docx` ve `AI_Code_Change_Log.md` (`CHG-013`–`CHG-015`) güncellemesi.
+- **Üretilen Çıktı ID:** `OUT-076` – `OUT-079`
+- **İlgili Kod Değişiklikleri:** `CHG-013` (TR/EN Localization), `CHG-014` (4 Tema & ThemeManager/ThemeSelectionUIView), `CHG-015` (86/86 Test, 9 Ekran Görüntüsü & Derleme/Dokümantasyon)
+- **Sonuç Değerlendirmesi:** Kullanıcının Google Gemini üzerinden ürettiği 4 yüksek çözünürlüklü (`1530×2720`, 9:16) tema görseli `1080×1920` Sprite olarak Unity'ye entegre edildi; `86/86` otomatik test (`T01`–`T86`, `0` hata, `0` uyarı) geçti; 9 gerçek ekran görüntüsü alındı; mevcut `3_Gun_Calisma_Raporu.docx`, `Final_Project_Report.docx` ve `AI_Prompt_ve_Cikti_Arsivi.docx` güncellendi.
+
+---
+
+### PRM-021 (PROMPT 021): Google Gemini — "Duman" Tema Arka Plan Görseli
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-002` (Google Gemini — kullanıcı üretimi)
+- **Kategori:** Görsel Üretim (Oyun İçi Arka Plan Teması)
+- **İlgili Görev / Gereksinim:** `AST-009` / `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Create a vertical 9:16 portrait background image for a premium dark mobile puzzle game. Theme: "Duman" (Turkish for smoke). Deep charcoal and graphite atmosphere with elegant, flowing silver-grey smoke swirling along the top and bottom of the frame, softly lit by warm golden amber light from below, with a few tiny floating golden ember particles. The central area must stay calm, darker and low-detail so a game board placed on top remains perfectly readable. Cinematic, luxurious, moody, high-end, soft depth of field, rich texture, high resolution. Absolutely no text, no letters, no numbers, no logos, no game tiles, no grids, no UI elements, no people, no watermark.
+- **Üretilen Çıktı ID:** `OUT-076`
+- **Orijinal Çıktı Kanıt Dosyası:** `Evidence/Original_AI_Outputs/Gemini_Theme_Duman_Original.png` (`1530×2720` PNG, `5.99 MB`) → `Assets/Art/Themes/Theme_Duman_Bg.png` (`1080×1920` PNG)
+- **Sonuç Değerlendirmesi:** Yazısız, logosuz, sakin koyu merkezli, üstte gümüş duman ve altta sıcak altın kıvılcımlı üst düzey çıktı; Unity'de tahta okunabilirliğini koruyarak doğrudan kullanıldı.
+
+---
+
+### PRM-022 (PROMPT 022): Google Gemini — "Midnight Blue" Tema Arka Plan Görseli
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-002` (Google Gemini — kullanıcı üretimi)
+- **Kategori:** Görsel Üretim (Oyun İçi Arka Plan Teması)
+- **İlgili Görev / Gereksinim:** `AST-010` / `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Create a vertical 9:16 portrait background image for a premium dark mobile puzzle game in the same style as before. Theme: "Midnight Blue". Deep nocturnal navy and indigo night atmosphere with a soft sapphire and cyan aurora flowing gracefully across the top edge, faint delicate stars, and gentle blue mist rising from the bottom edge. The central area must stay calm, darker and low-detail so a game board placed on top remains perfectly readable. Elegant, serene, cinematic, luxurious, high resolution. Absolutely no text, no letters, no numbers, no logos, no game tiles, no grids, no UI elements, no people, no watermark.
+- **Üretilen Çıktı ID:** `OUT-076`
+- **Orijinal Çıktı Kanıt Dosyası:** `Evidence/Original_AI_Outputs/Gemini_Theme_MidnightBlue_Original.png` (`1530×2720` PNG, `5.68 MB`) → `Assets/Art/Themes/Theme_MidnightBlue_Bg.png` (`1080×1920` PNG)
+- **Sonuç Değerlendirmesi:** Üstte safir-camgöbeği aurora, altta soğuk mavi sis ve sakin gece laciverti merkezle mükemmel okunabilirlik sağladı.
+
+---
+
+### PRM-023 (PROMPT 023): Google Gemini — "Emerald Forest" Tema Arka Plan Görseli
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-002` (Google Gemini — kullanıcı üretimi)
+- **Kategori:** Görsel Üretim (Oyun İçi Arka Plan Teması)
+- **İlgili Görev / Gereksinim:** `AST-011` / `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Create a vertical 9:16 portrait background image for a premium dark mobile puzzle game in the same style as before. Theme: "Emerald Forest". Mystical dark forest at night with soft silhouettes of tall pine trees only along the far left and right edges, glowing emerald and jade mist drifting at the bottom, and a few tiny soft green firefly lights near the top. The central area must stay calm, darker and low-detail so a game board placed on top remains perfectly readable. Enchanting, tranquil, cinematic, luxurious, high resolution. Absolutely no text, no letters, no numbers, no logos, no game tiles, no grids, no UI elements, no people, no animals, no watermark.
+- **Üretilen Çıktı ID:** `OUT-076`
+- **Orijinal Çıktı Kanıt Dosyası:** `Evidence/Original_AI_Outputs/Gemini_Theme_EmeraldForest_Original.png` (`1530×2720` PNG, `5.48 MB`) → `Assets/Art/Themes/Theme_EmeraldForest_Bg.png` (`1080×1920` PNG)
+- **Sonuç Değerlendirmesi:** Yalnızca kenarlarda çam silüetleri, üstte yumuşak ateşböceği ışıkları ve altta zümrüt sis ile özgün ve çok okunaklı bir tema elde edildi.
+
+---
+
+### PRM-024 (PROMPT 024): Google Gemini — "Crimson Night" Tema Arka Plan Görseli
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-002` (Google Gemini — kullanıcı üretimi)
+- **Kategori:** Görsel Üretim (Oyun İçi Arka Plan Teması)
+- **İlgili Görev / Gereksinim:** `AST-012` / `REQ-003`, `REQ-004`, `REQ-006`, `REQ-007`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > Create a vertical 9:16 portrait background image for a premium dark mobile puzzle game in the same style as before. Theme: "Crimson Night". Deep obsidian black and dark burgundy atmosphere with elegant flowing crimson and ruby velvet smoke along the top and bottom edges, softly glowing like distant embers, with a few tiny floating red-gold sparks. The central area must stay calm, darker and low-detail so a game board placed on top remains perfectly readable. Dramatic yet refined, cinematic, luxurious, high resolution. Never neon or overly bright red. Absolutely no text, no letters, no numbers, no logos, no game tiles, no grids, no UI elements, no people, no fire flames, no watermark.
+- **Üretilen Çıktı ID:** `OUT-076`
+- **Orijinal Çıktı Kanıt Dosyası:** `Evidence/Original_AI_Outputs/Gemini_Theme_CrimsonNight_Original.png` (`1530×2720` PNG, `5.42 MB`) → `Assets/Art/Themes/Theme_CrimsonNight_Bg.png` (`1080×1920` PNG)
+- **Sonuç Değerlendirmesi:** Neon olmayan, derin koyu bordo-obsidyen merkezli ve yakut dumanlı lüks bir atmosfer sağladı.
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:

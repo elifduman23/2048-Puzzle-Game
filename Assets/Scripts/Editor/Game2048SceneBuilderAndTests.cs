@@ -31,6 +31,10 @@ namespace Puzzle2048.Editor
         private const string AppIcon512Path = "Assets/Art/Icons/AppIcon_2048_Duman_512.png";
         private const string AdaptiveBgPath = "Assets/Art/Icons/Adaptive_Background_432.png";
         private const string AdaptiveFgPath = "Assets/Art/Icons/Adaptive_Foreground_432.png";
+        private const string ThemeDumanPath = "Assets/Art/Themes/Theme_Duman_Bg.png";
+        private const string ThemeMidnightPath = "Assets/Art/Themes/Theme_MidnightBlue_Bg.png";
+        private const string ThemeEmeraldPath = "Assets/Art/Themes/Theme_EmeraldForest_Bg.png";
+        private const string ThemeCrimsonPath = "Assets/Art/Themes/Theme_CrimsonNight_Bg.png";
         private const string GameDisplayName = "2048: Duman";
 
         [MenuItem("Tools/2048/Build MainScene and Run Tests")]
@@ -85,6 +89,11 @@ namespace Puzzle2048.Editor
                 out Sprite outlineSprite);
 
             Sprite brandLogoSprite = ConfigureBrandingLogoAndAndroidIcons();
+            ConfigureThemeBackgroundSprites(
+                out Sprite dumanBgSprite,
+                out Sprite midnightBgSprite,
+                out Sprite emeraldBgSprite,
+                out Sprite crimsonBgSprite);
 
             Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
 
@@ -137,11 +146,14 @@ namespace Puzzle2048.Editor
 
             canvasObj.AddComponent<GraphicRaycaster>();
 
-            // Fullscreen Premium Dark Background
+            // Fullscreen AI Theme Background (Duman default, dynamically updated by ThemeManager)
+            ThemePalette defaultThemePalette = ThemePalette.Get(GameThemeId.Duman);
             GameObject bgObj = CreateUIObject("Background", canvasObj.transform);
             StretchFull(bgObj.GetComponent<RectTransform>());
             Image bgImg = bgObj.AddComponent<Image>();
-            bgImg.color = UIThemePalette.BackgroundDark;
+            bgImg.sprite = dumanBgSprite;
+            bgImg.preserveAspect = false;
+            bgImg.color = dumanBgSprite != null ? defaultThemePalette.BackgroundSpriteTint : defaultThemePalette.BackgroundFallback;
 
             // Subtle ambient top accent glow bar (edge-to-edge above safe area)
             GameObject topAccent = CreateUIObject("TopAccentStrip", bgObj.transform);
@@ -590,21 +602,26 @@ namespace Puzzle2048.Editor
             // Starts hidden because SplashPanel is the opening screen
             mainMenuPanel.SetActive(false);
 
-            // =====================================================================
-            // 3. SETTINGS PANEL (Premium Dark Theme)
-            // =====================================================================
-            GameObject settingsPanel = CreateFullscreenPanel("SettingsPanel", safeAreaObj.transform, UIThemePalette.BackgroundDark);
-            GameObject settingsCard = CreateCenteredCard("SettingsCard", settingsPanel.transform, new Vector2(840f, 1100f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+            // Apply translucent dark glass scrim on MainMenuPanel so AI theme background shines subtly behind MenuCard
+            Image mainMenuBackdropImg = mainMenuPanel.GetComponent<Image>();
+            mainMenuBackdropImg.color = defaultThemePalette.ScreenBackdropScrim;
 
-            Text settingsTitle = CreateText("SettingsTitle", settingsCard.transform, uiFont, "AYARLAR", 62, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            // =====================================================================
+            // 3. SETTINGS PANEL (Premium Dark Theme — Audio, Board Size, Language TR/EN, Themes)
+            // =====================================================================
+            GameObject settingsPanel = CreateFullscreenPanel("SettingsPanel", safeAreaObj.transform, defaultThemePalette.ScreenBackdropScrim);
+            Image settingsBackdropImg = settingsPanel.GetComponent<Image>();
+            GameObject settingsCard = CreateCenteredCard("SettingsCard", settingsPanel.transform, new Vector2(840f, 1180f), cardSprite, outlineSprite, defaultThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            Text settingsTitle = CreateText("SettingsTitle", settingsCard.transform, uiFont, "AYARLAR", 54, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
             RectTransform settingsTitleRt = settingsTitle.GetComponent<RectTransform>();
-            settingsTitleRt.sizeDelta = new Vector2(720f, 82f);
-            settingsTitleRt.anchoredPosition = new Vector2(0f, 448f);
+            settingsTitleRt.sizeDelta = new Vector2(740f, 70f);
+            settingsTitleRt.anchoredPosition = new Vector2(0f, 510f);
 
-            Text settingsSubtitle = CreateText("SettingsSubtitle", settingsCard.transform, uiFont, "Ses, müzik, titreşim ve tahta boyutu tercihleri", 24, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            Text settingsSubtitle = CreateText("SettingsSubtitle", settingsCard.transform, uiFont, "Dil, tema, ses ve tahta boyutu tercihleri", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
             RectTransform settingsSubRt = settingsSubtitle.GetComponent<RectTransform>();
-            settingsSubRt.sizeDelta = new Vector2(720f, 40f);
-            settingsSubRt.anchoredPosition = new Vector2(0f, 386f);
+            settingsSubRt.sizeDelta = new Vector2(740f, 36f);
+            settingsSubRt.anchoredPosition = new Vector2(0f, 454f);
 
             CreateSettingToggleRow(
                 "SfxSettingRow",
@@ -614,11 +631,14 @@ namespace Puzzle2048.Editor
                 pillSprite,
                 "SES EFEKTLERİ",
                 "Hamle ve birleştirme sesleri",
-                268f,
+                360f,
                 out Button sfxBtn,
                 out Text sfxStatus,
                 out Image sfxTrack,
-                out RectTransform sfxKnob);
+                out RectTransform sfxKnob,
+                out Text sfxTitleTxt,
+                out Text sfxSubTxt,
+                98f);
 
             CreateSettingToggleRow(
                 "MusicSettingRow",
@@ -628,11 +648,14 @@ namespace Puzzle2048.Editor
                 pillSprite,
                 "MÜZİK",
                 "Arka plan müziği",
-                126f,
+                248f,
                 out Button musicBtn,
                 out Text musicStatus,
                 out Image musicTrack,
-                out RectTransform musicKnob);
+                out RectTransform musicKnob,
+                out Text musicTitleTxt,
+                out Text musicSubTxt,
+                98f);
 
             CreateSettingToggleRow(
                 "VibrationSettingRow",
@@ -642,36 +665,66 @@ namespace Puzzle2048.Editor
                 pillSprite,
                 "TİTREŞİM",
                 "Mobil dokunsal geri bildirim",
-                -16f,
+                136f,
                 out Button vibBtn,
                 out Text vibStatus,
                 out Image vibTrack,
-                out RectTransform vibKnob);
+                out RectTransform vibKnob,
+                out Text vibTitleTxt,
+                out Text vibSubTxt,
+                98f);
 
-            // Day 7 Final: Board Size Setting Row inside SettingsPanel (3x3 / 4x4 / 5x5)
+            // Board Size Setting Row inside SettingsPanel (3x3 / 4x4 / 5x5)
             CreateBoardSizeSettingRow(
                 "BoardSizeSettingRow",
                 settingsCard.transform,
                 uiFont,
                 tileSprite,
                 outlineSprite,
-                -162f,
+                24f,
                 out Button settingsSize3Btn, out Image settingsSize3Bg, out Text settingsSize3Lbl,
                 out Button settingsSize4Btn, out Image settingsSize4Bg, out Text settingsSize4Lbl,
-                out Button settingsSize5Btn, out Image settingsSize5Bg, out Text settingsSize5Lbl);
+                out Button settingsSize5Btn, out Image settingsSize5Bg, out Text settingsSize5Lbl,
+                out Text boardSizeRowTitleTxt, out Text boardSizeRowSubTxt,
+                98f);
+
+            // Language Setting Row (TR / EN)
+            CreateLanguageSettingRow(
+                "LanguageSettingRow",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                outlineSprite,
+                -88f,
+                out Button langTrBtn, out Image langTrBg, out Text langTrLbl,
+                out Button langEnBtn, out Image langEnBg, out Text langEnLbl,
+                out Text langRowTitleTxt, out Text langRowSubTxt,
+                98f);
+
+            // Theme Picker Trigger Row (opens ThemePanel with 4 AI previews)
+            CreateThemeActionSettingRow(
+                "ThemeSettingRow",
+                settingsCard.transform,
+                uiFont,
+                tileSprite,
+                outlineSprite,
+                -200f,
+                out Button openThemesBtn, out Text openThemesBtnLbl,
+                out Text themeRowTitleTxt, out Text themeRowSubTxt,
+                98f);
 
             Text audioNote = CreateText(
                 "AudioHookNote",
                 settingsCard.transform,
                 uiFont,
                 "Tüm tercihler otomatik kaydedilir; boyut değişikliği yeni oyunda uygulanır.",
-                22,
+                21,
                 FontStyle.Normal,
                 UIThemePalette.TextSecondary,
                 TextAnchor.MiddleCenter);
             RectTransform audioNoteRt = audioNote.GetComponent<RectTransform>();
-            audioNoteRt.sizeDelta = new Vector2(720f, 64f);
-            audioNoteRt.anchoredPosition = new Vector2(0f, -290f);
+            audioNoteRt.sizeDelta = new Vector2(740f, 54f);
+            audioNoteRt.anchoredPosition = new Vector2(0f, -310f);
 
             Button settingsBackBtn = CreateRoundedButton(
                 "SettingsBackButton",
@@ -679,30 +732,78 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "GERİ DÖN",
-                new Vector2(520f, 92f),
+                new Vector2(520f, 88f),
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.AccentGoldLight,
-                34);
-            settingsBackBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -412f);
+                32);
+            settingsBackBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -430f);
             AddOutlineDecoration(settingsBackBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+            Text settingsBackLbl = settingsBackBtn.GetComponentInChildren<Text>();
 
             settingsPanel.SetActive(false);
+
+            // =====================================================================
+            // 3B. THEME SELECTION PANEL (4 AI Theme Cards with Live Previews)
+            // =====================================================================
+            GameObject themePanel = CreateFullscreenPanel("ThemePanel", safeAreaObj.transform, defaultThemePalette.ScreenBackdropScrim);
+            Image themeBackdropImg = themePanel.GetComponent<Image>();
+            GameObject themeCard = CreateCenteredCard("ThemeCard", themePanel.transform, new Vector2(840f, 1140f), cardSprite, outlineSprite, defaultThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            Text themePanelTitle = CreateText("ThemesTitle", themeCard.transform, uiFont, "TEMALAR", 58, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform themePanelTitleRt = themePanelTitle.GetComponent<RectTransform>();
+            themePanelTitleRt.sizeDelta = new Vector2(740f, 76f);
+            themePanelTitleRt.anchoredPosition = new Vector2(0f, 476f);
+
+            Text themePanelSubtitle = CreateText("ThemesSubtitle", themeCard.transform, uiFont, "Arka plan anında değişir, mevcut oyun korunur", 23, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform themePanelSubRt = themePanelSubtitle.GetComponent<RectTransform>();
+            themePanelSubRt.sizeDelta = new Vector2(740f, 40f);
+            themePanelSubRt.anchoredPosition = new Vector2(0f, 412f);
+
+            ThemeSelectionUIView.ThemeCardSlot[] themeCardSlots = new ThemeSelectionUIView.ThemeCardSlot[4];
+            themeCardSlots[0] = CreateThemePreviewCard(
+                "ThemeCard_Duman", themeCard.transform, uiFont, cardSprite, pillSprite, outlineSprite,
+                GameThemeId.Duman, dumanBgSprite, new Vector2(-188f, 162f));
+            themeCardSlots[1] = CreateThemePreviewCard(
+                "ThemeCard_MidnightBlue", themeCard.transform, uiFont, cardSprite, pillSprite, outlineSprite,
+                GameThemeId.MidnightBlue, midnightBgSprite, new Vector2(188f, 162f));
+            themeCardSlots[2] = CreateThemePreviewCard(
+                "ThemeCard_EmeraldForest", themeCard.transform, uiFont, cardSprite, pillSprite, outlineSprite,
+                GameThemeId.EmeraldForest, emeraldBgSprite, new Vector2(-188f, -196f));
+            themeCardSlots[3] = CreateThemePreviewCard(
+                "ThemeCard_CrimsonNight", themeCard.transform, uiFont, cardSprite, pillSprite, outlineSprite,
+                GameThemeId.CrimsonNight, crimsonBgSprite, new Vector2(188f, -196f));
+
+            Button themeBackBtn = CreateRoundedButton(
+                "ThemesBackButton",
+                themeCard.transform,
+                uiFont,
+                tileSprite,
+                "GERİ DÖN",
+                new Vector2(520f, 88f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.AccentGoldLight,
+                32);
+            themeBackBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -468f);
+            AddOutlineDecoration(themeBackBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+            Text themeBackLbl = themeBackBtn.GetComponentInChildren<Text>();
+
+            themePanel.SetActive(false);
 
             // =====================================================================
             // 4. PAUSE OVERLAY PANEL (Full-screen raycast blocker + dark luxury card)
             // =====================================================================
             GameObject pausePanel = CreateFullscreenPanel("PausePanel", safeAreaObj.transform, UIThemePalette.OverlayBackdrop);
-            GameObject pauseCard = CreateCenteredCard("PauseCard", pausePanel.transform, new Vector2(740f, 840f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+            GameObject pauseCard = CreateCenteredCard("PauseCard", pausePanel.transform, new Vector2(740f, 920f), cardSprite, outlineSprite, defaultThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
 
-            Text pauseTitle = CreateText("PauseTitle", pauseCard.transform, uiFont, "DURAKLATILDI", 64, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
+            Text pauseTitle = CreateText("PauseTitle", pauseCard.transform, uiFont, "DURAKLATILDI", 60, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
             RectTransform pauseTitleRt = pauseTitle.GetComponent<RectTransform>();
-            pauseTitleRt.sizeDelta = new Vector2(640f, 86f);
-            pauseTitleRt.anchoredPosition = new Vector2(0f, 285f);
+            pauseTitleRt.sizeDelta = new Vector2(640f, 82f);
+            pauseTitleRt.anchoredPosition = new Vector2(0f, 342f);
 
-            Text pauseScoreSummary = CreateText("PauseScoreSummary", pauseCard.transform, uiFont, "Skor: 0   •   En İyi: 0", 30, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            Text pauseScoreSummary = CreateText("PauseScoreSummary", pauseCard.transform, uiFont, "Skor: 0   •   En İyi: 0", 29, FontStyle.Bold, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
             RectTransform pauseScoreRt = pauseScoreSummary.GetComponent<RectTransform>();
-            pauseScoreRt.sizeDelta = new Vector2(640f, 52f);
-            pauseScoreRt.anchoredPosition = new Vector2(0f, 200f);
+            pauseScoreRt.sizeDelta = new Vector2(640f, 48f);
+            pauseScoreRt.anchoredPosition = new Vector2(0f, 260f);
 
             Button pauseResumeBtn = CreateRoundedButton(
                 "PauseResumeButton",
@@ -710,11 +811,24 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "DEVAM ET",
-                new Vector2(520f, 102f),
+                new Vector2(520f, 96f),
                 UIThemePalette.AccentGold,
                 UIThemePalette.TextOnGold,
-                36);
-            pauseResumeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 55f);
+                35);
+            pauseResumeBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 134f);
+
+            Button pauseThemesBtn = CreateRoundedButton(
+                "PauseThemesButton",
+                pauseCard.transform,
+                uiFont,
+                tileSprite,
+                "TEMALAR",
+                new Vector2(520f, 88f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.AccentGoldLight,
+                32);
+            pauseThemesBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, 18f);
+            AddOutlineDecoration(pauseThemesBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
 
             Button pauseRestartBtn = CreateRoundedButton(
                 "PauseRestartButton",
@@ -722,11 +836,11 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "YENİDEN BAŞLAT",
-                new Vector2(520f, 96f),
+                new Vector2(520f, 88f),
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.TextPrimary,
-                33);
-            pauseRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -72f);
+                31);
+            pauseRestartBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -94f);
             AddOutlineDecoration(pauseRestartBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
             Button pauseMainMenuBtn = CreateRoundedButton(
@@ -735,11 +849,11 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "ANA MENÜ",
-                new Vector2(520f, 96f),
+                new Vector2(520f, 88f),
                 UIThemePalette.SubtleButton,
                 UIThemePalette.AccentGoldLight,
-                33);
-            pauseMainMenuBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -198f);
+                31);
+            pauseMainMenuBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -206f);
             AddOutlineDecoration(pauseMainMenuBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
 
             pausePanel.SetActive(false);
@@ -848,6 +962,21 @@ namespace Puzzle2048.Editor
                 undoBtn,
                 goUndoBtn,
                 brandSubTag);
+            boardUIView.SetLocalizedLabelReferences(
+                headerObj.transform.Find("ScoreBox/Label").GetComponent<Text>(),
+                headerObj.transform.Find("BestScoreBox/Label").GetComponent<Text>(),
+                hintText,
+                undoBtn.GetComponentInChildren<Text>(),
+                restartBtn.GetComponentInChildren<Text>(),
+                pauseBtn.GetComponentInChildren<Text>(),
+                gameOverPanel.transform.Find("Title").GetComponent<Text>(),
+                goUndoBtn.GetComponentInChildren<Text>(),
+                goRestartBtn.GetComponentInChildren<Text>(),
+                goMainMenuBtn.GetComponentInChildren<Text>(),
+                victoryPanel.transform.Find("Title").GetComponent<Text>(),
+                winContinueBtn.GetComponentInChildren<Text>(),
+                winRestartBtn.GetComponentInChildren<Text>(),
+                winMainMenuBtn.GetComponentInChildren<Text>());
 
             SplashUIView splashView = canvasObj.AddComponent<SplashUIView>();
             splashView.SetReferences(
@@ -856,7 +985,9 @@ namespace Puzzle2048.Editor
                 splashLogoFrameRt,
                 splashLogoImg,
                 splashGlowImg,
-                splashSkipBtn);
+                splashSkipBtn,
+                splashSubtitle,
+                splashSkipHint);
 
             MainMenuUIView mainMenuView = canvasObj.AddComponent<MainMenuUIView>();
             mainMenuView.SetReferences(
@@ -868,7 +999,13 @@ namespace Puzzle2048.Editor
                 quitBtn,
                 menuSize3Btn, menuSize3Bg, menuSize3Lbl,
                 menuSize4Btn, menuSize4Bg, menuSize4Lbl,
-                menuSize5Btn, menuSize5Bg, menuSize5Lbl);
+                menuSize5Btn, menuSize5Bg, menuSize5Lbl,
+                menuSubtitle,
+                menuSizeTitle,
+                playBtn.GetComponentInChildren<Text>(),
+                settingsBtn.GetComponentInChildren<Text>(),
+                quitBtn.GetComponentInChildren<Text>(),
+                footerText);
 
             SettingsUIView settingsView = canvasObj.AddComponent<SettingsUIView>();
             settingsView.SetReferences(
@@ -879,10 +1016,65 @@ namespace Puzzle2048.Editor
                 settingsBackBtn,
                 settingsSize3Btn, settingsSize3Bg, settingsSize3Lbl,
                 settingsSize4Btn, settingsSize4Bg, settingsSize4Lbl,
-                settingsSize5Btn, settingsSize5Bg, settingsSize5Lbl);
+                settingsSize5Btn, settingsSize5Bg, settingsSize5Lbl,
+                langTrBtn, langTrBg, langTrLbl,
+                langEnBtn, langEnBg, langEnLbl,
+                openThemesBtn, openThemesBtnLbl);
+            settingsView.SetLocalizedLabelReferences(
+                settingsTitle, settingsSubtitle,
+                sfxTitleTxt, sfxSubTxt,
+                musicTitleTxt, musicSubTxt,
+                vibTitleTxt, vibSubTxt,
+                boardSizeRowTitleTxt, boardSizeRowSubTxt,
+                langRowTitleTxt, langRowSubTxt,
+                themeRowTitleTxt, themeRowSubTxt,
+                audioNote, settingsBackLbl);
+
+            ThemeSelectionUIView themeSelectionView = canvasObj.AddComponent<ThemeSelectionUIView>();
+            themeSelectionView.SetReferences(
+                themePanel,
+                themePanelTitle,
+                themePanelSubtitle,
+                themeBackBtn,
+                themeBackLbl,
+                themeCardSlots);
 
             PauseUIView pauseView = canvasObj.AddComponent<PauseUIView>();
-            pauseView.SetReferences(pausePanel, pauseResumeBtn, pauseRestartBtn, pauseMainMenuBtn, pauseScoreSummary);
+            pauseView.SetReferences(
+                pausePanel,
+                pauseResumeBtn,
+                pauseRestartBtn,
+                pauseMainMenuBtn,
+                pauseScoreSummary,
+                pauseThemesBtn,
+                pauseTitle,
+                pauseResumeBtn.GetComponentInChildren<Text>(),
+                pauseThemesBtn.GetComponentInChildren<Text>(),
+                pauseRestartBtn.GetComponentInChildren<Text>(),
+                pauseMainMenuBtn.GetComponentInChildren<Text>());
+
+            ThemeManager themeManager = canvasObj.AddComponent<ThemeManager>();
+            themeManager.SetReferences(
+                dumanBgSprite,
+                midnightBgSprite,
+                emeraldBgSprite,
+                crimsonBgSprite,
+                bgImg,
+                topAccentImg,
+                boardImg,
+                new[]
+                {
+                    menuCard.GetComponent<Image>(),
+                    settingsCard.GetComponent<Image>(),
+                    themeCard.GetComponent<Image>(),
+                    pauseCard.GetComponent<Image>()
+                },
+                new[]
+                {
+                    mainMenuBackdropImg,
+                    settingsBackdropImg,
+                    themeBackdropImg
+                });
 
             // =====================================================================
             // 6. GAMESYSTEM GAMEOBJECT (Input + AudioHook + AudioSources + Controller + FlowManager)
@@ -910,7 +1102,17 @@ namespace Puzzle2048.Editor
             controller.SetReferences(inputHandler, boardUIView, audioHook);
 
             GameFlowManager flowManager = systemObj.AddComponent<GameFlowManager>();
-            flowManager.SetReferences(controller, inputHandler, audioHook, splashView, mainMenuView, settingsView, boardUIView, pauseView);
+            flowManager.SetReferences(
+                controller,
+                inputHandler,
+                audioHook,
+                splashView,
+                mainMenuView,
+                settingsView,
+                boardUIView,
+                pauseView,
+                themeManager,
+                themeSelectionView);
 
             EditorUtility.SetDirty(canvasObj);
             EditorUtility.SetDirty(systemObj);
@@ -932,7 +1134,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 74;
+            const int totalTests = 86;
 
             void AssertTrue(bool condition, string message)
             {
@@ -2737,6 +2939,273 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // =====================================================================
+            // LANGUAGE (TR/EN) & IN-GAME THEME SYSTEM TESTS (T75 - T86)
+            // =====================================================================
+
+            // T75: Default language is Turkish, TR/EN dictionary parity 100%, Turkish font glyph check
+            {
+                GameSettings.ResetToDefaults();
+                GameSettings.Load();
+                AssertTrue(GameSettings.Language == AppLanguage.Turkish, "Default language on fresh install must be Turkish");
+                AssertTrue(LocalizationManager.CurrentLanguage == AppLanguage.Turkish, "LocalizationManager synced to Turkish");
+                AssertEqual(LocalizationManager.TurkishKeyCount, LocalizationManager.EnglishKeyCount, "TR and EN dictionaries must have identical key counts");
+                foreach (string key in LocalizationManager.GetAllKeys())
+                {
+                    AssertTrue(LocalizationManager.HasKeyInBothLanguages(key), $"Missing translation key: {key}");
+                    AssertTrue(!string.IsNullOrEmpty(LocalizationManager.Get(key, AppLanguage.Turkish)), $"Empty TR value for {key}");
+                    AssertTrue(!string.IsNullOrEmpty(LocalizationManager.Get(key, AppLanguage.English)), $"Empty EN value for {key}");
+                }
+                Font uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                AssertTrue(uiFont != null && uiFont.HasCharacter('ç') && uiFont.HasCharacter('ğ') && uiFont.HasCharacter('ı')
+                    && uiFont.HasCharacter('İ') && uiFont.HasCharacter('ö') && uiFont.HasCharacter('ş') && uiFont.HasCharacter('ü'),
+                    "LegacyRuntime.ttf must support all Turkish & English glyphs");
+                Debug.Log($"[2048_TEST] PASS T75: Default Turkish language, {LocalizationManager.TurkishKeyCount} TR/EN key parity & Turkish glyphs verified");
+                passed++;
+            }
+
+            // T76: Switching to English translates ALL screens instantaneously without restart
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                SettingsUIView settings = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
+                ThemeSelectionUIView themes = UnityEngine.Object.FindFirstObjectByType<ThemeSelectionUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
+                SplashUIView splash = UnityEngine.Object.FindFirstObjectByType<SplashUIView>();
+
+                flow.SelectLanguage(AppLanguage.English);
+                AssertTrue(LocalizationManager.CurrentLanguage == AppLanguage.English, "Active language == English");
+                AssertTrue(mainMenu.PlayButton.GetComponentInChildren<Text>().text == "PLAY", "MainMenu PLAY translated");
+                AssertTrue(mainMenu.SettingsButton.GetComponentInChildren<Text>().text == "SETTINGS", "MainMenu SETTINGS translated");
+                AssertTrue(mainMenu.QuitButton.GetComponentInChildren<Text>().text == "EXIT", "MainMenu EXIT translated");
+                AssertTrue(settings.TitleText.text == "SETTINGS", "Settings title translated");
+                AssertTrue(boardUI.ScoreLabelText.text == "SCORE" && boardUI.BestLabelText.text == "BEST", "Gameplay SCORE/BEST translated");
+                AssertTrue(boardUI.UndoButtonLabel.text == "UNDO", "Gameplay UNDO translated");
+                AssertTrue(boardUI.GameOverTitleText.text == "GAME OVER" && boardUI.VictoryTitleText.text == "VICTORY! 2048", "Overlays translated");
+                AssertTrue(pause.TitleText.text == "PAUSED", "Pause title translated");
+                AssertTrue(splash.SkipHintText.text == "Tap anywhere to skip", "Splash skip hint translated");
+                AssertTrue(themes.ThemeCards[0].TitleLabel.text == "Duman", "Theme cards localized");
+                Debug.Log("[2048_TEST] PASS T76: Instantaneous English translation verified across all screens");
+                passed++;
+            }
+
+            // T77: Language PlayerPrefs persistence across simulated restart & screen transitions
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+
+                GameSettings.SetLanguage(AppLanguage.English);
+                GameSettings.Load(); // simulated restart
+                AssertTrue(GameSettings.Language == AppLanguage.English && LocalizationManager.CurrentLanguage == AppLanguage.English, "English persisted across reload");
+                flow.ShowMainMenu();
+                AssertTrue(mainMenu.PlayButton.GetComponentInChildren<Text>().text == "PLAY", "MainMenu preserves English after return");
+                flow.StartGameplay();
+                flow.ReturnToMainMenuFromPause();
+                AssertTrue(mainMenu.QuitButton.GetComponentInChildren<Text>().text == "EXIT", "Language retained across Gameplay->MainMenu");
+                Debug.Log("[2048_TEST] PASS T77: Language PlayerPrefs persistence across restart & navigation verified");
+                passed++;
+            }
+
+            // T78: Switching back to Turkish restores all Turkish labels cleanly
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+                SettingsUIView settings = UnityEngine.Object.FindFirstObjectByType<SettingsUIView>();
+
+                flow.SelectLanguage(AppLanguage.Turkish);
+                AssertTrue(mainMenu.PlayButton.GetComponentInChildren<Text>().text == "OYNA", "MainMenu OYNA restored");
+                AssertTrue(mainMenu.QuitButton.GetComponentInChildren<Text>().text == "ÇIKIŞ", "MainMenu ÇIKIŞ restored");
+                AssertTrue(settings.TitleText.text == "AYARLAR", "Settings AYARLAR restored");
+                AssertTrue(boardUI.UndoButtonLabel.text == "GERİ AL" && boardUI.GameOverTitleText.text == "OYUN BİTTİ", "Gameplay Turkish restored");
+                Debug.Log("[2048_TEST] PASS T78: Switching back to Turkish restores all UI labels cleanly");
+                passed++;
+            }
+
+            // T79: All 4 AI theme background sprites exist in Assets/Art/Themes/ & raw outputs in Evidence/Original_AI_Outputs/
+            {
+                string projectRoot = Directory.GetParent(Application.dataPath).FullName;
+                string[] assetPaths = { ThemeDumanPath, ThemeMidnightPath, ThemeEmeraldPath, ThemeCrimsonPath };
+                string[] rawPaths =
+                {
+                    "Evidence/Original_AI_Outputs/Gemini_Theme_Duman_Original.png",
+                    "Evidence/Original_AI_Outputs/Gemini_Theme_MidnightBlue_Original.png",
+                    "Evidence/Original_AI_Outputs/Gemini_Theme_EmeraldForest_Original.png",
+                    "Evidence/Original_AI_Outputs/Gemini_Theme_CrimsonNight_Original.png"
+                };
+
+                for (int i = 0; i < assetPaths.Length; i++)
+                {
+                    Sprite sp = AssetDatabase.LoadAssetAtPath<Sprite>(assetPaths[i]);
+                    AssertTrue(sp != null, $"Theme sprite missing: {assetPaths[i]}");
+                    AssertTrue(File.Exists(Path.Combine(projectRoot, rawPaths[i])), $"Raw AI theme output missing: {rawPaths[i]}");
+                }
+                Debug.Log("[2048_TEST] PASS T79: All 4 AI theme sprites & raw AI originals verified");
+                passed++;
+            }
+
+            // T80: Selecting each of the 4 themes updates ThemeManager sprite, palette & active card highlight live
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                ThemeManager themeMgr = UnityEngine.Object.FindFirstObjectByType<ThemeManager>();
+                ThemeSelectionUIView themeView = UnityEngine.Object.FindFirstObjectByType<ThemeSelectionUIView>();
+
+                foreach (GameThemeId id in new[] { GameThemeId.Duman, GameThemeId.MidnightBlue, GameThemeId.EmeraldForest, GameThemeId.CrimsonNight })
+                {
+                    flow.SelectTheme(id);
+                    AssertTrue(themeMgr.CurrentTheme == id, $"ThemeManager active theme == {id}");
+                    AssertTrue(themeMgr.GlobalBackgroundImage.sprite == themeMgr.GetThemeSprite(id), $"Background sprite updated for {id}");
+                    AssertTrue(themeView.SelectedTheme == id, $"ThemeSelectionUIView selected == {id}");
+                    AssertTrue(themeView.ThemeCards[(int)id].BorderOutline.color == UIThemePalette.AccentGold, $"Gold highlight frame on {id}");
+                }
+                Debug.Log("[2048_TEST] PASS T80: All 4 themes (Duman, MidnightBlue, EmeraldForest, CrimsonNight) apply live");
+                passed++;
+            }
+
+            // T81: Theme persistence in PlayerPrefs across simulated restart (default Duman)
+            {
+                GameSettings.ResetToDefaults();
+                AssertTrue(GameSettings.Theme == GameThemeId.Duman, "Default theme must be Duman");
+                GameSettings.SetTheme(GameThemeId.EmeraldForest);
+                GameSettings.Load();
+                AssertTrue(GameSettings.Theme == GameThemeId.EmeraldForest, "EmeraldForest persisted across simulated restart");
+                GameSettings.SetTheme(GameThemeId.CrimsonNight);
+                GameSettings.Load();
+                AssertTrue(GameSettings.Theme == GameThemeId.CrimsonNight, "CrimsonNight persisted across simulated restart");
+                Debug.Log("[2048_TEST] PASS T81: Theme PlayerPrefs persistence verified");
+                passed++;
+            }
+
+            // T82: Complete independence of Language, Theme, BoardSize, and BestScore preferences
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameSettings.ResetToDefaults();
+                int prevBest = PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
+                try
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, 2048);
+                    PlayerPrefs.Save();
+                    GameSettings.SetBoardSize(5);
+                    flow.SelectTheme(GameThemeId.MidnightBlue);
+                    flow.SelectLanguage(AppLanguage.English);
+
+                    GameSettings.Load();
+                    AssertTrue(GameSettings.Language == AppLanguage.English, "Language stayed English");
+                    AssertTrue(GameSettings.Theme == GameThemeId.MidnightBlue, "Theme stayed MidnightBlue");
+                    AssertEqual(5, GameSettings.BoardSize, "BoardSize stayed 5");
+                    AssertEqual(2048, PlayerPrefs.GetInt(GameController.BestScoreKey, 0), "BestScore untouched");
+
+                    flow.SelectTheme(GameThemeId.CrimsonNight);
+                    AssertTrue(GameSettings.Language == AppLanguage.English, "Theme change did NOT alter Language");
+                    AssertEqual(5, GameSettings.BoardSize, "Theme change did NOT alter BoardSize");
+                }
+                finally
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, prevBest);
+                    PlayerPrefs.Save();
+                    GameSettings.ResetToDefaults();
+                }
+                Debug.Log("[2048_TEST] PASS T82: Language, Theme, BoardSize & BestScore independence verified");
+                passed++;
+            }
+
+            // T83: Mid-game theme change via Pause -> Themes preserves active board, score, Undo history & timeScale
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                ThemeManager themeMgr = UnityEngine.Object.FindFirstObjectByType<ThemeManager>();
+
+                GameSettings.ResetToDefaults();
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 16, 16, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 },
+                    { 0, 0, 0, 0 }
+                }, score: 64);
+                controller.PerformMove(MoveDirection.Left);
+                int scoreBeforeTheme = controller.Model.Score;
+                int undoBeforeTheme = controller.Model.UndoCount;
+
+                flow.PauseGame();
+                flow.OpenThemes();
+                AssertTrue(flow.CurrentScreen == AppScreen.Themes, "Opened Themes from Pause");
+                flow.SelectTheme(GameThemeId.EmeraldForest);
+                flow.CloseThemes();
+                AssertTrue(flow.CurrentScreen == AppScreen.Paused, "Closed Themes back to Pause");
+                flow.ResumeGame();
+
+                AssertTrue(flow.CurrentScreen == AppScreen.Gameplay && Mathf.Approximately(Time.timeScale, 1f), "Resumed Gameplay cleanly");
+                AssertTrue(themeMgr.CurrentTheme == GameThemeId.EmeraldForest, "New theme applied live during gameplay");
+                AssertEqual(scoreBeforeTheme, controller.Model.Score, "Score preserved across mid-game theme switch");
+                AssertEqual(undoBeforeTheme, controller.Model.UndoCount, "Undo history preserved across mid-game theme switch");
+                Debug.Log("[2048_TEST] PASS T83: Mid-game theme switch preserves active board, score & Undo history");
+                passed++;
+            }
+
+            // T84: Multi-resolution bounds check for updated SettingsCard & ThemeCard across 4 resolutions
+            {
+                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                (int w, int h)[] resolutions = { (1920, 1080), (1080, 1920), (1080, 2400), (720, 1600) };
+                foreach ((int w, int h) in resolutions)
+                {
+                    VerifyCardFitsCanvas(canvas, "SafeAreaRoot/SettingsPanel/SettingsCard", w, h);
+                    VerifyCardFitsCanvas(canvas, "SafeAreaRoot/ThemePanel/ThemeCard", w, h);
+                    VerifyCardFitsCanvas(canvas, "SafeAreaRoot/PausePanel/PauseCard", w, h);
+                }
+                Debug.Log("[2048_TEST] PASS T84: Multi-resolution bounds check passed for SettingsCard, ThemeCard & PauseCard");
+                passed++;
+            }
+
+            // T85: Zero Missing Scripts & full Inspector wiring for ThemeManager & ThemeSelectionUIView
+            {
+                Scene activeScene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                int missingScripts = 0;
+                foreach (GameObject root in activeScene.GetRootGameObjects())
+                {
+                    foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        missingScripts += GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+                    }
+                }
+                AssertEqual(0, missingScripts, "Zero Missing Scripts after Language & Theme integration");
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                AssertTrue(flow != null && flow.HasValidReferences(), "GameFlowManager + ThemeManager + ThemeSelectionUIView all wired");
+                Debug.Log("[2048_TEST] PASS T85: Zero Missing Scripts & complete Language/Theme Inspector wiring verified");
+                passed++;
+            }
+
+            // T86: Real Screenshot Evidence Capture for all 9 Language & Theme screens
+            {
+                CaptureLanguageAndThemeScreenshots();
+                string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots", "Day3_LangTheme");
+                string[] expected =
+                {
+                    "01_Settings_TR.png",
+                    "02_Settings_EN.png",
+                    "03_MainMenu_EN.png",
+                    "04_Gameplay_EN.png",
+                    "05_ThemeSelection.png",
+                    "06_Theme_Duman.png",
+                    "07_Theme_MidnightBlue.png",
+                    "08_Theme_EmeraldForest.png",
+                    "09_Theme_CrimsonNight.png"
+                };
+                foreach (string f in expected)
+                {
+                    string full = Path.Combine(dir, f);
+                    AssertTrue(File.Exists(full) && new FileInfo(full).Length > 15000, $"Expected real screenshot missing: {full}");
+                }
+
+                // Restore defaults & MainScene cleanly
+                GameSettings.ResetToDefaults();
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log("[2048_TEST] PASS T86: All 9 real Language & Theme verification screenshots captured and verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
         }
 
@@ -3503,6 +3972,143 @@ namespace Puzzle2048.Editor
             return btn;
         }
 
+        private static void ConfigureThemeBackgroundSprites(
+            out Sprite dumanSprite,
+            out Sprite midnightSprite,
+            out Sprite emeraldSprite,
+            out Sprite crimsonSprite)
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            ConfigureThemeSpriteImporter(ThemeDumanPath);
+            ConfigureThemeSpriteImporter(ThemeMidnightPath);
+            ConfigureThemeSpriteImporter(ThemeEmeraldPath);
+            ConfigureThemeSpriteImporter(ThemeCrimsonPath);
+
+            dumanSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ThemeDumanPath);
+            midnightSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ThemeMidnightPath);
+            emeraldSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ThemeEmeraldPath);
+            crimsonSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ThemeCrimsonPath);
+
+            if (dumanSprite == null || midnightSprite == null || emeraldSprite == null || crimsonSprite == null)
+            {
+                throw new InvalidOperationException("One or more AI theme background sprites failed to load from Assets/Art/Themes/.");
+            }
+        }
+
+        private static void ConfigureThemeSpriteImporter(string assetPath)
+        {
+            TextureImporter importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer == null)
+            {
+                throw new FileNotFoundException($"Theme background asset missing at {assetPath}");
+            }
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.maxTextureSize = 2048;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = false;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+        }
+
+        private static void CaptureLanguageAndThemeScreenshots()
+        {
+            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Camera mainCam = Camera.main;
+            GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+            GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+            BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+            string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots", "Day3_LangTheme");
+            Directory.CreateDirectory(outDir);
+
+            RenderMode originalMode = canvas.renderMode;
+            Camera originalCam = canvas.worldCamera;
+            float originalPlaneDist = canvas.planeDistance;
+
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = mainCam;
+            canvas.planeDistance = 5f;
+
+            try
+            {
+                GameSettings.ResetToDefaults();
+
+                // 1. Türkçe Ayarlar (1080x1920)
+                flow.SelectLanguage(AppLanguage.Turkish);
+                flow.SelectTheme(GameThemeId.Duman);
+                flow.OpenSettings();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "01_Settings_TR.png"));
+
+                // 2. İngilizce Ayarlar (1080x1920)
+                flow.SelectLanguage(AppLanguage.English);
+                flow.OpenSettings();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "02_Settings_EN.png"));
+
+                // 3. İngilizce Ana Menü (1080x1920)
+                flow.ShowMainMenu();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "03_MainMenu_EN.png"));
+
+                // 4. İngilizce Oyun Ekranı (1920x1080 Windows showcase)
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 },
+                    { 512, 1024, 2048, 4 },
+                    { 2, 8, 16, 0 }
+                }, score: 4280);
+                controller.PerformMove(MoveDirection.Right);
+                boardUI.SnapAnimations(controller.Model);
+                boardUI.Render(controller.Model);
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "04_Gameplay_EN.png"));
+
+                // 5. Tema Seçim Ekranı (TR, 1080x1920)
+                flow.SelectLanguage(AppLanguage.Turkish);
+                flow.SelectTheme(GameThemeId.Duman);
+                flow.OpenSettings();
+                flow.OpenThemes();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "05_ThemeSelection.png"));
+
+                // Showcase board for all 4 themes (1080x1920 portrait mobile view)
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 4, 16, 64, 256 },
+                    { 2, 32, 128, 512 },
+                    { 8, 64, 256, 1024 },
+                    { 2, 4, 8, 2048 }
+                }, score: 8640);
+                boardUI.Render(controller.Model);
+
+                // 6. Duman Teması
+                flow.SelectTheme(GameThemeId.Duman);
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "06_Theme_Duman.png"));
+
+                // 7. Midnight Blue Teması
+                flow.SelectTheme(GameThemeId.MidnightBlue);
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "07_Theme_MidnightBlue.png"));
+
+                // 8. Emerald Forest Teması
+                flow.SelectTheme(GameThemeId.EmeraldForest);
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "08_Theme_EmeraldForest.png"));
+
+                // 9. Crimson Night Teması
+                flow.SelectTheme(GameThemeId.CrimsonNight);
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "09_Theme_CrimsonNight.png"));
+            }
+            finally
+            {
+                GameSettings.ResetToDefaults();
+                Time.timeScale = 1f;
+                canvas.renderMode = originalMode;
+                canvas.worldCamera = originalCam;
+                canvas.planeDistance = originalPlaneDist;
+            }
+        }
+
         private static void CreateSettingToggleRow(
             string name,
             Transform parent,
@@ -3515,11 +4121,14 @@ namespace Puzzle2048.Editor
             out Button toggleButton,
             out Text statusLabel,
             out Image trackImage,
-            out RectTransform knobRect)
+            out RectTransform knobRect,
+            out Text titleTxt,
+            out Text subTxt,
+            float rowHeight = 132f)
         {
             GameObject row = CreateUIObject(name, parent);
             RectTransform rowRt = row.GetComponent<RectTransform>();
-            rowRt.sizeDelta = new Vector2(720f, 132f);
+            rowRt.sizeDelta = new Vector2(740f, rowHeight);
             rowRt.anchoredPosition = new Vector2(0f, anchoredY);
 
             Image rowBg = row.AddComponent<Image>();
@@ -3527,21 +4136,21 @@ namespace Puzzle2048.Editor
             rowBg.type = Image.Type.Sliced;
             rowBg.color = UIThemePalette.ElevatedSurface;
 
-            Text titleTxt = CreateText("Title", row.transform, font, title, 32, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            titleTxt = CreateText("Title", row.transform, font, title, 28, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
             RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0f, 0.45f);
+            titleRt.anchorMin = new Vector2(0f, 0.46f);
             titleRt.anchorMax = new Vector2(0.62f, 0.92f);
-            titleRt.offsetMin = new Vector2(32f, 0f);
+            titleRt.offsetMin = new Vector2(28f, 0f);
             titleRt.offsetMax = Vector2.zero;
 
-            Text subTxt = CreateText("Subtitle", row.transform, font, subtitle, 23, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
+            subTxt = CreateText("Subtitle", row.transform, font, subtitle, 20, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
             RectTransform subRt = subTxt.GetComponent<RectTransform>();
-            subRt.anchorMin = new Vector2(0f, 0.10f);
+            subRt.anchorMin = new Vector2(0f, 0.08f);
             subRt.anchorMax = new Vector2(0.62f, 0.48f);
-            subRt.offsetMin = new Vector2(32f, 0f);
+            subRt.offsetMin = new Vector2(28f, 0f);
             subRt.offsetMax = Vector2.zero;
 
-            statusLabel = CreateText("StatusLabel", row.transform, font, "AÇIK", 24, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleRight);
+            statusLabel = CreateText("StatusLabel", row.transform, font, "AÇIK", 22, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleRight);
             RectTransform statusRt = statusLabel.GetComponent<RectTransform>();
             statusRt.anchorMin = new Vector2(0.56f, 0f);
             statusRt.anchorMax = new Vector2(0.77f, 1f);
@@ -3554,8 +4163,8 @@ namespace Puzzle2048.Editor
             switchRt.anchorMin = new Vector2(1f, 0.5f);
             switchRt.anchorMax = new Vector2(1f, 0.5f);
             switchRt.pivot = new Vector2(1f, 0.5f);
-            switchRt.sizeDelta = new Vector2(124f, 64f);
-            switchRt.anchoredPosition = new Vector2(-28f, 0f);
+            switchRt.sizeDelta = new Vector2(120f, 58f);
+            switchRt.anchoredPosition = new Vector2(-24f, 0f);
 
             trackImage = switchObj.AddComponent<Image>();
             trackImage.sprite = pillSprite;
@@ -3571,7 +4180,7 @@ namespace Puzzle2048.Editor
             knobRect.anchorMin = new Vector2(0.5f, 0.5f);
             knobRect.anchorMax = new Vector2(0.5f, 0.5f);
             knobRect.pivot = new Vector2(0.5f, 0.5f);
-            knobRect.sizeDelta = new Vector2(50f, 50f);
+            knobRect.sizeDelta = new Vector2(46f, 46f);
             knobRect.anchoredPosition = new Vector2(32f, 0f);
 
             Image knobImg = knobObj.AddComponent<Image>();
@@ -3623,11 +4232,13 @@ namespace Puzzle2048.Editor
             float anchoredY,
             out Button s3Btn, out Image s3Bg, out Text s3Lbl,
             out Button s4Btn, out Image s4Bg, out Text s4Lbl,
-            out Button s5Btn, out Image s5Bg, out Text s5Lbl)
+            out Button s5Btn, out Image s5Bg, out Text s5Lbl,
+            out Text titleTxt, out Text subTxt,
+            float rowHeight = 132f)
         {
             GameObject row = CreateUIObject(name, parent);
             RectTransform rowRt = row.GetComponent<RectTransform>();
-            rowRt.sizeDelta = new Vector2(720f, 132f);
+            rowRt.sizeDelta = new Vector2(740f, rowHeight);
             rowRt.anchoredPosition = new Vector2(0f, anchoredY);
 
             Image rowBg = row.AddComponent<Image>();
@@ -3635,50 +4246,229 @@ namespace Puzzle2048.Editor
             rowBg.type = Image.Type.Sliced;
             rowBg.color = UIThemePalette.ElevatedSurface;
 
-            Text titleTxt = CreateText("Title", row.transform, font, "TAHTA BOYUTU", 30, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            titleTxt = CreateText("Title", row.transform, font, "TAHTA BOYUTU", 27, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
             RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
-            titleRt.anchorMin = new Vector2(0f, 0.48f);
+            titleRt.anchorMin = new Vector2(0f, 0.46f);
             titleRt.anchorMax = new Vector2(0.46f, 0.92f);
-            titleRt.offsetMin = new Vector2(32f, 0f);
+            titleRt.offsetMin = new Vector2(28f, 0f);
             titleRt.offsetMax = Vector2.zero;
 
-            Text subTxt = CreateText("Subtitle", row.transform, font, "Yeni oyunda uygulanır", 21, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
+            subTxt = CreateText("Subtitle", row.transform, font, "Yeni oyunda uygulanır", 19, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
             RectTransform subRt = subTxt.GetComponent<RectTransform>();
-            subRt.anchorMin = new Vector2(0f, 0.10f);
+            subRt.anchorMin = new Vector2(0f, 0.08f);
             subRt.anchorMax = new Vector2(0.46f, 0.48f);
-            subRt.offsetMin = new Vector2(32f, 0f);
+            subRt.offsetMin = new Vector2(28f, 0f);
             subRt.offsetMax = Vector2.zero;
 
-            // 3 compact pills on the right half of the 720px row (each 108x64)
-            s3Btn = CreateRoundedButton("SettingsSize3x3Button", row.transform, font, rowSprite, "3×3", new Vector2(108f, 64f), UIThemePalette.CardSurface, UIThemePalette.TextPrimary, 26);
+            s3Btn = CreateRoundedButton("SettingsSize3x3Button", row.transform, font, rowSprite, "3×3", new Vector2(104f, 58f), UIThemePalette.CardSurface, UIThemePalette.TextPrimary, 24);
             RectTransform rt3 = s3Btn.GetComponent<RectTransform>();
-            rt3.anchorMin = new Vector2(1f, 0.5f);
-            rt3.anchorMax = new Vector2(1f, 0.5f);
-            rt3.pivot = new Vector2(1f, 0.5f);
-            rt3.anchoredPosition = new Vector2(-264f, 0f);
+            rt3.anchorMin = new Vector2(1f, 0.5f); rt3.anchorMax = new Vector2(1f, 0.5f); rt3.pivot = new Vector2(1f, 0.5f);
+            rt3.anchoredPosition = new Vector2(-252f, 0f);
             AddOutlineDecoration(s3Btn.transform, outlineSprite, UIThemePalette.DividerLine);
-            s3Bg = s3Btn.GetComponent<Image>();
-            s3Lbl = s3Btn.GetComponentInChildren<Text>();
+            s3Bg = s3Btn.GetComponent<Image>(); s3Lbl = s3Btn.GetComponentInChildren<Text>();
 
-            s4Btn = CreateRoundedButton("SettingsSize4x4Button", row.transform, font, rowSprite, "4×4", new Vector2(108f, 64f), UIThemePalette.AccentGold, UIThemePalette.TextOnGold, 26);
+            s4Btn = CreateRoundedButton("SettingsSize4x4Button", row.transform, font, rowSprite, "4×4", new Vector2(104f, 58f), UIThemePalette.AccentGold, UIThemePalette.TextOnGold, 24);
             RectTransform rt4 = s4Btn.GetComponent<RectTransform>();
-            rt4.anchorMin = new Vector2(1f, 0.5f);
-            rt4.anchorMax = new Vector2(1f, 0.5f);
-            rt4.pivot = new Vector2(1f, 0.5f);
-            rt4.anchoredPosition = new Vector2(-144f, 0f);
+            rt4.anchorMin = new Vector2(1f, 0.5f); rt4.anchorMax = new Vector2(1f, 0.5f); rt4.pivot = new Vector2(1f, 0.5f);
+            rt4.anchoredPosition = new Vector2(-138f, 0f);
             AddOutlineDecoration(s4Btn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
-            s4Bg = s4Btn.GetComponent<Image>();
-            s4Lbl = s4Btn.GetComponentInChildren<Text>();
+            s4Bg = s4Btn.GetComponent<Image>(); s4Lbl = s4Btn.GetComponentInChildren<Text>();
 
-            s5Btn = CreateRoundedButton("SettingsSize5x5Button", row.transform, font, rowSprite, "5×5", new Vector2(108f, 64f), UIThemePalette.CardSurface, UIThemePalette.TextPrimary, 26);
+            s5Btn = CreateRoundedButton("SettingsSize5x5Button", row.transform, font, rowSprite, "5×5", new Vector2(104f, 58f), UIThemePalette.CardSurface, UIThemePalette.TextPrimary, 24);
             RectTransform rt5 = s5Btn.GetComponent<RectTransform>();
-            rt5.anchorMin = new Vector2(1f, 0.5f);
-            rt5.anchorMax = new Vector2(1f, 0.5f);
-            rt5.pivot = new Vector2(1f, 0.5f);
+            rt5.anchorMin = new Vector2(1f, 0.5f); rt5.anchorMax = new Vector2(1f, 0.5f); rt5.pivot = new Vector2(1f, 0.5f);
             rt5.anchoredPosition = new Vector2(-24f, 0f);
             AddOutlineDecoration(s5Btn.transform, outlineSprite, UIThemePalette.DividerLine);
-            s5Bg = s5Btn.GetComponent<Image>();
-            s5Lbl = s5Btn.GetComponentInChildren<Text>();
+            s5Bg = s5Btn.GetComponent<Image>(); s5Lbl = s5Btn.GetComponentInChildren<Text>();
+        }
+
+        private static void CreateLanguageSettingRow(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite rowSprite,
+            Sprite outlineSprite,
+            float anchoredY,
+            out Button trBtn, out Image trBg, out Text trLbl,
+            out Button enBtn, out Image enBg, out Text enLbl,
+            out Text titleTxt, out Text subTxt,
+            float rowHeight = 98f)
+        {
+            GameObject row = CreateUIObject(name, parent);
+            RectTransform rowRt = row.GetComponent<RectTransform>();
+            rowRt.sizeDelta = new Vector2(740f, rowHeight);
+            rowRt.anchoredPosition = new Vector2(0f, anchoredY);
+
+            Image rowBg = row.AddComponent<Image>();
+            rowBg.sprite = rowSprite;
+            rowBg.type = Image.Type.Sliced;
+            rowBg.color = UIThemePalette.ElevatedSurface;
+
+            titleTxt = CreateText("Title", row.transform, font, "DİL / LANGUAGE", 27, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0f, 0.46f); titleRt.anchorMax = new Vector2(0.50f, 0.92f);
+            titleRt.offsetMin = new Vector2(28f, 0f); titleRt.offsetMax = Vector2.zero;
+
+            subTxt = CreateText("Subtitle", row.transform, font, "Oyun arayüz dili", 19, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleLeft);
+            RectTransform subRt = subTxt.GetComponent<RectTransform>();
+            subRt.anchorMin = new Vector2(0f, 0.08f); subRt.anchorMax = new Vector2(0.50f, 0.48f);
+            subRt.offsetMin = new Vector2(28f, 0f); subRt.offsetMax = Vector2.zero;
+
+            trBtn = CreateRoundedButton("LanguageTrButton", row.transform, font, rowSprite, "Türkçe", new Vector2(150f, 58f), UIThemePalette.AccentGold, UIThemePalette.TextOnGold, 23);
+            RectTransform rtTr = trBtn.GetComponent<RectTransform>();
+            rtTr.anchorMin = new Vector2(1f, 0.5f); rtTr.anchorMax = new Vector2(1f, 0.5f); rtTr.pivot = new Vector2(1f, 0.5f);
+            rtTr.anchoredPosition = new Vector2(-186f, 0f);
+            AddOutlineDecoration(trBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+            trBg = trBtn.GetComponent<Image>(); trLbl = trBtn.GetComponentInChildren<Text>();
+
+            enBtn = CreateRoundedButton("LanguageEnButton", row.transform, font, rowSprite, "English", new Vector2(150f, 58f), UIThemePalette.CardSurface, UIThemePalette.TextPrimary, 23);
+            RectTransform rtEn = enBtn.GetComponent<RectTransform>();
+            rtEn.anchorMin = new Vector2(1f, 0.5f); rtEn.anchorMax = new Vector2(1f, 0.5f); rtEn.pivot = new Vector2(1f, 0.5f);
+            rtEn.anchoredPosition = new Vector2(-24f, 0f);
+            AddOutlineDecoration(enBtn.transform, outlineSprite, UIThemePalette.DividerLine);
+            enBg = enBtn.GetComponent<Image>(); enLbl = enBtn.GetComponentInChildren<Text>();
+        }
+
+        private static void CreateThemeActionSettingRow(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite rowSprite,
+            Sprite outlineSprite,
+            float anchoredY,
+            out Button themesBtn, out Text themesBtnLbl,
+            out Text titleTxt, out Text subTxt,
+            float rowHeight = 98f)
+        {
+            GameObject row = CreateUIObject(name, parent);
+            RectTransform rowRt = row.GetComponent<RectTransform>();
+            rowRt.sizeDelta = new Vector2(740f, rowHeight);
+            rowRt.anchoredPosition = new Vector2(0f, anchoredY);
+
+            Image rowBg = row.AddComponent<Image>();
+            rowBg.sprite = rowSprite;
+            rowBg.type = Image.Type.Sliced;
+            rowBg.color = UIThemePalette.ElevatedSurface;
+
+            titleTxt = CreateText("Title", row.transform, font, "ARKA PLAN TEMASI", 27, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            RectTransform titleRt = titleTxt.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0f, 0.46f); titleRt.anchorMax = new Vector2(0.56f, 0.92f);
+            titleRt.offsetMin = new Vector2(28f, 0f); titleRt.offsetMax = Vector2.zero;
+
+            subTxt = CreateText("Subtitle", row.transform, font, "Duman", 20, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleLeft);
+            RectTransform subRt = subTxt.GetComponent<RectTransform>();
+            subRt.anchorMin = new Vector2(0f, 0.08f); subRt.anchorMax = new Vector2(0.56f, 0.48f);
+            subRt.offsetMin = new Vector2(28f, 0f); subRt.offsetMax = Vector2.zero;
+
+            themesBtn = CreateRoundedButton("OpenThemesButton", row.transform, font, rowSprite, "TEMALAR", new Vector2(236f, 60f), UIThemePalette.AccentGold, UIThemePalette.TextOnGold, 24);
+            RectTransform rtBtn = themesBtn.GetComponent<RectTransform>();
+            rtBtn.anchorMin = new Vector2(1f, 0.5f); rtBtn.anchorMax = new Vector2(1f, 0.5f); rtBtn.pivot = new Vector2(1f, 0.5f);
+            rtBtn.anchoredPosition = new Vector2(-24f, 0f);
+            themesBtnLbl = themesBtn.GetComponentInChildren<Text>();
+        }
+
+        private static ThemeSelectionUIView.ThemeCardSlot CreateThemePreviewCard(
+            string name,
+            Transform parent,
+            Font font,
+            Sprite cardSprite,
+            Sprite pillSprite,
+            Sprite outlineSprite,
+            GameThemeId themeId,
+            Sprite previewSprite,
+            Vector2 anchoredPos)
+        {
+            ThemePalette pal = ThemePalette.Get(themeId);
+
+            GameObject cardObj = CreateUIObject(name, parent);
+            RectTransform cardRt = cardObj.GetComponent<RectTransform>();
+            cardRt.sizeDelta = new Vector2(354f, 336f);
+            cardRt.anchoredPosition = anchoredPos;
+
+            Image cardBg = cardObj.AddComponent<Image>();
+            cardBg.sprite = cardSprite;
+            cardBg.type = Image.Type.Sliced;
+            cardBg.color = UIThemePalette.ElevatedSurface;
+
+            Button btn = cardObj.AddComponent<Button>();
+            btn.targetGraphic = cardBg;
+            cardObj.AddComponent<UIButtonFeedback>();
+
+            // Thumbnail Preview Area (top 62% of card)
+            GameObject previewObj = CreateUIObject("PreviewImage", cardObj.transform);
+            RectTransform prevRt = previewObj.GetComponent<RectTransform>();
+            prevRt.anchorMin = new Vector2(0f, 0.36f);
+            prevRt.anchorMax = new Vector2(1f, 1f);
+            prevRt.offsetMin = new Vector2(14f, 4f);
+            prevRt.offsetMax = new Vector2(-14f, -14f);
+            Image prevImg = previewObj.AddComponent<Image>();
+            prevImg.sprite = previewSprite;
+            prevImg.preserveAspect = false;
+            prevImg.color = Color.white;
+            prevImg.raycastTarget = false;
+
+            // Theme Accent Color Bar under thumbnail
+            GameObject swatchObj = CreateUIObject("AccentBar", cardObj.transform);
+            RectTransform swatchRt = swatchObj.GetComponent<RectTransform>();
+            swatchRt.anchorMin = new Vector2(0f, 0.34f);
+            swatchRt.anchorMax = new Vector2(1f, 0.37f);
+            swatchRt.offsetMin = new Vector2(14f, 0f);
+            swatchRt.offsetMax = new Vector2(-14f, 0f);
+            Image swatchImg = swatchObj.AddComponent<Image>();
+            swatchImg.color = pal.AccentSwatch;
+            swatchImg.raycastTarget = false;
+
+            // Active / Selected Pill Badge inside top-right of thumbnail
+            GameObject badgeObj = CreateUIObject("SelectedBadge", previewObj.transform);
+            RectTransform badgeRt = badgeObj.GetComponent<RectTransform>();
+            badgeRt.anchorMin = new Vector2(0.5f, 1f);
+            badgeRt.anchorMax = new Vector2(0.5f, 1f);
+            badgeRt.pivot = new Vector2(0.5f, 1f);
+            badgeRt.sizeDelta = new Vector2(210f, 38f);
+            badgeRt.anchoredPosition = new Vector2(0f, -10f);
+            Image badgeBg = badgeObj.AddComponent<Image>();
+            badgeBg.sprite = pillSprite;
+            badgeBg.type = Image.Type.Sliced;
+            badgeBg.color = themeId == GameThemeId.Duman ? UIThemePalette.AccentGold : UIThemePalette.Hex(0x14, 0x18, 0x22, 210);
+            badgeBg.raycastTarget = false;
+
+            Text badgeLbl = CreateText("BadgeLabel", badgeObj.transform, font, themeId == GameThemeId.Duman ? "SEÇİLİ" : "Seçmek için dokunun", 18, FontStyle.Bold, themeId == GameThemeId.Duman ? UIThemePalette.TextOnGold : UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            badgeLbl.raycastTarget = false;
+            StretchFull(badgeLbl.GetComponent<RectTransform>());
+
+            // Theme Title & Subtitle (bottom 34% of card)
+            Text titleLbl = CreateText("TitleLabel", cardObj.transform, font, LocalizationManager.Get(pal.NameKey), 28, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform titleRt = titleLbl.GetComponent<RectTransform>();
+            titleRt.anchorMin = new Vector2(0f, 0.16f); titleRt.anchorMax = new Vector2(1f, 0.34f);
+            titleRt.offsetMin = new Vector2(10f, 0f); titleRt.offsetMax = new Vector2(-10f, 0f);
+            titleLbl.raycastTarget = false;
+
+            Text subLbl = CreateText("SubtitleLabel", cardObj.transform, font, LocalizationManager.Get(pal.SubtitleKey), 18, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform subRt = subLbl.GetComponent<RectTransform>();
+            subRt.anchorMin = new Vector2(0f, 0.02f); subRt.anchorMax = new Vector2(1f, 0.18f);
+            subRt.offsetMin = new Vector2(10f, 0f); subRt.offsetMax = new Vector2(-10f, 0f);
+            subLbl.raycastTarget = false;
+
+            // Golden / Subtle Border Outline (on top)
+            GameObject borderObj = CreateUIObject("BorderOutline", cardObj.transform);
+            StretchFull(borderObj.GetComponent<RectTransform>());
+            Image borderImg = borderObj.AddComponent<Image>();
+            borderImg.sprite = outlineSprite;
+            borderImg.type = Image.Type.Sliced;
+            borderImg.color = themeId == GameThemeId.Duman ? UIThemePalette.AccentGold : UIThemePalette.DividerLine;
+            borderImg.raycastTarget = false;
+
+            return new ThemeSelectionUIView.ThemeCardSlot
+            {
+                ThemeId = themeId,
+                Button = btn,
+                PreviewImage = prevImg,
+                BorderOutline = borderImg,
+                BadgeBackground = badgeBg,
+                BadgeLabel = badgeLbl,
+                TitleLabel = titleLbl,
+                SubtitleLabel = subLbl
+            };
         }
 
         private static GameObject CreateBoardOverlayPanel(

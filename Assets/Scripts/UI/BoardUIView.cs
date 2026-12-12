@@ -8,7 +8,7 @@ namespace Puzzle2048.UI
     /// <summary>
     /// Renders the dynamic NxN (3x3, 4x4, 5x5) 2048 board, scores, Undo/Restart/Pause controls, and Win / Game Over overlays.
     /// Defers Win / Game Over overlays during active move animations until all tiles finish sliding/merging/spawning.
-    /// Contains presentation logic only; all game rules live in BoardModel.
+    /// Supports live TR/EN localization via LocalizationManager.
     /// </summary>
     public sealed class BoardUIView : MonoBehaviour
     {
@@ -21,27 +21,42 @@ namespace Puzzle2048.UI
         [SerializeField] private TileAnimationController animationController;
 
         [Header("Score & Header Controls")]
+        [SerializeField] private Text scoreLabelText;
         [SerializeField] private Text scoreValueText;
+        [SerializeField] private Text bestLabelText;
         [SerializeField] private Text bestScoreValueText;
         [SerializeField] private Text boardSizeBadgeText;
+        [SerializeField] private Text controlsHintText;
         [SerializeField] private Button undoButton;
+        [SerializeField] private Text undoButtonLabel;
         [SerializeField] private Button restartButton;
+        [SerializeField] private Text restartButtonLabel;
         [SerializeField] private Button pauseButton;
+        [SerializeField] private Text pauseButtonLabel;
 
         [Header("Status Overlays")]
         [SerializeField] private GameObject gameOverPanel;
+        [SerializeField] private Text gameOverTitleText;
         [SerializeField] private Text gameOverScoreText;
         [SerializeField] private Button gameOverUndoButton;
+        [SerializeField] private Text gameOverUndoLabel;
         [SerializeField] private Button gameOverRestartButton;
+        [SerializeField] private Text gameOverRestartLabel;
         [SerializeField] private Button gameOverMainMenuButton;
+        [SerializeField] private Text gameOverMainMenuLabel;
 
         [SerializeField] private GameObject victoryPanel;
+        [SerializeField] private Text victoryTitleText;
         [SerializeField] private Text victoryScoreText;
         [SerializeField] private Button victoryContinueButton;
+        [SerializeField] private Text victoryContinueLabel;
         [SerializeField] private Button victoryRestartButton;
+        [SerializeField] private Text victoryRestartLabel;
         [SerializeField] private Button victoryMainMenuButton;
+        [SerializeField] private Text victoryMainMenuLabel;
 
         private int _configuredGridSize = -1;
+        private int _lastScore;
 
         public event Action OnRestartClicked;
         public event Action OnContinueClicked;
@@ -58,103 +73,71 @@ namespace Puzzle2048.UI
         public Button GameOverUndoButton => gameOverUndoButton;
         public Button GameOverMainMenuButton => gameOverMainMenuButton;
         public Button VictoryMainMenuButton => victoryMainMenuButton;
+        public Text ScoreLabelText => scoreLabelText;
+        public Text BestLabelText => bestLabelText;
+        public Text UndoButtonLabel => undoButtonLabel;
+        public Text GameOverTitleText => gameOverTitleText;
+        public Text VictoryTitleText => victoryTitleText;
         public bool IsGameOverOverlayVisible => gameOverPanel != null && gameOverPanel.activeSelf;
         public bool IsVictoryOverlayVisible => victoryPanel != null && victoryPanel.activeSelf;
 
         private void Awake()
         {
-            if (undoButton != null)
-            {
-                undoButton.onClick.AddListener(HandleUndoClick);
-            }
+            if (undoButton != null) undoButton.onClick.AddListener(HandleUndoClick);
+            if (gameOverUndoButton != null) gameOverUndoButton.onClick.AddListener(HandleUndoClick);
+            if (restartButton != null) restartButton.onClick.AddListener(HandleRestartClick);
+            if (pauseButton != null) pauseButton.onClick.AddListener(HandlePauseClick);
+            if (gameOverRestartButton != null) gameOverRestartButton.onClick.AddListener(HandleRestartClick);
+            if (victoryRestartButton != null) victoryRestartButton.onClick.AddListener(HandleRestartClick);
+            if (victoryContinueButton != null) victoryContinueButton.onClick.AddListener(HandleContinueClick);
+            if (gameOverMainMenuButton != null) gameOverMainMenuButton.onClick.AddListener(HandleMainMenuClick);
+            if (victoryMainMenuButton != null) victoryMainMenuButton.onClick.AddListener(HandleMainMenuClick);
+        }
 
-            if (gameOverUndoButton != null)
-            {
-                gameOverUndoButton.onClick.AddListener(HandleUndoClick);
-            }
+        private void OnEnable()
+        {
+            LocalizationManager.OnLanguageChanged += HandleLanguageChanged;
+            ApplyLocalization();
+        }
 
-            if (restartButton != null)
-            {
-                restartButton.onClick.AddListener(HandleRestartClick);
-            }
-
-            if (pauseButton != null)
-            {
-                pauseButton.onClick.AddListener(HandlePauseClick);
-            }
-
-            if (gameOverRestartButton != null)
-            {
-                gameOverRestartButton.onClick.AddListener(HandleRestartClick);
-            }
-
-            if (victoryRestartButton != null)
-            {
-                victoryRestartButton.onClick.AddListener(HandleRestartClick);
-            }
-
-            if (victoryContinueButton != null)
-            {
-                victoryContinueButton.onClick.AddListener(HandleContinueClick);
-            }
-
-            if (gameOverMainMenuButton != null)
-            {
-                gameOverMainMenuButton.onClick.AddListener(HandleMainMenuClick);
-            }
-
-            if (victoryMainMenuButton != null)
-            {
-                victoryMainMenuButton.onClick.AddListener(HandleMainMenuClick);
-            }
+        private void OnDisable()
+        {
+            LocalizationManager.OnLanguageChanged -= HandleLanguageChanged;
         }
 
         private void OnDestroy()
         {
-            if (undoButton != null)
-            {
-                undoButton.onClick.RemoveListener(HandleUndoClick);
-            }
+            if (undoButton != null) undoButton.onClick.RemoveListener(HandleUndoClick);
+            if (gameOverUndoButton != null) gameOverUndoButton.onClick.RemoveListener(HandleUndoClick);
+            if (restartButton != null) restartButton.onClick.RemoveListener(HandleRestartClick);
+            if (pauseButton != null) pauseButton.onClick.RemoveListener(HandlePauseClick);
+            if (gameOverRestartButton != null) gameOverRestartButton.onClick.RemoveListener(HandleRestartClick);
+            if (victoryRestartButton != null) victoryRestartButton.onClick.RemoveListener(HandleRestartClick);
+            if (victoryContinueButton != null) victoryContinueButton.onClick.RemoveListener(HandleContinueClick);
+            if (gameOverMainMenuButton != null) gameOverMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
+            if (victoryMainMenuButton != null) victoryMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
+        }
 
-            if (gameOverUndoButton != null)
-            {
-                gameOverUndoButton.onClick.RemoveListener(HandleUndoClick);
-            }
+        public void ApplyLocalization()
+        {
+            if (scoreLabelText != null) scoreLabelText.text = LocalizationManager.Get("game_score");
+            if (bestLabelText != null) bestLabelText.text = LocalizationManager.Get("game_best");
+            if (controlsHintText != null) controlsHintText.text = LocalizationManager.Get("game_controls_hint");
+            if (undoButtonLabel != null) undoButtonLabel.text = LocalizationManager.Get("game_undo");
+            if (restartButtonLabel != null) restartButtonLabel.text = LocalizationManager.Get("game_new_game");
+            if (pauseButtonLabel != null) pauseButtonLabel.text = LocalizationManager.Get("game_pause");
 
-            if (restartButton != null)
-            {
-                restartButton.onClick.RemoveListener(HandleRestartClick);
-            }
+            if (gameOverTitleText != null) gameOverTitleText.text = LocalizationManager.Get("gameover_title");
+            if (gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", _lastScore);
+            if (gameOverUndoLabel != null) gameOverUndoLabel.text = LocalizationManager.Get("gameover_undo");
+            if (gameOverRestartLabel != null) gameOverRestartLabel.text = LocalizationManager.Get("gameover_retry");
+            if (gameOverMainMenuLabel != null) gameOverMainMenuLabel.text = LocalizationManager.Get("gameover_main_menu");
 
-            if (pauseButton != null)
-            {
-                pauseButton.onClick.RemoveListener(HandlePauseClick);
-            }
-
-            if (gameOverRestartButton != null)
-            {
-                gameOverRestartButton.onClick.RemoveListener(HandleRestartClick);
-            }
-
-            if (victoryRestartButton != null)
-            {
-                victoryRestartButton.onClick.RemoveListener(HandleRestartClick);
-            }
-
-            if (victoryContinueButton != null)
-            {
-                victoryContinueButton.onClick.RemoveListener(HandleContinueClick);
-            }
-
-            if (gameOverMainMenuButton != null)
-            {
-                gameOverMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
-            }
-
-            if (victoryMainMenuButton != null)
-            {
-                victoryMainMenuButton.onClick.RemoveListener(HandleMainMenuClick);
-            }
+            if (victoryTitleText != null) victoryTitleText.text = LocalizationManager.Get("victory_title");
+            if (victoryScoreText != null) victoryScoreText.text = LocalizationManager.Format("victory_score", _lastScore);
+            if (victoryContinueLabel != null) victoryContinueLabel.text = LocalizationManager.Get("victory_continue");
+            if (victoryRestartLabel != null) victoryRestartLabel.text = LocalizationManager.Get("victory_new_game");
+            if (victoryMainMenuLabel != null) victoryMainMenuLabel.text = LocalizationManager.Get("victory_main_menu");
         }
 
         public void SetVisible(bool visible)
@@ -167,15 +150,8 @@ namespace Puzzle2048.UI
 
         public void HideStatusOverlays()
         {
-            if (gameOverPanel != null)
-            {
-                gameOverPanel.SetActive(false);
-            }
-
-            if (victoryPanel != null)
-            {
-                victoryPanel.SetActive(false);
-            }
+            if (gameOverPanel != null) gameOverPanel.SetActive(false);
+            if (victoryPanel != null) victoryPanel.SetActive(false);
         }
 
         public void SnapAnimations(BoardModel model)
@@ -186,9 +162,6 @@ namespace Puzzle2048.UI
             }
         }
 
-        /// <summary>
-        /// Dynamically configures GridLayoutGroup cell size, spacing, padding, active cell count, and typography scale for 3x3, 4x4, or 5x5.
-        /// </summary>
         public void ConfigureGridSize(int size)
         {
             int normalized = BoardModel.NormalizeBoardSize(size);
@@ -215,19 +188,13 @@ namespace Puzzle2048.UI
                 for (int i = 0; i < cellViews.Length; i++)
                 {
                     TileCellView cell = cellViews[i];
-                    if (cell == null)
-                    {
-                        continue;
-                    }
+                    if (cell == null) continue;
 
                     bool active = i < activeCount;
                     cell.gameObject.SetActive(active);
                     cell.ResetVisualScale();
                     cell.SetFontScale(fontScale);
-                    if (!active)
-                    {
-                        cell.SetValue(0);
-                    }
+                    if (!active) cell.SetValue(0);
                 }
             }
 
@@ -253,10 +220,7 @@ namespace Puzzle2048.UI
 
         public void Render(BoardModel model)
         {
-            if (model == null)
-            {
-                return;
-            }
+            if (model == null) return;
 
             ConfigureGridSize(model.Size);
 
@@ -286,10 +250,7 @@ namespace Puzzle2048.UI
 
         public void RenderNewGame(BoardModel model)
         {
-            if (model == null)
-            {
-                return;
-            }
+            if (model == null) return;
 
             ConfigureGridSize(model.Size);
 
@@ -309,18 +270,13 @@ namespace Puzzle2048.UI
 
         public void RenderMove(BoardModel model, MoveResult result)
         {
-            if (model == null)
-            {
-                return;
-            }
+            if (model == null) return;
 
             ConfigureGridSize(model.Size);
 
             if (animationController != null && result.Moved)
             {
                 UpdateScoreAndControls(model);
-
-                // Never cover the board with GameOver/Victory while tiles are still sliding/merging/spawning.
                 HideStatusOverlays();
 
                 animationController.PlayMoveAnimation(model, result, cellViews, () =>
@@ -362,61 +318,27 @@ namespace Puzzle2048.UI
 
         private void UpdateScoreAndControls(BoardModel model)
         {
-            if (scoreValueText != null)
-            {
-                scoreValueText.text = model.Score.ToString();
-            }
+            _lastScore = model.Score;
 
-            if (bestScoreValueText != null)
-            {
-                bestScoreValueText.text = model.BestScore.ToString();
-            }
-
-            if (pauseButton != null)
-            {
-                pauseButton.interactable = model.State == GameState.Playing;
-            }
-
-            if (undoButton != null)
-            {
-                undoButton.interactable = model.CanUndo;
-            }
-
-            if (gameOverUndoButton != null)
-            {
-                gameOverUndoButton.interactable = model.CanUndo;
-            }
+            if (scoreValueText != null) scoreValueText.text = model.Score.ToString();
+            if (bestScoreValueText != null) bestScoreValueText.text = model.BestScore.ToString();
+            if (pauseButton != null) pauseButton.interactable = model.State == GameState.Playing;
+            if (undoButton != null) undoButton.interactable = model.CanUndo;
+            if (gameOverUndoButton != null) gameOverUndoButton.interactable = model.CanUndo;
         }
 
         private void UpdateOverlays(BoardModel model)
         {
+            _lastScore = model.Score;
             bool isGameOver = model.State == GameState.GameOver;
             bool isVictory = model.State == GameState.Won;
 
-            if (gameOverPanel != null)
-            {
-                gameOverPanel.SetActive(isGameOver);
-            }
+            if (gameOverPanel != null) gameOverPanel.SetActive(isGameOver);
+            if (isGameOver && gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", model.Score);
+            if (gameOverUndoButton != null) gameOverUndoButton.interactable = model.CanUndo;
 
-            if (isGameOver && gameOverScoreText != null)
-            {
-                gameOverScoreText.text = $"Skor: {model.Score}";
-            }
-
-            if (gameOverUndoButton != null)
-            {
-                gameOverUndoButton.interactable = model.CanUndo;
-            }
-
-            if (victoryPanel != null)
-            {
-                victoryPanel.SetActive(isVictory);
-            }
-
-            if (isVictory && victoryScoreText != null)
-            {
-                victoryScoreText.text = $"2048'e Ulaştın!\nSkor: {model.Score}";
-            }
+            if (victoryPanel != null) victoryPanel.SetActive(isVictory);
+            if (isVictory && victoryScoreText != null) victoryScoreText.text = LocalizationManager.Format("victory_score", model.Score);
         }
 
         public bool HasValidReferences()
@@ -428,10 +350,7 @@ namespace Puzzle2048.UI
 
             for (int i = 0; i < cellViews.Length; i++)
             {
-                if (cellViews[i] == null)
-                {
-                    return false;
-                }
+                if (cellViews[i] == null) return false;
             }
 
             return scoreValueText != null
@@ -497,10 +416,43 @@ namespace Puzzle2048.UI
             victoryMainMenuButton = winMainMenuBtn;
         }
 
+        public void SetLocalizedLabelReferences(
+            Text scoreLbl,
+            Text bestLbl,
+            Text hintTxt,
+            Text undoLbl,
+            Text restartLbl,
+            Text pauseLbl,
+            Text goTitle,
+            Text goUndoLbl,
+            Text goRestartLbl,
+            Text goMainMenuLbl,
+            Text winTitle,
+            Text winContinueLbl,
+            Text winRestartLbl,
+            Text winMainMenuLbl)
+        {
+            scoreLabelText = scoreLbl;
+            bestLabelText = bestLbl;
+            controlsHintText = hintTxt;
+            undoButtonLabel = undoLbl;
+            restartButtonLabel = restartLbl;
+            pauseButtonLabel = pauseLbl;
+            gameOverTitleText = goTitle;
+            gameOverUndoLabel = goUndoLbl;
+            gameOverRestartLabel = goRestartLbl;
+            gameOverMainMenuLabel = goMainMenuLbl;
+            victoryTitleText = winTitle;
+            victoryContinueLabel = winContinueLbl;
+            victoryRestartLabel = winRestartLbl;
+            victoryMainMenuLabel = winMainMenuLbl;
+        }
+
         public void TriggerPauseForTest() => HandlePauseClick();
         public void TriggerMainMenuForTest() => HandleMainMenuClick();
         public void TriggerUndoForTest() => HandleUndoClick();
 
+        private void HandleLanguageChanged(AppLanguage _) => ApplyLocalization();
         private void HandleUndoClick() => OnUndoClicked?.Invoke();
         private void HandleRestartClick() => OnRestartClicked?.Invoke();
         private void HandleContinueClick() => OnContinueClicked?.Invoke();
