@@ -18,9 +18,12 @@ namespace Puzzle2048.Core
         [SerializeField] private BoardUIView boardUIView;
         [SerializeField] private AudioFeedbackHook audioFeedbackHook;
 
+        private bool _bestScoreDirty;
+
         public BoardModel Model { get; private set; }
         public bool IsPaused { get; private set; }
         public bool CanUndo => Model != null && Model.CanUndo;
+        public bool HasUnsavedBestScore => _bestScoreDirty;
         public int CurrentBoardSize => Model != null ? Model.Size : GameSettings.BoardSize;
 
         public event Action<BoardModel, MoveResult> OnBoardUpdated;
@@ -47,6 +50,8 @@ namespace Puzzle2048.Core
 
         private void OnDisable()
         {
+            FlushBestScoreToDisk();
+
             if (inputHandler != null)
             {
                 inputHandler.OnMoveRequested -= HandleMoveRequested;
@@ -170,6 +175,38 @@ namespace Puzzle2048.Core
             return true;
         }
 
+        private void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus)
+            {
+                FlushBestScoreToDisk();
+            }
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+            {
+                FlushBestScoreToDisk();
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            FlushBestScoreToDisk();
+        }
+
+        public void FlushBestScoreToDisk()
+        {
+            if (!_bestScoreDirty)
+            {
+                return;
+            }
+
+            PlayerPrefs.Save();
+            _bestScoreDirty = false;
+        }
+
         public MoveResult PerformMove(MoveDirection direction)
         {
             if (IsPaused || Model == null || Model.State != GameState.Playing)
@@ -184,6 +221,11 @@ namespace Puzzle2048.Core
             }
 
             SaveBestScoreIfNeeded();
+            if (result.IsGameOver || result.WonThisMove)
+            {
+                FlushBestScoreToDisk();
+            }
+
             audioFeedbackHook?.NotifyMove(result);
             RefreshView(result);
             return result;
@@ -218,8 +260,10 @@ namespace Puzzle2048.Core
             int storedBest = PlayerPrefs.GetInt(BestScoreKey, 0);
             if (Model.BestScore > storedBest)
             {
+                // Update in-memory PlayerPrefs immediately without blocking the main thread with synchronous disk I/O every merge.
+                // Flushed to disk cleanly on Pause, GameOver, Victory, MainMenu, or app background/quit.
                 PlayerPrefs.SetInt(BestScoreKey, Model.BestScore);
-                PlayerPrefs.Save();
+                _bestScoreDirty = true;
             }
         }
 

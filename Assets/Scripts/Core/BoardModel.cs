@@ -5,7 +5,7 @@ namespace Puzzle2048.Core
 {
     /// <summary>
     /// Pure C# dynamic NxN (3x3, 4x4, 5x5) 2048 game logic model independent of Unity UI and MonoBehaviour.
-    /// Supports multi-step Undo history (up to 20 moves) without reducing BestScore and strict 4-neighbor Game Over checks.
+    /// Supports single-step Undo per valid move (MaxUndoSteps = 1) without reducing BestScore and strict 4-neighbor Game Over checks.
     /// Row 0 is the top row; Col 0 is the leftmost column.
     /// </summary>
     public sealed class BoardModel
@@ -15,7 +15,7 @@ namespace Puzzle2048.Core
         public const int MaxGridSize = 5;
         public const int MaxCells = MaxGridSize * MaxGridSize;
         public const int WinTileValue = 2048;
-        public const int MaxUndoSteps = 20;
+        public const int MaxUndoSteps = 1;
         private const double TwoSpawnProbability = 0.9;
 
         private readonly struct UndoSnapshot
@@ -433,7 +433,7 @@ namespace Puzzle2048.Core
 
         private void PushUndoSnapshot(UndoSnapshot snapshot)
         {
-            if (_undoHistory.Count >= MaxUndoSteps)
+            while (_undoHistory.Count >= MaxUndoSteps)
             {
                 _undoHistory.RemoveAt(0);
             }

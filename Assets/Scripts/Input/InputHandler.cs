@@ -18,6 +18,8 @@ namespace Puzzle2048.Input
         [SerializeField] private float minSwipeDistancePixels = 55f;
 
         private readonly List<RaycastResult> _uiRaycastBuffer = new List<RaycastResult>(8);
+        private EventSystem _cachedEventSystem;
+        private PointerEventData _cachedPointerData;
         private int _activeFingerId = -1;
         private Vector2 _touchStartPosition;
         private bool _swipeConsumed;
@@ -160,13 +162,17 @@ namespace Puzzle2048.Input
                 return false;
             }
 
-            PointerEventData pointerData = new PointerEventData(eventSystem)
+            if (_cachedPointerData == null || _cachedEventSystem != eventSystem)
             {
-                position = screenPosition
-            };
+                _cachedEventSystem = eventSystem;
+                _cachedPointerData = new PointerEventData(eventSystem);
+            }
+
+            _cachedPointerData.Reset();
+            _cachedPointerData.position = screenPosition;
 
             _uiRaycastBuffer.Clear();
-            eventSystem.RaycastAll(pointerData, _uiRaycastBuffer);
+            eventSystem.RaycastAll(_cachedPointerData, _uiRaycastBuffer);
 
             for (int i = 0; i < _uiRaycastBuffer.Count; i++)
             {

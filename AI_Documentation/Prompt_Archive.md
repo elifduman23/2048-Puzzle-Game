@@ -688,6 +688,67 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-025 (PROMPT 025): Windows ve Android Yan Yana Manuel Test Hazırlığı (`.test` APK & İzole Build)
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Build/Doğrulama), `TOOL-005` (Antigravity)
+- **Kategori:** Manuel Test Hazırlığı / İzole Build (`Windows` & Side-by-Side `Android .test` APK) / Kontrol Listesi
+- **İlgili Görev / Gereksinim:** `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Özeti:**
+  > 2048: DUMAN — WINDOWS VE ANDROID MANUEL TEST HAZIRLIĞI:
+  > Play Store'daki mevcut kapalı test sürümüne, AAB dosyasına, release keystore'a ve production paket adına (`com.elifduman.duman2048`) hiç dokunmadan:
+  > 1. `Builds/Manual_Test/Windows/2048_Duman.exe` izole Windows x64 manuel test derlemesi.
+  > 2. Telefondaki Play Store sürümünün yanına ayrı uygulama olarak kurulabilecek `com.elifduman.duman2048.test` (`2048: Duman Test`) paket kimlikli `Builds/Manual_Test/Android/2048_Duman_Manual_Test.apk` derlemesi ve işlem sonrası üretim `ProjectSettings.asset` ayarlarının korunmasının doğrulanması.
+  > 3. `Evidence/Manual_Test/Windows_Android_Manual_Test_Checklist.md` (Windows & Android PASS/FAIL kontrol listesi, USB ve kablosuz kurulum + bilinmeyen kaynak izni rehberi).
+  > 4. Mevcut `3_Gun_Calisma_Raporu.docx` ve `AI_Prompt_ve_Cikti_Arsivi.docx` dosyalarının yeni günlük rapor açmadan ve yapılmamış manuel testleri yapılmış göstermeden güncellenmesi.
+- **Üretilen Çıktılar:** `Builds/Manual_Test/Windows/2048_Duman.exe`, `Builds/Manual_Test/Android/2048_Duman_Manual_Test.apk`, `Evidence/Manual_Test/Windows_Android_Manual_Test_Checklist.md`
+- **Sonuç Değerlendirmesi:** Her iki izole manuel test derlemesi `0` hata / `0` uyarı ile üretildi; `aapt2` ile `com.elifduman.duman2048.test`, `arm64-v8a`, `sdkVersion 23`, `targetSdkVersion 36` doğrulandı; üretim `com.elifduman.duman2048` + custom keystore ayarları korundu. *(Manuel testler kullanıcı tarafından yapılacaktır.)*
+
+---
+
+### PRM-026 (PROMPT 026): Her Hamlede 1 Kez Geri Al (Undo) Kuralı Güncellemesi (`CHG-016`)
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Oynanış Kuralı Revizyonu / Kod & Test Güncellemesi
+- **İlgili Görev / Gereksinim:** `CHG-016` / `REQ-005`, `REQ-008`, `REQ-013`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > peki ben şey sorucma geri al a bir kez basınca bi daha basılıyo her hamleyi bir kez almsı gerekmiyormu yani ben bi hamle yaptkm onu geri aldım sonra tekrar geri alalama ama tekrar hamle yapıp yine geri alabilirm demi
+  >
+  > bence her hamlede 1 kez olmalı bunu öyle düzeltelim
+- **Üretilen Çıktılar:** `Assets/Scripts/Core/BoardModel.cs` (`MaxUndoSteps = 1`), `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs` (`T57`–`T58`), `Evidence/Test_Evidence/Day3_LangTheme_Tests_86_86.txt`, `Builds/Manual_Test/Windows/2048_Duman.exe`, `Builds/Manual_Test/Android/2048_Duman_Manual_Test.apk`, `Evidence/Manual_Test/Windows_Android_Manual_Test_Checklist.md`
+- **Sonuç Değerlendirmesi:** Kullanıcı geri bildirimi doğrultusunda `BoardModel.MaxUndoSteps` `20` yerine `1` yapıldı; her geçerli hamleden sonra yalnızca 1 kez geri alma yapılabiliyor, ardından buton pasifleşiyor ve yeni bir geçerli hamle sonrası tekrar aktifleşiyor; `BestScore` düşmüyor. `86/86` otomatik test geçti ve Windows'ta kullanıcı tarafından doğrulandı.
+
+---
+
+### PRM-027 (PROMPT 027): Android Akıcılık Analizi ve 4 Performans Optimizasyonu (`CHG-017`)
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Performans Analizi/Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Performans Optimizasyonu (Android 60–120 FPS, Disk I/O, Haptic, Canvas & GC)
+- **İlgili Görev / Gereksinim:** `CHG-017` / `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Metni (Değiştirilmeden):**
+  > biraz kasıyo gibi sanki oyun emindeğilim de ni baksana yükledim teleodna da
+  >
+  > yap bu aradaa bunları yaparken promtarı kaydediyonmu ayrıca test dosyasını da yenile
+- **Üretilen Çıktılar:** `Assets/Scripts/Core/GameFlowManager.cs` (`60–120 FPS` + `vSyncCount = 0`), `Assets/Scripts/Core/GameController.cs` (bloklamayan `BestScore` + `FlushBestScoreToDisk`), `Assets/Scripts/Audio/AudioFeedbackHook.cs` (`18 ms` kısa Android haptic + cache'li JNI + bekleme süresi), `Assets/Scripts/UI/TileAnimationController.cs` ve `Assets/Scripts/Input/InputHandler.cs` (sıfır-GC tamponlar), `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs` (izole `SlideLayer` alt Canvas + `T87`–`T88`), `Evidence/Test_Evidence/Day3_Perf_Tests_88_88.txt`, `Builds/Manual_Test/Windows/2048_Duman.exe`, `Builds/Manual_Test/Android/2048_Duman_Manual_Test.apk`
+- **Sonuç Değerlendirmesi:** Gerçek Android cihaz testinde fark edilen kasma hissinin 4 kök nedeni (30 FPS varsayılan sınır, her birleştirmede senkron `PlayerPrefs.Save()`, uzun `Handheld.Vibrate()`, tek Canvas yeniden çizimi + geçici bellek tahsisleri) giderildi; otomatik testler `88/88` PASS (`0` hata/uyarı) verdi ve izole Windows + `.test` Android derlemeleri yenilendi. *(Fiziksel Android akıcılık doğrulaması kullanıcı tarafından yapılacaktır.)*
+
+---
+
+### PRM-028 (PROMPT 028): Güncel Sürüm Windows & Android İkili Doğrulama, 18 Maddelik Manuel Test Kontrol Listesi ve Test Sonrası Üretim Geçiş Planı
+- **Tarih:** `2026-12-12`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Doğrulama/Dokümantasyon), `TOOL-005` (Antigravity)
+- **Kategori:** Manuel Test Doğrulaması / 18 Maddelik Kontrol Listesi / Üretim Geçiş Planı
+- **İlgili Görev / Gereksinim:** `REQ-008`, `REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Özeti:**
+  > 2048: DUMAN — GÜNCEL SÜRÜMÜ WINDOWS VE ANDROID'DE TEST ETME:
+  > 1. `D:\2048` yerel durumunu, henüz push edilmemiş değişiklikleri koruyarak kontrol et; commit/push yapma, Release AAB ve keystore'a dokunma.
+  > 2. `Builds/Manual_Test/Windows/2048_Duman.exe` ve `Builds/Manual_Test/Android/2048_Duman_Manual_Test.apk` (`com.elifduman.duman2048.test`) dosyalarının güncel kaynak kod (`CHG-016` tek hamle Undo + `CHG-017` performans + 3×3/4×4/5×5 + TR/EN + 4 tema) içerdiğini, asıl Play Store sürümüyle (`com.elifduman.duman2048`) yan yana kurulabildiğini doğrula.
+  > 3. 18 maddelik ayrı Windows ve Android PASS/FAIL manuel test kontrol listesi ve test sonrası asıl uygulamaya geçiş planı (henüz uygulamadan) hazırla.
+  > 4. Mevcut `3_Gun_Calisma_Raporu.docx` ve `AI_Prompt_ve_Cikti_Arsivi.docx` dosyalarını yeni günlük rapor açmadan güncelle; yapılmamış manuel testleri yapılmış gösterme.
+- **Üretilen / Güncellenen Çıktılar:** `Evidence/Manual_Test/Windows_Android_Manual_Test_Checklist.md` (18 maddelik `W-01`–`W-18` ve `A-01`–`A-18` tabloları + Bölüm 3 Üretim Geçiş Planı), `AI_Documentation/Prompt_Archive.md`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `Project_Report/3_Gun_Calisma_Raporu.docx`
+- **Sonuç Değerlendirmesi:** Windows `Assembly-CSharp.dll` (`18:32:12`) ve Android `2048_Duman_Manual_Test.apk` (`18:34:36`, `com.elifduman.duman2048.test`, `arm64-v8a`, `targetSdkVersion=36`) içindeki güncel semboller doğrulandı; üretim `com.elifduman.duman2048`, custom keystore ve `2048_Duman_Release.aab` korundu; 18 maddelik kontrol listesi ve test sonrası geçiş planı kaydedildi. *(Manuel testler kullanıcı tarafından yürütülecektir.)*
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:

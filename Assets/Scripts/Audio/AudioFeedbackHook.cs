@@ -31,10 +31,20 @@ namespace Puzzle2048.Audio
         [Range(0f, 1f)] [SerializeField] private float musicVolume = 0.55f;
         [Range(0f, 1f)] [SerializeField] private float pausedMusicVolumeMultiplier = 0.40f;
         [SerializeField] private float mergeSfxCooldownSeconds = 0.06f;
+        [SerializeField] private float hapticCooldownSeconds = 0.08f;
+        [SerializeField] private long androidHapticDurationMs = 18L;
 
         private bool _isPaused;
         private bool _musicPausedBySetting;
         private float _lastMergeSfxUnscaledTime = -10f;
+        private float _lastHapticUnscaledTime = -10f;
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private bool _androidVibratorInitialized;
+        private int _androidSdkInt;
+        private AndroidJavaObject _androidVibrator;
+        private AndroidJavaClass _vibrationEffectClass;
+#endif
 
         public bool HasAnyAudioClips => AssignedClipCount > 0;
         public bool HasAllAudioClips => AssignedClipCount == 7;
@@ -57,6 +67,7 @@ namespace Puzzle2048.Audio
         public bool IsPausedDucked => _isPaused;
         public float SfxVolume => sfxVolume;
         public float MusicVolume => musicVolume;
+        public long AndroidHapticDurationMs => androidHapticDurationMs;
         public float EffectiveMusicVolume => _isPaused ? musicVolume * pausedMusicVolumeMultiplier : musicVolume;
         public int SfxPlayCount { get; private set; }
         public string LastPlayedSfxKey { get; private set; } = string.Empty;
@@ -89,6 +100,17 @@ namespace Puzzle2048.Audio
         private void OnDisable()
         {
             GameSettings.OnSettingsChanged -= ApplySettings;
+        }
+
+        private void OnDestroy()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            _androidVibrator?.Dispose();
+            _androidVibrator = null;
+            _vibrationEffectClass?.Dispose();
+            _vibrationEffectClass = null;
+            _androidVibratorInitialized = false;
+#endif
         }
 
         private void OnApplicationFocus(bool hasFocus)
@@ -193,10 +215,102 @@ namespace Puzzle2048.Audio
                 return;
             }
 
+            float now = Time.unscaledTime;
+            if (now - _lastHapticUnscaledTime < hapticCooldownSeconds)
+            {
+                return;
+            }
+
+            _lastHapticUnscaledTime = now;
+
 #if UNITY_ANDROID && !UNITY_EDITOR
-            Handheld.Vibrate();
+            TriggerAndroidShortHaptic();
 #endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private void EnsureAndroidVibratorInitialized()
+        {
+            if (_androidVibratorInitialized)
+            {
+                return;
+            }
+
+            _androidVibratorInitialized = true;
+            try
+            {
+                using (AndroidJavaClass versionClass = new AndroidJavaClass("android.os.Build$VERSION"))
+                {
+                    _androidSdkInt = versionClass.GetStatic<int>("SDK_INT");
+                }
+
+                using (AndroidJavaClass unityPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+                {
+                    if (activity == null)
+                    {
+                        return;
+                    }
+
+                    if (_androidSdkInt >= 31)
+                    {
+                        using (AndroidJavaObject vibratorManager = activity.Call<AndroidJavaObject>("getSystemService", "vibrator_manager"))
+                        {
+                            if (vibratorManager != null)
+                            {
+                                _androidVibrator = vibratorManager.Call<AndroidJavaObject>("getDefaultVibrator");
+                            }
+                        }
+                    }
+
+                    if (_androidVibrator == null)
+                    {
+                        _androidVibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
+                    }
+
+                    if (_androidSdkInt >= 26)
+                    {
+                        _vibrationEffectClass = new AndroidJavaClass("android.os.VibrationEffect");
+                    }
+                }
+            }
+            catch
+            {
+                _androidVibrator = null;
+                _vibrationEffectClass = null;
+            }
+        }
+
+        private void TriggerAndroidShortHaptic()
+        {
+            EnsureAndroidVibratorInitialized();
+            try
+            {
+                if (_androidVibrator != null)
+                {
+                    if (_androidSdkInt >= 26 && _vibrationEffectClass != null)
+                    {
+                        using (AndroidJavaObject effect = _vibrationEffectClass.CallStatic<AndroidJavaObject>("createOneShot", androidHapticDurationMs, -1))
+                        {
+                            _androidVibrator.Call("vibrate", effect);
+                        }
+                    }
+                    else
+                    {
+                        _androidVibrator.Call("vibrate", androidHapticDurationMs);
+                    }
+
+                    return;
+                }
+            }
+            catch
+            {
+                // Safe fallback below if vendor vibrator service fails
+            }
+
+            Handheld.Vibrate();
+        }
+#endif
 
         public void SetAudioSources(AudioSource sfx, AudioSource music)
         {

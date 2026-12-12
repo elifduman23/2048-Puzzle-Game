@@ -39,6 +39,7 @@ namespace Puzzle2048.UI
         private readonly List<ActiveGhost> _activeGhosts = new List<ActiveGhost>(BoardModel.MaxCells);
         private readonly List<int> _mergedCellIndices = new List<int>(12);
         private readonly List<int> _spawnedCellIndices = new List<int>(4);
+        private readonly bool[] _hiddenDestinations = new bool[BoardModel.MaxCells];
 
         private AnimationPhase _phase = AnimationPhase.Idle;
         private float _elapsed;
@@ -159,7 +160,7 @@ namespace Puzzle2048.UI
             _mergedCellIndices.Clear();
             _spawnedCellIndices.Clear();
 
-            bool[] hiddenDestinations = new bool[requiredCells];
+            Array.Clear(_hiddenDestinations, 0, requiredCells);
 
             if (result.Transitions != null && HasValidPool())
             {
@@ -185,7 +186,7 @@ namespace Puzzle2048.UI
                         continue;
                     }
 
-                    hiddenDestinations[toIdx] = true;
+                    _hiddenDestinations[toIdx] = true;
                     TileCellView ghost = ghostPool[ghostIndex++];
                     ghost.gameObject.SetActive(true);
                     ghost.SetValue(tr.Value);
@@ -210,7 +211,7 @@ namespace Puzzle2048.UI
                 if (spawnIdx >= 0 && spawnIdx < requiredCells)
                 {
                     _spawnedCellIndices.Add(spawnIdx);
-                    hiddenDestinations[spawnIdx] = true;
+                    _hiddenDestinations[spawnIdx] = true;
                 }
             }
 
@@ -223,7 +224,7 @@ namespace Puzzle2048.UI
                     {
                         int idx = r * gridSize + c;
                         staticCells[idx].ResetVisualScale();
-                        staticCells[idx].SetValue(hiddenDestinations[idx] ? 0 : model.GetTile(r, c));
+                        staticCells[idx].SetValue(_hiddenDestinations[idx] ? 0 : model.GetTile(r, c));
                     }
                 }
 

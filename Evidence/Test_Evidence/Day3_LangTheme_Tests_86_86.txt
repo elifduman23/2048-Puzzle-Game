@@ -1,7 +1,4 @@
-﻿[2048_BRAND] Configured productName='2048: Duman', Gemini Sprite, and Android Adaptive/Legacy/Round icons
-[2048_AUDIO] Bound real audio clips from Assets/Audio: 7/7
-[2048_SETUP] MainScene rebuilt with Premium Dark Theme & Menus at Assets/Scenes/MainScene.unity
-[2048_TEST] PASS T01: 4x4 grid & 2 starting tiles (2 or 4)
+﻿[2048_TEST] PASS T01: 4x4 grid & 2 starting tiles (2 or 4)
 [2048_TEST] PASS T02: Spawn values strictly 2 or 4
 [2048_TEST] PASS T03: Movement in all 4 directions (Up, Down, Left, Right)
 [2048_TEST] PASS T04: Tile merging & score calculation
@@ -30,7 +27,6 @@
 [2048_TEST] PASS T27: Rapid 20-move stress test visual/logical sync verified
 [2048_TEST] PASS T28: Pause (timeScale=0) animation freeze & audio ducking verified
 [2048_TEST] PASS T29: SFX ON/OFF, merge anti-stacking & Victory/GameOver routing verified
-[2048_AUDIO] Bound real audio clips from Assets/Audio: 7/7
 [2048_TEST] PASS T30: Music ON/OFF, volume balance & Menu/Gameplay/Pause behavior verified
 [2048_TEST] PASS T31: Settings PlayerPrefs persistence across restart verified
 [2048_TEST] PASS T32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 evidence verified
@@ -58,8 +54,8 @@
 [2048_TEST] PASS T54: Undo restores exact board tiles without spawning
 [2048_TEST] PASS T55: Undo restores current Score accurately
 [2048_TEST] PASS T56: Undo preserves BestScore (never reduced)
-[2048_TEST] PASS T57: Multi-step Undo (20 steps, cap=20) verified
-[2048_TEST] PASS T58: New move after Undo updates history cleanly
+[2048_TEST] PASS T57: Single-step Undo per move (cap=1, no double-Undo) verified
+[2048_TEST] PASS T58: New move after single-step Undo re-enables Undo cleanly
 [2048_TEST] PASS T59: Invalid moves excluded from Undo history
 [2048_TEST] PASS T60: 3x3 board creation & GridLayoutGroup verified
 [2048_TEST] PASS T61: 4x4 board creation & GridLayoutGroup verified
@@ -88,5 +84,3 @@
 [2048_TEST] PASS T84: Multi-resolution bounds check passed for SettingsCard, ThemeCard & PauseCard
 [2048_TEST] PASS T85: Zero Missing Scripts & complete Language/Theme Inspector wiring verified
 [2048_TEST] PASS T86: All 9 real Language & Theme verification screenshots captured and verified
-[2048_TEST_SUMMARY] PASSED=86/86
-[2048_VERIFY] ALL_BUILD_AND_TESTS_PASSED

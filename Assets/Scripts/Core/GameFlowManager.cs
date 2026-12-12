@@ -34,6 +34,9 @@ namespace Puzzle2048.Core
         [SerializeField] private BoardUIView boardUIView;
         [SerializeField] private PauseUIView pauseView;
 
+        public const int MinTargetFrameRate = 60;
+        public const int MaxTargetFrameRate = 120;
+
         private AppScreen _themeReturnScreen = AppScreen.Settings;
 
         public AppScreen CurrentScreen { get; private set; } = AppScreen.Splash;
@@ -42,8 +45,33 @@ namespace Puzzle2048.Core
 
         private void Awake()
         {
+            ConfigurePerformanceFrameRate();
             GameSettings.Load();
             ApplyThemeAndLocalization();
+        }
+
+        /// <summary>
+        /// Unlocks Android/mobile frame rate from Unity's default 30 FPS cap to smooth 60-120 FPS
+        /// matching the device's display refresh rate without vertical-sync frame pacing stalls.
+        /// </summary>
+        public static void ConfigurePerformanceFrameRate()
+        {
+            QualitySettings.vSyncCount = 0;
+            double refreshHz = Screen.currentResolution.refreshRateRatio.value;
+            Application.targetFrameRate = ComputeOptimalTargetFrameRate(refreshHz);
+        }
+
+        public static int ComputeOptimalTargetFrameRate(double screenRefreshHz)
+        {
+            if (double.IsNaN(screenRefreshHz) || double.IsInfinity(screenRefreshHz) || screenRefreshHz < MinTargetFrameRate)
+            {
+                return MinTargetFrameRate;
+            }
+
+            int rounded = (int)Math.Round(screenRefreshHz);
+            if (rounded < MinTargetFrameRate) return MinTargetFrameRate;
+            if (rounded > MaxTargetFrameRate) return MaxTargetFrameRate;
+            return rounded;
         }
 
         private void OnEnable()
@@ -172,7 +200,11 @@ namespace Puzzle2048.Core
             ApplyThemeAndLocalization();
 
             if (splashView != null) splashView.SetVisible(false);
-            if (gameController != null) gameController.SetPaused(false);
+            if (gameController != null)
+            {
+                gameController.FlushBestScoreToDisk();
+                gameController.SetPaused(false);
+            }
             if (inputHandler != null) inputHandler.SetInputEnabled(false);
             if (pauseView != null) pauseView.SetVisible(false);
             if (settingsView != null) settingsView.SetVisible(false);
@@ -331,6 +363,7 @@ namespace Puzzle2048.Core
 
             if (gameController != null)
             {
+                gameController.FlushBestScoreToDisk();
                 gameController.SetPaused(true);
             }
             else
@@ -498,6 +531,7 @@ namespace Puzzle2048.Core
         {
             audioFeedbackHook?.NotifyButtonClick();
             Time.timeScale = 1f;
+            gameController?.FlushBestScoreToDisk();
             PlayerPrefs.Save();
 
             if (!Application.isBatchMode)

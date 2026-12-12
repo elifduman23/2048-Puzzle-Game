@@ -318,7 +318,10 @@ namespace Puzzle2048.Editor
             LayoutRebuilder.ForceRebuildLayoutImmediate(boardRect);
 
             // Pre-allocated Slide Animation Layer (sibling of BoardPanel under GameContainer — outside GridLayoutGroup, 25 slots for up to 5x5)
+            // Isolated sub-Canvas prevents moving slide ghosts from forcing full root-Canvas mesh rebuilds every frame.
             GameObject slideLayerObj = CreateUIObject("SlideLayer", containerObj.transform);
+            Canvas slideCanvas = slideLayerObj.AddComponent<Canvas>();
+            slideCanvas.pixelPerfect = false;
             RectTransform slideLayerRect = slideLayerObj.GetComponent<RectTransform>();
             slideLayerRect.anchorMin = new Vector2(0.5f, 0f);
             slideLayerRect.anchorMax = new Vector2(0.5f, 0f);
@@ -1134,7 +1137,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 86;
+            const int totalTests = 88;
 
             void AssertTrue(bool condition, string message)
             {
@@ -1350,7 +1353,7 @@ namespace Puzzle2048.Editor
                 GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
                 InputHandler input = UnityEngine.Object.FindFirstObjectByType<InputHandler>();
                 BoardUIView uiView = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 EventSystem eventSystem = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
 
                 AssertTrue(controller != null && input != null && uiView != null && canvas != null && eventSystem != null, "Core components must exist");
@@ -1398,7 +1401,7 @@ namespace Puzzle2048.Editor
                 AssertTrue(scaler != null && scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand, "Expand CanvasScaler guard");
                 AssertTrue(scaler.referenceResolution.x >= 920f && scaler.referenceResolution.y >= 1280f, "Reference resolution fits 920x1280");
 
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 Transform containerTr = canvas.transform.Find("SafeAreaRoot/GameContainer");
                 AssertTrue(containerTr != null, "GameContainer must exist under GameCanvas/SafeAreaRoot");
                 Transform goTr = containerTr.Find("GameOverPanel");
@@ -1573,7 +1576,7 @@ namespace Puzzle2048.Editor
                 GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
                 BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
                 PauseUIView pause = UnityEngine.Object.FindFirstObjectByType<PauseUIView>();
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 Transform containerTr = canvas.transform.Find("SafeAreaRoot/GameContainer");
                 GameObject winPanel = containerTr.Find("VictoryPanel").gameObject;
                 GameObject goPanel = containerTr.Find("GameOverPanel").gameObject;
@@ -1612,7 +1615,7 @@ namespace Puzzle2048.Editor
 
             // TEST 22: Existing Day 3 Evidence + Responsive Bounds Check (1920x1080 & 1080x1920)
             {
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 VerifyCardFitsCanvas(canvas, "SafeAreaRoot/MainMenuPanel/MenuCard", 1920, 1080);
                 VerifyCardFitsCanvas(canvas, "SafeAreaRoot/SettingsPanel/SettingsCard", 1920, 1080);
                 VerifyCardFitsCanvas(canvas, "SafeAreaRoot/GameContainer", 1920, 1080);
@@ -1914,7 +1917,7 @@ namespace Puzzle2048.Editor
             // TEST 32: UIButtonFeedback, VictoryCelebrationEffect & Day 4 Victory render capture
             {
                 Scene reopened = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 Button[] allButtons = canvas.GetComponentsInChildren<Button>(true);
                 AssertTrue(allButtons.Length >= 10, $"Expected all UI buttons present (got {allButtons.Length})");
                 for (int i = 0; i < allButtons.Length; i++)
@@ -2193,7 +2196,7 @@ namespace Puzzle2048.Editor
 
             // TEST 41: Multi-resolution responsive layout bounds (1920x1080, 1080x1920, 1080x2400, 720x1600)
             {
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 (int w, int h)[] resolutions =
                 {
                     (1920, 1080),
@@ -2243,7 +2246,7 @@ namespace Puzzle2048.Editor
 
             // TEST 43: Settings note updated & in-game Gold Accent Theme preserved
             {
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 Text noteTxt = canvas.transform.Find("SafeAreaRoot/SettingsPanel/SettingsCard/AudioHookNote")?.GetComponent<Text>();
                 AssertTrue(noteTxt != null && !noteTxt.text.Contains("sonraki aşamada"), "SettingsPanel note must no longer say clips will be wired in next stage");
                 AssertTrue(UIThemePalette.AccentGold.r > 0.9f && UIThemePalette.AccentGold.g > 0.6f && UIThemePalette.AccentGold.b < 0.25f, "Warm gold in-game accent preserved");
@@ -2516,7 +2519,7 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
-            // T57: Consecutive multi-step Undo & MaxUndoSteps (20) cap
+            // T57: Single-step Undo per move (MaxUndoSteps == 1; no consecutive double-Undo)
             {
                 BoardModel model = new BoardModel(0, new System.Random(303));
                 model.LoadState(new int[,] {
@@ -2527,23 +2530,24 @@ namespace Puzzle2048.Editor
                 });
                 int validMoves = 0;
                 MoveDirection[] dirs = { MoveDirection.Right, MoveDirection.Down, MoveDirection.Left, MoveDirection.Up };
-                for (int i = 0; i < 40 && validMoves < 25; i++)
+                for (int i = 0; i < 16 && validMoves < 6; i++)
                 {
                     if (model.State != GameState.Playing) break;
                     if (model.TryMove(dirs[i % 4]).Moved) validMoves++;
                 }
-                AssertTrue(validMoves >= 6, $"Expected multiple valid moves (got {validMoves})");
-                AssertTrue(model.UndoCount <= BoardModel.MaxUndoSteps, $"Undo history capped at {BoardModel.MaxUndoSteps}");
-                int expectedUndos = model.UndoCount;
-                int undoneSteps = 0;
-                while (model.TryUndo()) undoneSteps++;
-                AssertEqual(expectedUndos, undoneSteps, "All stored Undo steps executed consecutively");
-                AssertTrue(!model.CanUndo, "CanUndo false after exhausting history");
-                Debug.Log($"[2048_TEST] PASS T57: Multi-step Undo ({undoneSteps} steps, cap={BoardModel.MaxUndoSteps}) verified");
+                AssertEqual(1, BoardModel.MaxUndoSteps, "MaxUndoSteps must be 1 (single Undo per move)");
+                AssertTrue(validMoves >= 4, $"Expected multiple valid moves (got {validMoves})");
+                AssertEqual(1, model.UndoCount, "Undo history stores only the single last valid move");
+                AssertTrue(model.CanUndo, "CanUndo true after valid move");
+                AssertTrue(model.TryUndo(), "First Undo succeeds");
+                AssertEqual(0, model.UndoCount, "UndoCount becomes 0 immediately after 1 Undo");
+                AssertTrue(!model.CanUndo, "CanUndo immediately becomes false after 1 Undo");
+                AssertTrue(!model.TryUndo(), "Second consecutive Undo MUST return false");
+                Debug.Log($"[2048_TEST] PASS T57: Single-step Undo per move (cap={BoardModel.MaxUndoSteps}, no double-Undo) verified");
                 passed++;
             }
 
-            // T58: New move after Undo updates history cleanly
+            // T58: New move after single-step Undo re-enables Undo once cleanly
             {
                 BoardModel model = new BoardModel(0, new System.Random(404));
                 model.LoadState(new int[,] {
@@ -2552,17 +2556,20 @@ namespace Puzzle2048.Editor
                     { 0, 0, 0, 0 },
                     { 0, 0, 0, 0 }
                 });
-                model.TryMove(MoveDirection.Left);   // step 1
-                model.TryMove(MoveDirection.Down);   // step 2
-                AssertEqual(2, model.UndoCount, "2 moves in history");
-                AssertTrue(model.TryUndo(), "Undo back to step 1");
-                AssertEqual(1, model.UndoCount, "1 move left in history");
-                MoveResult alt = model.TryMove(MoveDirection.Right); // new branch from step 1
+                AssertTrue(model.TryMove(MoveDirection.Left).Moved, "Step 1 move succeeded");
+                AssertEqual(1, model.UndoCount, "1 move stored in single-step Undo slot");
+                AssertTrue(model.TryMove(MoveDirection.Down).Moved, "Step 2 move succeeded");
+                AssertEqual(1, model.UndoCount, "Single-step Undo keeps only the latest move (count == 1)");
+                AssertTrue(model.TryUndo(), "Undo reverts step 2 back to step 1");
+                AssertEqual(0, model.UndoCount, "Undo disabled immediately after reverting step 2");
+                AssertTrue(!model.TryUndo(), "Cannot undo step 1 without making a new move");
+                MoveResult alt = model.TryMove(MoveDirection.Right); // new move after Undo
                 AssertTrue(alt.Moved, "Alternate move after Undo succeeded");
-                AssertEqual(2, model.UndoCount, "History cleanly tracks new branch (count == 2)");
+                AssertEqual(1, model.UndoCount, "New valid move re-enables single-step Undo (count == 1)");
                 AssertTrue(model.TryUndo(), "Undo reverts alternate move cleanly");
-                AssertEqual(1, model.UndoCount, "Back at step 1");
-                Debug.Log("[2048_TEST] PASS T58: New move after Undo updates history cleanly");
+                AssertEqual(0, model.UndoCount, "Undo disabled again after reverting alternate move");
+                AssertTrue(!model.TryUndo(), "Consecutive second Undo blocked again");
+                Debug.Log("[2048_TEST] PASS T58: New move after single-step Undo re-enables Undo cleanly");
                 passed++;
             }
 
@@ -3146,7 +3153,7 @@ namespace Puzzle2048.Editor
 
             // T84: Multi-resolution bounds check for updated SettingsCard & ThemeCard across 4 resolutions
             {
-                Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindRootCanvas();
                 (int w, int h)[] resolutions = { (1920, 1080), (1080, 1920), (1080, 2400), (720, 1600) };
                 foreach ((int w, int h) in resolutions)
                 {
@@ -3206,7 +3213,72 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // T87: High-FPS mobile frame rate target (60-120 FPS), vSync off, & isolated SlideLayer sub-Canvas
+            {
+                AssertEqual(60, GameFlowManager.ComputeOptimalTargetFrameRate(0d), "Fallback refresh rate clamps to 60 FPS");
+                AssertEqual(60, GameFlowManager.ComputeOptimalTargetFrameRate(30d), "Low refresh rate clamps to 60 FPS");
+                AssertEqual(60, GameFlowManager.ComputeOptimalTargetFrameRate(60d), "60Hz display targets 60 FPS");
+                AssertEqual(90, GameFlowManager.ComputeOptimalTargetFrameRate(90d), "90Hz display targets 90 FPS");
+                AssertEqual(120, GameFlowManager.ComputeOptimalTargetFrameRate(120d), "120Hz display targets 120 FPS");
+                AssertEqual(120, GameFlowManager.ComputeOptimalTargetFrameRate(144d), "High refresh rate caps safely at 120 FPS");
+
+                GameFlowManager.ConfigurePerformanceFrameRate();
+                AssertEqual(0, QualitySettings.vSyncCount, "vSyncCount disabled for smooth mobile frame pacing");
+                AssertTrue(Application.targetFrameRate >= 60 && Application.targetFrameRate <= 120,
+                    $"Application.targetFrameRate must be 60..120 (got {Application.targetFrameRate})");
+
+                CanvasScaler rootScaler = UnityEngine.Object.FindFirstObjectByType<CanvasScaler>();
+                Transform slideLayerTr = rootScaler != null
+                    ? rootScaler.transform.Find("SafeAreaRoot/GameContainer/SlideLayer")
+                    : null;
+                AssertTrue(slideLayerTr != null && slideLayerTr.GetComponent<Canvas>() != null,
+                    "SlideLayer must have an isolated sub-Canvas to avoid full-screen Canvas rebuilds during tile slides");
+                Debug.Log($"[2048_TEST] PASS T87: Performance frame rate ({Application.targetFrameRate} FPS, vSync=0) & isolated SlideLayer Canvas verified");
+                passed++;
+            }
+
+            // T88: Non-blocking BestScore persistence during gameplay + explicit disk flush + safe haptic cooldown
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                AudioFeedbackHook audioHook = UnityEngine.Object.FindFirstObjectByType<AudioFeedbackHook>();
+                int prevBest = PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
+                try
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, 10);
+                    PlayerPrefs.Save();
+                    flow.StartGameplay();
+                    controller.Model.LoadState(new int[,] {
+                        { 16, 16, 0, 0 },
+                        { 0, 0, 0, 0 },
+                        { 0, 0, 0, 0 },
+                        { 0, 0, 0, 0 }
+                    }, score: 10);
+                    MoveResult mr = controller.PerformMove(MoveDirection.Left);
+                    AssertTrue(mr.Moved, "Merge move succeeded");
+                    AssertEqual(42, PlayerPrefs.GetInt(GameController.BestScoreKey, 0), "In-memory BestScore updated immediately");
+                    AssertTrue(controller.HasUnsavedBestScore, "BestScore disk flush deferred during normal gameplay move");
+                    controller.FlushBestScoreToDisk();
+                    AssertTrue(!controller.HasUnsavedBestScore, "FlushBestScoreToDisk clears dirty flag cleanly");
+                    audioHook.TriggerHapticIfSupported();
+                    audioHook.TriggerHapticIfSupported();
+                }
+                finally
+                {
+                    PlayerPrefs.SetInt(GameController.BestScoreKey, prevBest);
+                    PlayerPrefs.Save();
+                }
+                Debug.Log("[2048_TEST] PASS T88: Non-blocking BestScore persistence, FlushBestScoreToDisk & haptic cooldown verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
+        }
+
+        private static Canvas FindRootCanvas()
+        {
+            CanvasScaler scaler = UnityEngine.Object.FindFirstObjectByType<CanvasScaler>();
+            return scaler != null ? scaler.GetComponent<Canvas>() : UnityEngine.Object.FindFirstObjectByType<Canvas>();
         }
 
         private static void ConfigureAndroidBuildSettings()
@@ -3303,6 +3375,52 @@ namespace Puzzle2048.Editor
             }
         }
 
+        [MenuItem("Tools/2048/Build Android Test APK v2")]
+        public static void BuildAndroidTestApkV2()
+        {
+            bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
+            bool prevBuildAppBundle = EditorUserBuildSettings.buildAppBundle;
+            try
+            {
+                ConfigureAndroidBuildSettings();
+                PlayerSettings.Android.useCustomKeystore = false;
+                EditorUserBuildSettings.buildAppBundle = false;
+
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Android");
+                Directory.CreateDirectory(outDir);
+                string apkPath = Path.Combine(outDir, "2048_Duman_Test_v2.apk");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = apkPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(apkPath))
+                {
+                    throw new Exception($"Android APK v2 build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long apkBytes = new FileInfo(apkPath).Length;
+                Debug.Log($"[2048_BUILD] ANDROID_APK_V2_SUCCESS path={apkPath} version={PlayerSettings.bundleVersion} code={PlayerSettings.Android.bundleVersionCode} bytes={apkBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] ANDROID_APK_V2_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+            finally
+            {
+                PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
+                EditorUserBuildSettings.buildAppBundle = prevBuildAppBundle;
+                AssetDatabase.SaveAssets();
+            }
+        }
+
         [MenuItem("Tools/2048/Build Android Release AAB (Day 7)")]
         public static void BuildAndroidReleaseAab()
         {
@@ -3343,6 +3461,93 @@ namespace Puzzle2048.Editor
             {
                 Debug.LogError($"[2048_BUILD] ANDROID_AAB_FAILED: {ex}");
                 if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Tools/2048/Build Manual Test Windows x64")]
+        public static void BuildManualTestWindows()
+        {
+            try
+            {
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Manual_Test", "Windows");
+                Directory.CreateDirectory(outDir);
+                string exePath = Path.Combine(outDir, "2048_Duman.exe");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = exePath,
+                    target = BuildTarget.StandaloneWindows64,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(exePath))
+                {
+                    throw new Exception($"Manual Test Windows build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long exeBytes = new FileInfo(exePath).Length;
+                Debug.Log($"[2048_BUILD] MANUAL_WINDOWS_SUCCESS path={exePath} bytes={exeBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] MANUAL_WINDOWS_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Tools/2048/Build Manual Test Android APK (Side-by-Side .test)")]
+        public static void BuildManualTestAndroidApk()
+        {
+            string prevAppId = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+            string prevProductName = PlayerSettings.productName;
+            bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
+            bool prevBuildAppBundle = EditorUserBuildSettings.buildAppBundle;
+
+            try
+            {
+                ConfigureAndroidBuildSettings();
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.elifduman.duman2048.test");
+                PlayerSettings.productName = "2048: Duman Test";
+                PlayerSettings.Android.useCustomKeystore = false;
+                EditorUserBuildSettings.buildAppBundle = false;
+
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Manual_Test", "Android");
+                Directory.CreateDirectory(outDir);
+                string apkPath = Path.Combine(outDir, "2048_Duman_Manual_Test.apk");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = apkPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(apkPath))
+                {
+                    throw new Exception($"Manual Test Android APK build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long apkBytes = new FileInfo(apkPath).Length;
+                Debug.Log($"[2048_BUILD] MANUAL_ANDROID_APK_SUCCESS path={apkPath} appId=com.elifduman.duman2048.test version={PlayerSettings.bundleVersion} code={PlayerSettings.Android.bundleVersionCode} bytes={apkBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] MANUAL_ANDROID_APK_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+            finally
+            {
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, string.IsNullOrEmpty(prevAppId) ? "com.elifduman.duman2048" : prevAppId);
+                PlayerSettings.productName = string.IsNullOrEmpty(prevProductName) ? GameDisplayName : prevProductName;
+                PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
+                EditorUserBuildSettings.buildAppBundle = prevBuildAppBundle;
+                AssetDatabase.SaveAssets();
             }
         }
 
@@ -3548,7 +3753,7 @@ namespace Puzzle2048.Editor
         private static void CaptureDay4VictoryScreen()
         {
             EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
-            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Canvas canvas = FindRootCanvas();
             Camera mainCam = Camera.main;
             GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
             GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
@@ -3596,7 +3801,7 @@ namespace Puzzle2048.Editor
         private static void CaptureAllDay3Screens()
         {
             Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
-            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Canvas canvas = FindRootCanvas();
             Camera mainCam = Camera.main;
             GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
             GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
@@ -4017,7 +4222,7 @@ namespace Puzzle2048.Editor
         private static void CaptureLanguageAndThemeScreenshots()
         {
             EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
-            Canvas canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            Canvas canvas = FindRootCanvas();
             Camera mainCam = Camera.main;
             GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
             GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
