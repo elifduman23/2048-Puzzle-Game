@@ -784,6 +784,23 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-031 (PROMPT 031): Nihai Sürüm Kalite Denetimi (`v1.2 / Code 3` — Final Release Audit)
+- **Tarih:** `2026-12-13`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity QA / Kod, Sahne, AAB, Test ve Rapor Denetimi), `TOOL-005` (Antigravity)
+- **Kategori:** Kalite Denetimi (QA Audit) / AAB İmza ve Bütünlük Doğrulaması / Otomatik Test Doğrulaması
+- **İlgili Görev / Gereksinim:** `REQ-001`–`REQ-020`, `SCOPE-001`, `SCOPE-002` *(Gerçek kod değişikliği gerekmediği için yeni `CHG` kaydı açılmadı.)*
+- **Orijinal Prompt Özeti:**
+  > PRM-031 — 2048: DUMAN FINAL RELEASE AUDIT (`v1.2 / Code 3`):
+  > Mevcut yayın sürümünü (`v1.2`, `versionCode: 3`, `com.elifduman.duman2048`, Android ARM64 IL2CPP ve Windows x64) yeni özellik eklemeden, çalışan sistemleri, tasarım/arayüzü, Release Keystore'u, mevcut AAB'yi, Play Console'u ve Git geçmişini bozmadan baştan sona yazılım kalite mühendisi gözüyle denetle:
+  > 1. A–H arası tüm sistemleri incele: (A) 2048 mekanikleri, 3×3/4×4/5×5, tek hamle Undo, BestScore, Game Over, Victory; (B) tüm 9 ekran, butonlar, ESC ve Android Geri tuşu; (C) 82 TR/EN localization anahtarı ve Türkçe karakterler; (D) 4 tema, `ASTC 6×6` ve kalıcılık; (E) Android performansı, FPS, GC, bellek, dokunmatik, ses/titreşim, arka plan dönüşü ve Safe Area; (F) Windows uyumluluğu; (G) kod ve proje sağlığı (Missing Script, NRE, Inspector, manifest, IL2CPP/ARM64); (H) `D:\2048\Builds\Android\2048_Duman_Release.aab` paket, sürüm, imza, ASTC, içerik ve önceki sürümle uyumluluk kontrolü.
+  > 2. Mevcut `94/94` Unity otomatik testini gerçek çıktıyla çalıştır, önceki sonuçla karşılaştır ve kapsamı değerlendir.
+  > 3. Bulguları Kritik / Orta / Düşük olarak sınıflandır; yalnızca gerçek Kritik veya Orta hata varsa yedek alıp minimum düzeltme yap; kod değişikliği yapılmadıysa yeni `CHG` uydurma.
+  > 4. Mevcut Word raporlarının yedeğini alıp `3_Gun_Calisma_Raporu.docx`, `Final_Project_Report.docx`, `AI_Prompt_ve_Cikti_Arsivi.docx` ve `Prompt_Archive.md` kayıtlarını güncelle; yeni AAB/APK üretme, Play Console'a yükleme veya GitHub'a push yapma.
+- **Üretilen / Güncellenen Çıktılar:** `Evidence/Intermediate_Versions/Backup_2026-12-13_BeforePRM031/`, `Evidence/Test_Evidence/Day3_FinalReleaseAudit_Tests_94_94.txt`, `Project_Report/3_Gun_Calisma_Raporu.docx`, `Project_Report/Final_Project_Report.docx`, `AI_Documentation/AI_Prompt_ve_Cikti_Arsivi.docx`, `AI_Documentation/Prompt_Archive.md`
+- **Sonuç Değerlendirmesi:** 28 C# script, `MainScene.unity` (462 MonoBehaviour, `0` Missing Script), `82/82` TR/EN localization anahtarı, 4 Gemini AI teması (`ASTC 6×6`, `Quality=100`, `alphaUsage=0`), Windows x64 derlemesi (`Builds/Windows/2048_Duman.exe` + `Assembly-CSharp.dll`) ve yayınlanan `2048_Duman_Release.aab` (`22.85 MiB`, SHA-256 `dd0e7988d22eb54ab8254be8057cbf72909b1eaee54a7d1f4795d74dfa511849`, `com.elifduman.duman2048`, `v1.2 / Code 3`, `arm64-v8a` IL2CPP, `jarsigner -verify: jar verified.`, `v1.1` ile birebir aynı upload sertifikası) denetlendi. Unity 6 batchmode üzerinden çalıştırılan otomatik testler **`94/94 PASS`** (`0` C# hata, `0` C# uyarı) verdi. **`0` Kritik**, **`0` Orta**, **`6` Düşük/Bilgilendirici** gözlem tespit edildi; kural gereği gereksiz kod değişikliği yapılmadı ve yeni `CHG` kaydı uydurulmadı.
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:
