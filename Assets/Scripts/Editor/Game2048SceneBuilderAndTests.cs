@@ -499,7 +499,7 @@ namespace Puzzle2048.Editor
             // =====================================================================
             GameObject mainMenuPanel = CreateFullscreenPanel("MainMenuPanel", safeAreaObj.transform, UIThemePalette.BackgroundDark);
 
-            GameObject menuCard = CreateCenteredCard("MenuCard", mainMenuPanel.transform, new Vector2(820f, 1140f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.BrandSilverBorder);
+            GameObject menuCard = CreateCenteredCard("MenuCard", mainMenuPanel.transform, new Vector2(820f, 1180f), cardSprite, outlineSprite, UIThemePalette.CardSurface, UIThemePalette.BrandSilverBorder);
 
             // Real Gemini 2048: Duman Logo inside rounded silver-bordered frame (preserveAspect = true)
             Image menuLogoImg = CreateFramedBrandLogo(
@@ -508,38 +508,38 @@ namespace Puzzle2048.Editor
                 brandLogoSprite,
                 cardSprite,
                 outlineSprite,
-                new Vector2(210f, 210f),
-                new Vector2(0f, 395f));
+                new Vector2(196f, 196f),
+                new Vector2(0f, 434f));
 
             // Brand Title: 2048: Duman
-            Text menuTitle = CreateText("MainTitle", menuCard.transform, uiFont, GameDisplayName, 70, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            Text menuTitle = CreateText("MainTitle", menuCard.transform, uiFont, GameDisplayName, 66, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
             RectTransform menuTitleRt = menuTitle.GetComponent<RectTransform>();
-            menuTitleRt.sizeDelta = new Vector2(720f, 88f);
-            menuTitleRt.anchoredPosition = new Vector2(0f, 235f);
+            menuTitleRt.sizeDelta = new Vector2(720f, 80f);
+            menuTitleRt.anchoredPosition = new Vector2(0f, 282f);
 
             // Minimal Subtitle
-            Text menuSubtitle = CreateText("Subtitle", menuCard.transform, uiFont, "PREMIUM NUMBER PUZZLE", 24, FontStyle.Bold, UIThemePalette.BrandMetallicGrey, TextAnchor.MiddleCenter);
+            Text menuSubtitle = CreateText("Subtitle", menuCard.transform, uiFont, "PREMIUM NUMBER PUZZLE", 23, FontStyle.Bold, UIThemePalette.BrandMetallicGrey, TextAnchor.MiddleCenter);
             RectTransform menuSubRt = menuSubtitle.GetComponent<RectTransform>();
-            menuSubRt.sizeDelta = new Vector2(700f, 40f);
-            menuSubRt.anchoredPosition = new Vector2(0f, 174f);
+            menuSubRt.sizeDelta = new Vector2(700f, 36f);
+            menuSubRt.anchoredPosition = new Vector2(0f, 224f);
 
             // Best Score Pill (retains warm gold accent)
             GameObject bestPill = CreateUIObject("BestScorePill", menuCard.transform);
             RectTransform bestPillRt = bestPill.GetComponent<RectTransform>();
-            bestPillRt.sizeDelta = new Vector2(560f, 68f);
-            bestPillRt.anchoredPosition = new Vector2(0f, 108f);
+            bestPillRt.sizeDelta = new Vector2(560f, 62f);
+            bestPillRt.anchoredPosition = new Vector2(0f, 162f);
             Image bestPillImg = bestPill.AddComponent<Image>();
             bestPillImg.sprite = pillSprite;
             bestPillImg.type = Image.Type.Sliced;
             bestPillImg.color = UIThemePalette.ElevatedSurface;
-            Text menuBestScoreText = CreateText("BestScoreText", bestPill.transform, uiFont, "EN YÜKSEK SKOR: 0", 28, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
+            Text menuBestScoreText = CreateText("BestScoreText", bestPill.transform, uiFont, "EN YÜKSEK SKOR: 0", 27, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
             StretchFull(menuBestScoreText.GetComponent<RectTransform>());
 
-            // Day 7 Final: Board Size Selector (3x3 / 4x4 / 5x5) right above OYNA
-            Text menuSizeTitle = CreateText("BoardSizeTitle", menuCard.transform, uiFont, "TAHTA BOYUTU", 22, FontStyle.Bold, UIThemePalette.BrandSilver, TextAnchor.MiddleCenter);
+            // Board Size Selector (3x3 / 4x4 / 5x5) right above OYNA
+            Text menuSizeTitle = CreateText("BoardSizeTitle", menuCard.transform, uiFont, "TAHTA BOYUTU", 21, FontStyle.Bold, UIThemePalette.BrandSilver, TextAnchor.MiddleCenter);
             RectTransform menuSizeTitleRt = menuSizeTitle.GetComponent<RectTransform>();
-            menuSizeTitleRt.sizeDelta = new Vector2(560f, 36f);
-            menuSizeTitleRt.anchoredPosition = new Vector2(0f, 38f);
+            menuSizeTitleRt.sizeDelta = new Vector2(560f, 32f);
+            menuSizeTitleRt.anchoredPosition = new Vector2(0f, 98f);
 
             CreateBoardSizeButtons(
                 menuCard.transform,
@@ -547,10 +547,10 @@ namespace Puzzle2048.Editor
                 tileSprite,
                 outlineSprite,
                 "MenuSize",
-                new Vector2(174f, 66f),
+                new Vector2(174f, 62f),
                 193f,
-                -18f,
-                28,
+                44f,
+                27,
                 out Button menuSize3Btn, out Image menuSize3Bg, out Text menuSize3Lbl,
                 out Button menuSize4Btn, out Image menuSize4Bg, out Text menuSize4Lbl,
                 out Button menuSize5Btn, out Image menuSize5Bg, out Text menuSize5Lbl);
@@ -562,11 +562,25 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "OYNA",
-                new Vector2(560f, 102f),
+                new Vector2(560f, 94f),
                 UIThemePalette.AccentGold,
                 UIThemePalette.TextOnGold,
-                40);
-            playBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -126f);
+                38);
+            playBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -58f);
+
+            // Guide CTA: NASIL OYNANIR? / HOW TO PLAY? (CHG-019)
+            Button howToPlayBtn = CreateRoundedButton(
+                "HowToPlayButton",
+                menuCard.transform,
+                uiFont,
+                tileSprite,
+                "NASIL OYNANIR?",
+                new Vector2(560f, 78f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.AccentGoldLight,
+                30);
+            howToPlayBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -158f);
+            AddOutlineDecoration(howToPlayBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
 
             // Secondary CTA: AYARLAR
             Button settingsBtn = CreateRoundedButton(
@@ -575,11 +589,11 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "AYARLAR",
-                new Vector2(560f, 86f),
+                new Vector2(560f, 78f),
                 UIThemePalette.SecondaryButton,
                 UIThemePalette.TextPrimary,
-                33);
-            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -240f);
+                30);
+            settingsBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -252f);
             AddOutlineDecoration(settingsBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
             // Exit CTA: ÇIKIŞ (Day 7 CHG-007 — clean Windows & Android exit with PlayerPrefs.Save)
@@ -589,18 +603,18 @@ namespace Puzzle2048.Editor
                 uiFont,
                 tileSprite,
                 "ÇIKIŞ",
-                new Vector2(560f, 78f),
+                new Vector2(560f, 74f),
                 UIThemePalette.ElevatedSurface,
                 UIThemePalette.TextSecondary,
-                29);
-            quitBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -342f);
+                28);
+            quitBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -344f);
             AddOutlineDecoration(quitBtn.transform, outlineSprite, UIThemePalette.DividerLine);
 
             // Subtle Footer Caption
-            Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "2048: DUMAN  •  DARK EDITION", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            Text footerText = CreateText("EditionFooter", menuCard.transform, uiFont, "2048: DUMAN  •  DARK EDITION", 21, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
             RectTransform footerRt = footerText.GetComponent<RectTransform>();
-            footerRt.sizeDelta = new Vector2(680f, 40f);
-            footerRt.anchoredPosition = new Vector2(0f, -468f);
+            footerRt.sizeDelta = new Vector2(680f, 36f);
+            footerRt.anchoredPosition = new Vector2(0f, -478f);
 
             // Starts hidden because SplashPanel is the opening screen
             mainMenuPanel.SetActive(false);
@@ -791,6 +805,87 @@ namespace Puzzle2048.Editor
             Text themeBackLbl = themeBackBtn.GetComponentInChildren<Text>();
 
             themePanel.SetActive(false);
+
+            // =====================================================================
+            // 3C. HOW TO PLAY PANEL (NASIL OYNANIR? / HOW TO PLAY? — CHG-019)
+            // =====================================================================
+            GameObject howToPlayPanel = CreateFullscreenPanel("HowToPlayPanel", safeAreaObj.transform, defaultThemePalette.ScreenBackdropScrim);
+            Image howToPlayBackdropImg = howToPlayPanel.GetComponent<Image>();
+            GameObject howToPlayCard = CreateCenteredCard("HowToPlayCard", howToPlayPanel.transform, new Vector2(840f, 1220f), cardSprite, outlineSprite, defaultThemePalette.CardSurface, UIThemePalette.AccentGoldBorder);
+
+            Text howToTitle = CreateText("HowToPlayTitle", howToPlayCard.transform, uiFont, "NASIL OYNANIR?", 50, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform howToTitleRt = howToTitle.GetComponent<RectTransform>();
+            howToTitleRt.sizeDelta = new Vector2(760f, 64f);
+            howToTitleRt.anchoredPosition = new Vector2(0f, 536f);
+
+            Text howToSubtitle = CreateText("HowToPlaySubtitle", howToPlayCard.transform, uiFont, "Klasik 2048 Kuralları ve Kontroller", 22, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform howToSubRt = howToSubtitle.GetComponent<RectTransform>();
+            howToSubRt.sizeDelta = new Vector2(760f, 34f);
+            howToSubRt.anchoredPosition = new Vector2(0f, 480f);
+
+            // Platform-aware Controls Highlight Card
+            GameObject controlsBox = CreateUIObject("ControlsBox", howToPlayCard.transform);
+            RectTransform controlsBoxRt = controlsBox.GetComponent<RectTransform>();
+            controlsBoxRt.sizeDelta = new Vector2(760f, 138f);
+            controlsBoxRt.anchoredPosition = new Vector2(0f, 376f);
+            Image controlsBoxImg = controlsBox.AddComponent<Image>();
+            controlsBoxImg.sprite = cardSprite;
+            controlsBoxImg.type = Image.Type.Sliced;
+            controlsBoxImg.color = UIThemePalette.ElevatedSurface;
+            controlsBoxImg.raycastTarget = false;
+            AddOutlineDecoration(controlsBox.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+
+            Text controlsBadgeTitle = CreateText("ControlsTitle", controlsBox.transform, uiFont, "KONTROLLER", 20, FontStyle.Bold, UIThemePalette.AccentGoldLight, TextAnchor.MiddleCenter);
+            RectTransform controlsBadgeTitleRt = controlsBadgeTitle.GetComponent<RectTransform>();
+            controlsBadgeTitleRt.sizeDelta = new Vector2(720f, 28f);
+            controlsBadgeTitleRt.anchoredPosition = new Vector2(0f, 44f);
+
+            Text controlsPrimary = CreateText("ControlsPrimary", controlsBox.transform, uiFont, "Windows: Ok tuşları veya W A S D ile hareket ettir.", 22, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            RectTransform controlsPrimaryRt = controlsPrimary.GetComponent<RectTransform>();
+            controlsPrimaryRt.sizeDelta = new Vector2(720f, 36f);
+            controlsPrimaryRt.anchoredPosition = new Vector2(0f, 4f);
+
+            Text controlsSecondary = CreateText("ControlsSecondary", controlsBox.transform, uiFont, "Android: Parmağınla yukarı, aşağı, sağa veya sola kaydır.", 20, FontStyle.Normal, UIThemePalette.TextSecondary, TextAnchor.MiddleCenter);
+            RectTransform controlsSecondaryRt = controlsSecondary.GetComponent<RectTransform>();
+            controlsSecondaryRt.sizeDelta = new Vector2(720f, 34f);
+            controlsSecondaryRt.anchoredPosition = new Vector2(0f, -36f);
+
+            // 9 Core Rules Container Card
+            GameObject rulesBox = CreateUIObject("RulesBox", howToPlayCard.transform);
+            RectTransform rulesBoxRt = rulesBox.GetComponent<RectTransform>();
+            rulesBoxRt.sizeDelta = new Vector2(760f, 690f);
+            rulesBoxRt.anchoredPosition = new Vector2(0f, -64f);
+            Image rulesBoxImg = rulesBox.AddComponent<Image>();
+            rulesBoxImg.sprite = cardSprite;
+            rulesBoxImg.type = Image.Type.Sliced;
+            rulesBoxImg.color = UIThemePalette.ElevatedSurface;
+            rulesBoxImg.raycastTarget = false;
+            AddOutlineDecoration(rulesBox.transform, outlineSprite, UIThemePalette.DividerLine);
+
+            Text rulesBodyText = CreateText("RulesBodyText", rulesBox.transform, uiFont, HowToPlayUIView.BuildLocalizedRulesText(), 25, FontStyle.Normal, UIThemePalette.TextPrimary, TextAnchor.MiddleLeft);
+            rulesBodyText.supportRichText = true;
+            rulesBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            rulesBodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            rulesBodyText.lineSpacing = 1.42f;
+            RectTransform rulesBodyRt = rulesBodyText.GetComponent<RectTransform>();
+            rulesBodyRt.sizeDelta = new Vector2(704f, 646f);
+            rulesBodyRt.anchoredPosition = Vector2.zero;
+
+            Button howToBackBtn = CreateRoundedButton(
+                "HowToPlayBackButton",
+                howToPlayCard.transform,
+                uiFont,
+                tileSprite,
+                "GERİ DÖN",
+                new Vector2(520f, 86f),
+                UIThemePalette.SecondaryButton,
+                UIThemePalette.AccentGoldLight,
+                32);
+            howToBackBtn.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -506f);
+            AddOutlineDecoration(howToBackBtn.transform, outlineSprite, UIThemePalette.AccentGoldBorder);
+            Text howToBackLbl = howToBackBtn.GetComponentInChildren<Text>();
+
+            howToPlayPanel.SetActive(false);
 
             // =====================================================================
             // 4. PAUSE OVERLAY PANEL (Full-screen raycast blocker + dark luxury card)
@@ -1008,7 +1103,21 @@ namespace Puzzle2048.Editor
                 playBtn.GetComponentInChildren<Text>(),
                 settingsBtn.GetComponentInChildren<Text>(),
                 quitBtn.GetComponentInChildren<Text>(),
-                footerText);
+                footerText,
+                howToPlayBtn,
+                howToPlayBtn.GetComponentInChildren<Text>());
+
+            HowToPlayUIView howToPlayView = canvasObj.AddComponent<HowToPlayUIView>();
+            howToPlayView.SetReferences(
+                howToPlayPanel,
+                howToTitle,
+                howToSubtitle,
+                controlsBadgeTitle,
+                controlsPrimary,
+                controlsSecondary,
+                rulesBodyText,
+                howToBackBtn,
+                howToBackLbl);
 
             SettingsUIView settingsView = canvasObj.AddComponent<SettingsUIView>();
             settingsView.SetReferences(
@@ -1070,13 +1179,15 @@ namespace Puzzle2048.Editor
                     menuCard.GetComponent<Image>(),
                     settingsCard.GetComponent<Image>(),
                     themeCard.GetComponent<Image>(),
+                    howToPlayCard.GetComponent<Image>(),
                     pauseCard.GetComponent<Image>()
                 },
                 new[]
                 {
                     mainMenuBackdropImg,
                     settingsBackdropImg,
-                    themeBackdropImg
+                    themeBackdropImg,
+                    howToPlayBackdropImg
                 });
 
             // =====================================================================
@@ -1115,7 +1226,8 @@ namespace Puzzle2048.Editor
                 boardUIView,
                 pauseView,
                 themeManager,
-                themeSelectionView);
+                themeSelectionView,
+                howToPlayView);
 
             EditorUtility.SetDirty(canvasObj);
             EditorUtility.SetDirty(systemObj);
@@ -1137,7 +1249,7 @@ namespace Puzzle2048.Editor
         public static void RunAllAutomatedTests()
         {
             int passed = 0;
-            const int totalTests = 88;
+            const int totalTests = 94;
 
             void AssertTrue(bool condition, string message)
             {
@@ -3272,6 +3384,192 @@ namespace Puzzle2048.Editor
                 passed++;
             }
 
+            // T89: How to Play screen — Turkish opening, all 9 rules, platform controls & zero state mutation
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                HowToPlayUIView howTo = UnityEngine.Object.FindFirstObjectByType<HowToPlayUIView>();
+                typeof(GameFlowManager).GetMethod("OnEnable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(flow, null);
+                GameSettings.ResetToDefaults();
+                int bestBefore = PlayerPrefs.GetInt(GameController.BestScoreKey, 0);
+                int sizeBefore = GameSettings.BoardSize;
+                AppLanguage langBefore = GameSettings.Language;
+                GameThemeId themeBefore = GameSettings.Theme;
+
+                flow.ShowMainMenu();
+                AssertTrue(mainMenu.HowToPlayButton != null && mainMenu.HowToPlayButton.GetComponentInChildren<Text>().text == "NASIL OYNANIR?", "MainMenu HowToPlay button label TR");
+                mainMenu.TriggerHowToPlayForTest();
+                AssertTrue(flow.CurrentScreen == AppScreen.HowToPlay && howTo.IsVisible && !mainMenu.IsVisible, "HowToPlay screen opened from MainMenu");
+                AssertTrue(howTo.TitleText.text == "NASIL OYNANIR?", "HowToPlay title TR");
+                AssertTrue(howTo.BackButtonLabel.text == "GERİ DÖN", "HowToPlay back label TR");
+                string rulesTr = howTo.RulesBodyText.text;
+                for (int i = 1; i <= 9; i++)
+                {
+                    AssertTrue(rulesTr.Contains($"{i}."), $"TR rule {i} present in HowToPlay");
+                }
+                AssertTrue(rulesTr.Contains("2048") && rulesTr.Contains("Geri Al"), "TR rules cover 2048 goal and single-step Undo");
+                AssertTrue(HowToPlayUIView.GetPlatformControlsText(true).Contains("Android"), "Mobile platform control label TR");
+                AssertTrue(HowToPlayUIView.GetPlatformControlsText(false).Contains("Windows"), "Desktop platform control label TR");
+
+                howTo.TriggerBackForTest();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu && !howTo.IsVisible && mainMenu.IsVisible, "HowToPlay back returns to MainMenu");
+                AssertEqual(bestBefore, PlayerPrefs.GetInt(GameController.BestScoreKey, 0), "HowToPlay does not alter BestScore");
+                AssertEqual(sizeBefore, GameSettings.BoardSize, "HowToPlay does not alter BoardSize");
+                AssertTrue(langBefore == GameSettings.Language, "HowToPlay does not alter Language");
+                AssertTrue(themeBefore == GameSettings.Theme, "HowToPlay does not alter Theme");
+                Debug.Log("[2048_TEST] PASS T89: How to Play screen (TR, 9 rules, Android/Windows controls & zero state mutation) verified");
+                passed++;
+            }
+
+            // T90: How to Play screen — English localization & live language switch
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                MainMenuUIView mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenuUIView>();
+                HowToPlayUIView howTo = UnityEngine.Object.FindFirstObjectByType<HowToPlayUIView>();
+
+                flow.SelectLanguage(AppLanguage.English);
+                flow.ShowMainMenu();
+                AssertTrue(mainMenu.HowToPlayButton.GetComponentInChildren<Text>().text == "HOW TO PLAY?", "MainMenu HowToPlay button label EN");
+                flow.OpenHowToPlay();
+                AssertTrue(howTo.TitleText.text == "HOW TO PLAY?", "HowToPlay title EN");
+                AssertTrue(howTo.BackButtonLabel.text == "BACK", "HowToPlay back label EN");
+                string rulesEn = howTo.RulesBodyText.text;
+                for (int i = 1; i <= 9; i++)
+                {
+                    AssertTrue(rulesEn.Contains($"{i}."), $"EN rule {i} present in HowToPlay");
+                }
+                AssertTrue(rulesEn.Contains("2048") && rulesEn.Contains("Undo"), "EN rules cover 2048 goal and Undo");
+                AssertTrue(HowToPlayUIView.GetPlatformControlsText(true).Contains("Swipe"), "Mobile control hint EN");
+                AssertTrue(HowToPlayUIView.GetPlatformControlsText(false).Contains("WASD"), "Desktop control hint EN");
+
+                flow.SelectLanguage(AppLanguage.Turkish);
+                AssertTrue(howTo.TitleText.text == "NASIL OYNANIR?", "Live switch back to TR updates open HowToPlay screen");
+                flow.CloseHowToPlay();
+                Debug.Log("[2048_TEST] PASS T90: How to Play English localization & live language switch verified");
+                passed++;
+            }
+
+            // T91: Android Back / Escape deterministic navigation across ALL screens (incl. HowToPlay & GameOver)
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+
+                flow.ShowMainMenu();
+                flow.OpenHowToPlay();
+                AssertTrue(flow.CurrentScreen == AppScreen.HowToPlay, "At HowToPlay");
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu, "Back from HowToPlay -> MainMenu");
+
+                flow.OpenSettings();
+                flow.OpenThemes();
+                AssertTrue(flow.CurrentScreen == AppScreen.Themes, "At Themes (from Settings)");
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.Settings, "Back from Themes -> Settings");
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu, "Back from Settings -> MainMenu");
+
+                flow.StartGameplay();
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.Paused, "Back from Gameplay -> Paused");
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.Gameplay, "Back from Paused -> Gameplay");
+
+                // GameOver state: Back action cleanly returns to MainMenu
+                controller.Model.LoadState(new int[,] {
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 },
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 }
+                }, score: 500, state: GameState.GameOver);
+                flow.HandleBackAction();
+                AssertTrue(flow.CurrentScreen == AppScreen.MainMenu, "Back from GameOver -> MainMenu");
+                Debug.Log("[2048_TEST] PASS T91: Android Back / Escape navigation verified across all screens");
+                passed++;
+            }
+
+            // T92: Clearer Game Over summary (TR & EN) + platform-specific gameplay controls hint
+            {
+                GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+                GameController controller = UnityEngine.Object.FindFirstObjectByType<GameController>();
+                BoardUIView boardUI = UnityEngine.Object.FindFirstObjectByType<BoardUIView>();
+
+                flow.SelectLanguage(AppLanguage.Turkish);
+                flow.StartGameplay();
+                controller.Model.LoadState(new int[,] {
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 },
+                    { 2, 4, 8, 16 },
+                    { 32, 64, 128, 256 }
+                }, score: 640, state: GameState.GameOver);
+                boardUI.Render(controller.Model);
+                AssertTrue(boardUI.GameOverScoreText.text.Contains("640") && boardUI.GameOverScoreText.text.Contains("En İyi"), "TR GameOver shows reason, score & best");
+                AssertTrue(BoardUIView.GetPlatformControlsHint(true).Contains("kaydır"), "TR mobile controls hint");
+                AssertTrue(BoardUIView.GetPlatformControlsHint(false).Contains("WASD"), "TR desktop controls hint");
+
+                flow.SelectLanguage(AppLanguage.English);
+                AssertTrue(boardUI.GameOverScoreText.text.Contains("640") && boardUI.GameOverScoreText.text.Contains("Best"), "EN GameOver shows reason, score & best");
+                AssertTrue(BoardUIView.GetPlatformControlsHint(true).Contains("Swipe"), "EN mobile controls hint");
+                AssertTrue(BoardUIView.GetPlatformControlsHint(false).Contains("WASD"), "EN desktop controls hint");
+                flow.SelectLanguage(AppLanguage.Turkish);
+                Debug.Log("[2048_TEST] PASS T92: Clearer TR/EN Game Over summary & platform controls hints verified");
+                passed++;
+            }
+
+            // T93: Multi-resolution bounds & Safe Area check for HowToPlayCard & updated MenuCard + 4-theme compatibility
+            {
+                Canvas canvas = FindRootCanvas();
+                ThemeManager themeMgr = UnityEngine.Object.FindFirstObjectByType<ThemeManager>();
+                (int w, int h)[] resolutions = { (1920, 1080), (1080, 1920), (1080, 2400), (720, 1600) };
+                foreach ((int w, int h) in resolutions)
+                {
+                    VerifyCardFitsCanvas(canvas, "SafeAreaRoot/MainMenuPanel/MenuCard", w, h);
+                    VerifyCardFitsCanvas(canvas, "SafeAreaRoot/HowToPlayPanel/HowToPlayCard", w, h);
+                }
+
+                Transform howToCardTr = canvas.transform.Find("SafeAreaRoot/HowToPlayPanel/HowToPlayCard");
+                Image howToCardImg = howToCardTr != null ? howToCardTr.GetComponent<Image>() : null;
+                AssertTrue(howToCardImg != null, "HowToPlayCard image found");
+                foreach (GameThemeId tid in new[] { GameThemeId.Duman, GameThemeId.MidnightBlue, GameThemeId.EmeraldForest, GameThemeId.CrimsonNight })
+                {
+                    themeMgr.ApplyTheme(tid);
+                    AssertTrue(ThemePalette.Get(tid).CardSurface == howToCardImg.color, $"HowToPlayCard adopts theme {tid} surface color");
+                }
+                themeMgr.ApplyTheme(GameThemeId.Duman);
+                Debug.Log("[2048_TEST] PASS T93: HowToPlayCard & MenuCard bounds verified across 4 resolutions & 4 themes");
+                passed++;
+            }
+
+            // T94: Preservation audit (ASTC 6x6 themes, ARM64 IL2CPP, com.elifduman.duman2048, 1-step Undo) + HowToPlay screenshots
+            {
+                AssertEqual(1, BoardModel.MaxUndoSteps, "Single-step Undo (MaxUndoSteps == 1) preserved");
+                AssertTrue(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android) == "com.elifduman.duman2048", "Android Package ID preserved");
+                AssertTrue(PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) == ScriptingImplementation.IL2CPP, "Android IL2CPP preserved");
+                AssertTrue((PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64) != 0, "Android ARM64 preserved");
+
+                foreach (string themePath in new[] { ThemeDumanPath, ThemeMidnightPath, ThemeEmeraldPath, ThemeCrimsonPath })
+                {
+                    TextureImporter ti = AssetImporter.GetAtPath(themePath) as TextureImporter;
+                    AssertTrue(ti != null, $"Theme importer exists: {themePath}");
+                    TextureImporterPlatformSettings android = ti.GetPlatformTextureSettings("Android");
+                    AssertTrue(android.overridden && android.format == TextureImporterFormat.ASTC_6x6 && android.compressionQuality == 100,
+                        $"ASTC 6x6 (Best) preserved on {themePath}");
+                }
+
+                CaptureHowToPlayScreenshots();
+                string polishDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots", "Day3_FinalPolish");
+                foreach (string f in new[] { "01_MainMenu_HowToPlay_TR.png", "02_HowToPlay_TR.png", "03_HowToPlay_EN.png" })
+                {
+                    string full = Path.Combine(polishDir, f);
+                    AssertTrue(File.Exists(full) && new FileInfo(full).Length > 15000, $"Expected HowToPlay screenshot missing: {full}");
+                }
+
+                GameSettings.ResetToDefaults();
+                EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+                Time.timeScale = 1f;
+                Debug.Log("[2048_TEST] PASS T94: ASTC 6x6, ARM64 IL2CPP, Package ID, 1-step Undo & HowToPlay screenshots verified");
+                passed++;
+            }
+
             Debug.Log($"[2048_TEST_SUMMARY] PASSED={passed}/{totalTests}");
         }
 
@@ -3416,6 +3714,61 @@ namespace Puzzle2048.Editor
             finally
             {
                 PlayerSettings.Android.useCustomKeystore = prevCustomKeystore;
+                EditorUserBuildSettings.buildAppBundle = prevBuildAppBundle;
+                AssetDatabase.SaveAssets();
+            }
+        }
+
+        [MenuItem("Tools/2048/Build Candidate Release AAB v1.2 (Code 3)")]
+        public static void BuildCandidateReleaseAabV12Code3()
+        {
+            string prevVersion = PlayerSettings.bundleVersion;
+            int prevCode = PlayerSettings.Android.bundleVersionCode;
+            bool prevBuildAppBundle = EditorUserBuildSettings.buildAppBundle;
+            try
+            {
+                ConfigureAndroidBuildSettings();
+                if (!PlayerSettings.Android.useCustomKeystore || string.IsNullOrEmpty(PlayerSettings.Android.keystoreName) || !File.Exists(PlayerSettings.Android.keystoreName))
+                {
+                    Debug.LogWarning("[2048_BUILD] KEYSTORE_REQUIRED: Release AAB v1.2 requires configured custom keystore and entered passwords in Publishing Settings.");
+                    return;
+                }
+
+                PlayerSettings.bundleVersion = "1.2";
+                PlayerSettings.Android.bundleVersionCode = 3;
+                EditorUserBuildSettings.buildAppBundle = true;
+
+                string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Builds", "Optimization_Review");
+                Directory.CreateDirectory(outDir);
+                string aabPath = Path.Combine(outDir, "2048_Duman_Release_v1.2_Code3.aab");
+
+                BuildPlayerOptions opts = new BuildPlayerOptions
+                {
+                    scenes = new[] { MainScenePath },
+                    locationPathName = aabPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+
+                BuildReport report = BuildPipeline.BuildPlayer(opts);
+                BuildSummary summary = report.summary;
+                if (summary.result != BuildResult.Succeeded || !File.Exists(aabPath))
+                {
+                    throw new Exception($"Candidate Release AAB v1.2 build failed: {summary.result} (errors={summary.totalErrors})");
+                }
+
+                long aabBytes = new FileInfo(aabPath).Length;
+                Debug.Log($"[2048_BUILD] CANDIDATE_AAB_V12_SUCCESS path={aabPath} appId={PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)} version=1.2 code=3 bytes={aabBytes} totalSize={summary.totalSize} errors={summary.totalErrors} warnings={summary.totalWarnings}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[2048_BUILD] CANDIDATE_AAB_V12_FAILED: {ex}");
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+            finally
+            {
+                PlayerSettings.bundleVersion = prevVersion;
+                PlayerSettings.Android.bundleVersionCode = prevCode;
                 EditorUserBuildSettings.buildAppBundle = prevBuildAppBundle;
                 AssetDatabase.SaveAssets();
             }
@@ -4213,9 +4566,23 @@ namespace Puzzle2048.Editor
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.maxTextureSize = 2048;
             importer.mipmapEnabled = false;
+            importer.alphaSource = TextureImporterAlphaSource.None;
             importer.alphaIsTransparency = false;
             importer.filterMode = FilterMode.Bilinear;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
+
+            // CHG-018: Explicit Android ASTC 6x6 (Best quality) preserves full 1080x1920 resolution and smooth dark gradients
+            // while eliminating the 23.7 MB uncompressed RGB24 fallback on Android (ETC2 fallback preserved for legacy GPUs).
+            TextureImporterPlatformSettings androidSettings = importer.GetPlatformTextureSettings("Android");
+            androidSettings.name = "Android";
+            androidSettings.overridden = true;
+            androidSettings.maxTextureSize = 2048;
+            androidSettings.format = TextureImporterFormat.ASTC_6x6;
+            androidSettings.compressionQuality = 100;
+            androidSettings.crunchedCompression = false;
+            androidSettings.androidETC2FallbackOverride = AndroidETC2FallbackOverride.UseBuildSettings;
+            importer.SetPlatformTextureSettings(androidSettings);
+
             importer.SaveAndReimport();
         }
 
@@ -4707,12 +5074,55 @@ namespace Puzzle2048.Editor
             trt.sizeDelta = new Vector2(820f, 120f);
             trt.anchoredPosition = new Vector2(0f, 140f);
 
-            scoreText = CreateText("ScoreSummary", panel.transform, font, "Skor: 0", 40, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            scoreText = CreateText("ScoreSummary", panel.transform, font, "Skor: 0", 32, FontStyle.Bold, UIThemePalette.TextPrimary, TextAnchor.MiddleCenter);
+            scoreText.lineSpacing = 1.2f;
             RectTransform srt = scoreText.GetComponent<RectTransform>();
-            srt.sizeDelta = new Vector2(820f, 120f);
-            srt.anchoredPosition = new Vector2(0f, 18f);
+            srt.sizeDelta = new Vector2(820f, 128f);
+            srt.anchoredPosition = new Vector2(0f, 24f);
 
             return panel;
+        }
+
+        private static void CaptureHowToPlayScreenshots()
+        {
+            EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            Canvas canvas = FindRootCanvas();
+            Camera mainCam = Camera.main;
+            GameFlowManager flow = UnityEngine.Object.FindFirstObjectByType<GameFlowManager>();
+
+            string outDir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Evidence", "Screenshots", "Day3_FinalPolish");
+            Directory.CreateDirectory(outDir);
+
+            RenderMode originalMode = canvas.renderMode;
+            Camera originalCam = canvas.worldCamera;
+            float originalPlaneDist = canvas.planeDistance;
+
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = mainCam;
+            canvas.planeDistance = 5f;
+
+            try
+            {
+                GameSettings.ResetToDefaults();
+                flow.SelectTheme(GameThemeId.Duman);
+
+                flow.SelectLanguage(AppLanguage.Turkish);
+                flow.ShowMainMenu();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "01_MainMenu_HowToPlay_TR.png"));
+
+                flow.OpenHowToPlay();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "02_HowToPlay_TR.png"));
+
+                flow.SelectLanguage(AppLanguage.English);
+                flow.OpenHowToPlay();
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "03_HowToPlay_EN.png"));
+            }
+            finally
+            {
+                canvas.renderMode = originalMode;
+                canvas.worldCamera = originalCam;
+                canvas.planeDistance = originalPlaneDist;
+            }
         }
     }
 }

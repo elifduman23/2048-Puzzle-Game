@@ -57,6 +57,7 @@ namespace Puzzle2048.UI
 
         private int _configuredGridSize = -1;
         private int _lastScore;
+        private int _lastBestScore;
 
         public event Action OnRestartClicked;
         public event Action OnContinueClicked;
@@ -77,6 +78,8 @@ namespace Puzzle2048.UI
         public Text BestLabelText => bestLabelText;
         public Text UndoButtonLabel => undoButtonLabel;
         public Text GameOverTitleText => gameOverTitleText;
+        public Text GameOverScoreText => gameOverScoreText;
+        public Text ControlsHintText => controlsHintText;
         public Text VictoryTitleText => victoryTitleText;
         public bool IsGameOverOverlayVisible => gameOverPanel != null && gameOverPanel.activeSelf;
         public bool IsVictoryOverlayVisible => victoryPanel != null && victoryPanel.activeSelf;
@@ -122,13 +125,13 @@ namespace Puzzle2048.UI
         {
             if (scoreLabelText != null) scoreLabelText.text = LocalizationManager.Get("game_score");
             if (bestLabelText != null) bestLabelText.text = LocalizationManager.Get("game_best");
-            if (controlsHintText != null) controlsHintText.text = LocalizationManager.Get("game_controls_hint");
+            if (controlsHintText != null) controlsHintText.text = GetPlatformControlsHint(HowToPlayUIView.IsMobileRuntime());
             if (undoButtonLabel != null) undoButtonLabel.text = LocalizationManager.Get("game_undo");
             if (restartButtonLabel != null) restartButtonLabel.text = LocalizationManager.Get("game_new_game");
             if (pauseButtonLabel != null) pauseButtonLabel.text = LocalizationManager.Get("game_pause");
 
             if (gameOverTitleText != null) gameOverTitleText.text = LocalizationManager.Get("gameover_title");
-            if (gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", _lastScore);
+            if (gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", _lastScore, _lastBestScore);
             if (gameOverUndoLabel != null) gameOverUndoLabel.text = LocalizationManager.Get("gameover_undo");
             if (gameOverRestartLabel != null) gameOverRestartLabel.text = LocalizationManager.Get("gameover_retry");
             if (gameOverMainMenuLabel != null) gameOverMainMenuLabel.text = LocalizationManager.Get("gameover_main_menu");
@@ -138,6 +141,13 @@ namespace Puzzle2048.UI
             if (victoryContinueLabel != null) victoryContinueLabel.text = LocalizationManager.Get("victory_continue");
             if (victoryRestartLabel != null) victoryRestartLabel.text = LocalizationManager.Get("victory_new_game");
             if (victoryMainMenuLabel != null) victoryMainMenuLabel.text = LocalizationManager.Get("victory_main_menu");
+        }
+
+        public static string GetPlatformControlsHint(bool isMobilePlatform)
+        {
+            return isMobilePlatform
+                ? LocalizationManager.Get("game_controls_hint_mobile")
+                : LocalizationManager.Get("game_controls_hint_desktop");
         }
 
         public void SetVisible(bool visible)
@@ -319,6 +329,7 @@ namespace Puzzle2048.UI
         private void UpdateScoreAndControls(BoardModel model)
         {
             _lastScore = model.Score;
+            _lastBestScore = model.BestScore;
 
             if (scoreValueText != null) scoreValueText.text = model.Score.ToString();
             if (bestScoreValueText != null) bestScoreValueText.text = model.BestScore.ToString();
@@ -330,11 +341,12 @@ namespace Puzzle2048.UI
         private void UpdateOverlays(BoardModel model)
         {
             _lastScore = model.Score;
+            _lastBestScore = model.BestScore;
             bool isGameOver = model.State == GameState.GameOver;
             bool isVictory = model.State == GameState.Won;
 
             if (gameOverPanel != null) gameOverPanel.SetActive(isGameOver);
-            if (isGameOver && gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", model.Score);
+            if (isGameOver && gameOverScoreText != null) gameOverScoreText.text = LocalizationManager.Format("gameover_score", model.Score, model.BestScore);
             if (gameOverUndoButton != null) gameOverUndoButton.interactable = model.CanUndo;
 
             if (victoryPanel != null) victoryPanel.SetActive(isVictory);

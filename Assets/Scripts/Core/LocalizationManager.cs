@@ -17,6 +17,7 @@ namespace Puzzle2048.Core
             { "menu_best_score", "EN YÜKSEK SKOR: {0}" },
             { "menu_board_size", "TAHTA BOYUTU" },
             { "menu_play", "OYNA" },
+            { "menu_how_to_play", "NASIL OYNANIR?" },
             { "menu_settings", "AYARLAR" },
             { "menu_themes", "TEMALAR" },
             { "menu_quit", "ÇIKIŞ" },
@@ -60,6 +61,8 @@ namespace Puzzle2048.Core
             { "game_score", "SKOR" },
             { "game_best", "EN İYİ" },
             { "game_controls_hint", "Kaydır veya Ok / WASD" },
+            { "game_controls_hint_mobile", "Parmağınla kaydır" },
+            { "game_controls_hint_desktop", "Ok tuşları veya WASD" },
             { "game_undo", "GERİ AL" },
             { "game_new_game", "YENİ OYUN" },
             { "game_pause", "||  DURAKLAT" },
@@ -72,7 +75,7 @@ namespace Puzzle2048.Core
             { "pause_main_menu", "ANA MENÜ" },
 
             { "gameover_title", "OYUN BİTTİ" },
-            { "gameover_score", "Skor: {0}" },
+            { "gameover_score", "Geçerli hamle kalmadı.\nSkor: {0}  •  En İyi: {1}" },
             { "gameover_undo", "SON HAMLEYİ GERİ AL" },
             { "gameover_retry", "TEKRAR OYNA" },
             { "gameover_main_menu", "ANA MENÜ" },
@@ -81,7 +84,23 @@ namespace Puzzle2048.Core
             { "victory_score", "2048'e Ulaştın!\nSkor: {0}" },
             { "victory_continue", "DEVAM ET" },
             { "victory_new_game", "YENİ OYUN" },
-            { "victory_main_menu", "ANA MENÜ" }
+            { "victory_main_menu", "ANA MENÜ" },
+
+            { "howto_title", "NASIL OYNANIR?" },
+            { "howto_subtitle", "Klasik 2048 Kuralları ve Kontroller" },
+            { "howto_controls_title", "KONTROLLER" },
+            { "howto_controls_android", "Android: Parmağınla yukarı, aşağı, sağa veya sola kaydır." },
+            { "howto_controls_windows", "Windows: Ok tuşları veya WASD ile hareket ettir." },
+            { "howto_rule_1", "Amaç: Aynı sayılı taşları birleştirerek 2048 taşına ulaşmak." },
+            { "howto_rule_2", "Hareket: Taşları yukarı, aşağı, sağa ve sola kaydırabilirsin." },
+            { "howto_rule_3", "Birleştirme: Aynı sayılı iki taş birleşerek değerlerinin iki katına çıkar." },
+            { "howto_rule_4", "Tek Birleşme: Tek hamlede bir taş en fazla bir kez birleşebilir." },
+            { "howto_rule_5", "Yeni Taş: Her geçerli hamleden sonra boş bir karede yeni taş oluşur." },
+            { "howto_rule_6", "Geçersiz Hamle: Geçersiz hamlelerde taşlar oynamaz ve yeni taş oluşmaz." },
+            { "howto_rule_7", "Oyun Sonu: Boş hücre kalmadığında ve birleşecek komşu taş yoksa oyun biter." },
+            { "howto_rule_8", "Geri Al (Undo): Yalnızca bir önceki hamleyi bir kez geri alır; En İyi skor düşmez." },
+            { "howto_rule_9", "2048 Sonrası: 2048 taşına ulaştığında istersen oyuna devam edebilirsin." },
+            { "howto_back", "GERİ DÖN" }
         };
 
         private static readonly Dictionary<string, string> EnglishStrings = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -92,6 +111,7 @@ namespace Puzzle2048.Core
             { "menu_best_score", "BEST SCORE: {0}" },
             { "menu_board_size", "BOARD SIZE" },
             { "menu_play", "PLAY" },
+            { "menu_how_to_play", "HOW TO PLAY?" },
             { "menu_settings", "SETTINGS" },
             { "menu_themes", "THEMES" },
             { "menu_quit", "EXIT" },
@@ -135,6 +155,8 @@ namespace Puzzle2048.Core
             { "game_score", "SCORE" },
             { "game_best", "BEST" },
             { "game_controls_hint", "Swipe or Arrows / WASD" },
+            { "game_controls_hint_mobile", "Swipe with your finger" },
+            { "game_controls_hint_desktop", "Arrow keys or WASD" },
             { "game_undo", "UNDO" },
             { "game_new_game", "NEW GAME" },
             { "game_pause", "||  PAUSE" },
@@ -147,7 +169,7 @@ namespace Puzzle2048.Core
             { "pause_main_menu", "MAIN MENU" },
 
             { "gameover_title", "GAME OVER" },
-            { "gameover_score", "Score: {0}" },
+            { "gameover_score", "No valid moves left.\nScore: {0}  •  Best: {1}" },
             { "gameover_undo", "UNDO LAST MOVE" },
             { "gameover_retry", "PLAY AGAIN" },
             { "gameover_main_menu", "MAIN MENU" },
@@ -156,7 +178,23 @@ namespace Puzzle2048.Core
             { "victory_score", "You Reached 2048!\nScore: {0}" },
             { "victory_continue", "CONTINUE" },
             { "victory_new_game", "NEW GAME" },
-            { "victory_main_menu", "MAIN MENU" }
+            { "victory_main_menu", "MAIN MENU" },
+
+            { "howto_title", "HOW TO PLAY?" },
+            { "howto_subtitle", "Classic 2048 Rules & Controls" },
+            { "howto_controls_title", "CONTROLS" },
+            { "howto_controls_android", "Android: Swipe up, down, left, or right with your finger." },
+            { "howto_controls_windows", "Windows: Use Arrow keys or WASD to slide tiles." },
+            { "howto_rule_1", "Goal: Merge matching numbered tiles to reach the 2048 tile." },
+            { "howto_rule_2", "Movement: Slide tiles up, down, left, and right across the board." },
+            { "howto_rule_3", "Merging: Two tiles with the same number merge into double their value." },
+            { "howto_rule_4", "Single Merge: A tile can merge at most once in a single move." },
+            { "howto_rule_5", "New Tile: A new tile spawns in an empty cell after every valid move." },
+            { "howto_rule_6", "Invalid Move: Invalid moves do not move tiles or spawn a new tile." },
+            { "howto_rule_7", "Game Over: The game ends when no empty cells and no mergeable neighbors remain." },
+            { "howto_rule_8", "Undo: Reverts only the previous move once without lowering your Best Score." },
+            { "howto_rule_9", "Beyond 2048: After reaching 2048, you can continue playing for higher scores." },
+            { "howto_back", "BACK" }
         };
 
         private static AppLanguage _currentLanguage = AppLanguage.Turkish;

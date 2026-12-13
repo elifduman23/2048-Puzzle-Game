@@ -14,6 +14,7 @@ namespace Puzzle2048.UI
         [SerializeField] private GameObject rootPanel;
         [SerializeField] private Image logoImage;
         [SerializeField] private Button playButton;
+        [SerializeField] private Button howToPlayButton;
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button quitButton;
         [SerializeField] private Text bestScoreText;
@@ -22,6 +23,7 @@ namespace Puzzle2048.UI
         [SerializeField] private Text subtitleText;
         [SerializeField] private Text boardSizeTitleText;
         [SerializeField] private Text playButtonLabel;
+        [SerializeField] private Text howToPlayButtonLabel;
         [SerializeField] private Text settingsButtonLabel;
         [SerializeField] private Text quitButtonLabel;
         [SerializeField] private Text footerText;
@@ -40,6 +42,7 @@ namespace Puzzle2048.UI
         private int _lastBestScore;
 
         public event Action OnPlayClicked;
+        public event Action OnHowToPlayClicked;
         public event Action OnSettingsClicked;
         public event Action OnQuitClicked;
         public event Action<int> OnBoardSizeSelected;
@@ -47,6 +50,7 @@ namespace Puzzle2048.UI
         public bool IsVisible => rootPanel != null && rootPanel.activeSelf;
         public Image LogoImage => logoImage;
         public Button PlayButton => playButton;
+        public Button HowToPlayButton => howToPlayButton;
         public Button SettingsButton => settingsButton;
         public Button QuitButton => quitButton;
         public Button Size3Button => size3Button;
@@ -58,6 +62,7 @@ namespace Puzzle2048.UI
         private void Awake()
         {
             if (playButton != null) playButton.onClick.AddListener(HandlePlayClick);
+            if (howToPlayButton != null) howToPlayButton.onClick.AddListener(HandleHowToPlayClick);
             if (settingsButton != null) settingsButton.onClick.AddListener(HandleSettingsClick);
             if (quitButton != null) quitButton.onClick.AddListener(HandleQuitClick);
             if (size3Button != null) size3Button.onClick.AddListener(HandleSize3Click);
@@ -79,6 +84,7 @@ namespace Puzzle2048.UI
         private void OnDestroy()
         {
             if (playButton != null) playButton.onClick.RemoveListener(HandlePlayClick);
+            if (howToPlayButton != null) howToPlayButton.onClick.RemoveListener(HandleHowToPlayClick);
             if (settingsButton != null) settingsButton.onClick.RemoveListener(HandleSettingsClick);
             if (quitButton != null) quitButton.onClick.RemoveListener(HandleQuitClick);
             if (size3Button != null) size3Button.onClick.RemoveListener(HandleSize3Click);
@@ -116,6 +122,7 @@ namespace Puzzle2048.UI
             if (subtitleText != null) subtitleText.text = LocalizationManager.Get("brand_subtitle");
             if (boardSizeTitleText != null) boardSizeTitleText.text = LocalizationManager.Get("menu_board_size");
             if (playButtonLabel != null) playButtonLabel.text = LocalizationManager.Get("menu_play");
+            if (howToPlayButtonLabel != null) howToPlayButtonLabel.text = LocalizationManager.Get("menu_how_to_play");
             if (settingsButtonLabel != null) settingsButtonLabel.text = LocalizationManager.Get("menu_settings");
             if (quitButtonLabel != null) quitButtonLabel.text = LocalizationManager.Get("menu_quit");
             if (footerText != null) footerText.text = LocalizationManager.Get("menu_footer");
@@ -129,6 +136,7 @@ namespace Puzzle2048.UI
                 && logoImage.sprite != null
                 && logoImage.preserveAspect
                 && playButton != null
+                && howToPlayButton != null
                 && settingsButton != null
                 && quitButton != null
                 && bestScoreText != null
@@ -152,11 +160,14 @@ namespace Puzzle2048.UI
             Text playLbl = null,
             Text settingsLbl = null,
             Text quitLbl = null,
-            Text footerLbl = null)
+            Text footerLbl = null,
+            Button howToPlay = null,
+            Text howToPlayLbl = null)
         {
             rootPanel = root;
             logoImage = logo;
             playButton = play;
+            howToPlayButton = howToPlay;
             settingsButton = settings;
             bestScoreText = bestScore;
             quitButton = quit;
@@ -166,12 +177,14 @@ namespace Puzzle2048.UI
             subtitleText = subTxt;
             boardSizeTitleText = sizeTitleTxt;
             playButtonLabel = playLbl;
+            howToPlayButtonLabel = howToPlayLbl;
             settingsButtonLabel = settingsLbl;
             quitButtonLabel = quitLbl;
             footerText = footerLbl;
         }
 
         public void TriggerPlayForTest() => HandlePlayClick();
+        public void TriggerHowToPlayForTest() => HandleHowToPlayClick();
         public void TriggerSettingsForTest() => HandleSettingsClick();
         public void TriggerQuitForTest() => HandleQuitClick();
         public void TriggerBoardSizeForTest(int size) => OnBoardSizeSelected?.Invoke(BoardModel.NormalizeBoardSize(size));
@@ -184,6 +197,7 @@ namespace Puzzle2048.UI
 
         private void HandleLanguageChanged(AppLanguage _) => ApplyLocalization();
         private void HandlePlayClick() => OnPlayClicked?.Invoke();
+        private void HandleHowToPlayClick() => OnHowToPlayClicked?.Invoke();
         private void HandleSettingsClick() => OnSettingsClicked?.Invoke();
         private void HandleQuitClick() => OnQuitClicked?.Invoke();
         private void HandleSize3Click() => OnBoardSizeSelected?.Invoke(3);

@@ -749,6 +749,41 @@ Bu belge, proje boyunca yapay zekâ araçlarına verilen tüm promptları tarihl
 
 ---
 
+### PRM-029 (PROMPT 029): Güvenli Android AAB Boyut Optimizasyonu (`CHG-018`, Aday `v1.2 / Code 3`)
+- **Tarih:** `2026-12-13`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Boyut Analizi/Optimizasyon/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Android AAB Boyut Optimizasyonu / Texture Import Settings (`ASTC 6×6`) / Doğrulama
+- **İlgili Görev / Gereksinim:** `CHG-018` / `REQ-008`, `REQ-020`, `SCOPE-001`
+- **Orijinal Prompt Özeti:**
+  > 2048: DUMAN — GÜVENLİ ANDROID AAB BOYUT OPTİMİZASYONU (`CHG-018`):
+  > Oyunun hiçbir özelliğini, görsel/işitsel kalitesini, 4 temasını, 6 SFX + 1 BGM seslerini, tek hamle Undo'yu, `3×3/4×4/5×5` boyutlarını, TR/EN dilini, ARM64 IL2CPP yapısını, package ID (`com.elifduman.duman2048`) ve Release Keystore ayarlarını bozmadan:
+  > 1. Önce mevcut `v1.1 (Code 2)` AAB'yi (`32.33 MiB`) ve raporları yedekle, SHA-256 hash ve kaynak grubu boyut analiz tablosunu çıkar.
+  > 2. Tema görselleri, ses, diğer görseller ve kod gruplarını inceleyip yalnızca güvenli optimizasyonu uygula.
+  > 3. `88/88` otomatik testi tekrar çalıştır, yeni AAB boyutunu gerçek Unity Build Report ile ölç.
+  > 4. Mevcut `v1.1 (Code 2)` AAB'yi koruyarak `D:\2048\Builds\Optimization_Review\2048_Duman_Release_v1.2_Code3.aab` adayını hazırlamak için güvenli build akışını oluştur; yeni APK oluşturma, GitHub'a push veya Play Console'a yükleme yapma.
+  > 5. `3_Gun_Calisma_Raporu.docx`, `AI_Prompt_ve_Cikti_Arsivi.docx`, `Prompt_Archive.md` ve `AI_Code_Change_Log.md` kayıtlarını güncelle (`PRM-029`, `CHG-018`).
+- **Üretilen / Güncellenen Çıktılar:** `Assets/Art/Themes/Theme_*_Bg.png.meta` (Android `ASTC 6×6`, `Quality=100`, `alphaSource=None`, `1080×1920` korundu), `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs` (`ConfigureThemeSpriteImporter` + `BuildCandidateReleaseAabV12Code3`), `Evidence/Test_Evidence/Day3_CHG018_Tests_88_88.txt`, `Evidence/Intermediate_Versions/Backup_2026-12-13_BeforeCHG018/`
+- **Sonuç Değerlendirmesi:** 4 tema görselinin Android'de sıkıştırmasız `RGB24` (`23.7 MB` ham) paketlendiği tespit edildi; Android `ASTC 6×6 (Best)` + `alphaSource=None` ile `Textures` `27.1 MB → 6.9 MB` (her tema `5.9 MB → 900.6 KB`, `1080×1920` korundu), ölçülen ARM64 IL2CPP AAB boyutu `32.33 MiB → 22.84 MiB` (**`-9.49 MiB` / `-%29.35`**) düştü; ses/logo/UI/kod korundu; `88/88` test geçti (`0` C# hata/uyarı). Release Keystore şifresi kullanıcıda olduğu için imzalı `2048_Duman_Release_v1.2_Code3.aab` Unity'de tek tıkla üretilmeye hazır bırakıldı.
+
+---
+
+### PRM-030 (PROMPT 030): Son Kapsamlı Proje Denetimi, `NASIL OYNANIR? / HOW TO PLAY?` Sayfası ve Nihai Sürüm UX İyileştirmeleri (`CHG-019`)
+- **Tarih:** `2026-12-13`
+- **Kullanılan AI Aracı:** `TOOL-001` (Antigravity Denetim/Kodlama/Test), `TOOL-005` (Antigravity)
+- **Kategori:** Özellik Ekleme (`How to Play`), UX İyileştirme, Kapsamlı Denetim ve Doğrulama (`94/94` Test)
+- **İlgili Görev / Gereksinim:** `CHG-019` / `REQ-005`, `REQ-008`, `REQ-010`–`REQ-020`, `SCOPE-001`, `SCOPE-002`
+- **Orijinal Prompt Özeti:**
+  > 2048: DUMAN — SON KAPSAMLI PROJE DENETİMİ, EKSİKLERİN TAMAMLANMASI VE NİHAİ SÜRÜME HAZIRLIK:
+  > 1. Mevcut Unity projesini, C# scriptlerini, UI'ı, Android/Windows ayarlarını, tek hamle Undo'yu, 3×3/4×4/5×5'i, TR/EN dilini, 4 temayı, 60–120 FPS ve `ASTC 6×6` optimizasyonlarını bozmadan tamamen denetle.
+  > 2. Ana Menü'ye `NASIL OYNANIR? / HOW TO PLAY?` butonu ve 9 temel kural + platforma göre kontrolleri (Android: parmağınla kaydır, Windows: Ok tuşları veya WASD) anlatan, Premium Dark Theme uyumlu, TR/EN destekli, geri butonlu ve oyun durumunu değiştirmeyen ayrı bilgilendirme ekranı ekle.
+  > 3. Küçük ve güvenli UX iyileştirmelerini (Android geri tuşu kapsamı, daha anlaşılır oyun sonu mesajı, platforma göre kontrol ipucu, taşma/kontrast kontrolü) değerlendirip yalnızca uyumlu olanları uygula; istatistik/çevrimiçi/reklam/hesap ekleme.
+  > 4. Yedek al; yeni APK veya AAB oluşturma, mevcut `v1.1` ve `v1.2` AAB'lere, keystore'a ve Play Console'a dokunma; mevcut `88` testin üzerine yeni testler ekleyip tamamını doğrula.
+  > 5. `3_Gun_Calisma_Raporu.docx`, `Final_Project_Report.docx`, `AI_Prompt_ve_Cikti_Arsivi.docx`, `Prompt_Archive.md`, `AI_Code_Change_Log.md` ve `AI_Output_Registry.md` dosyalarını güncelle (`PRM-030`, `CHG-019`); yeni günlük rapor açma, onay bekle.
+- **Üretilen / Güncellenen Çıktılar:** `Assets/Scripts/UI/HowToPlayUIView.cs` (yeni), `Assets/Scripts/UI/MainMenuUIView.cs`, `Assets/Scripts/UI/BoardUIView.cs`, `Assets/Scripts/Core/LocalizationManager.cs` (`82` TR/EN anahtar), `Assets/Scripts/Core/GameFlowManager.cs` (`AppScreen.HowToPlay` + `HandleBackAction`), `Assets/Scripts/Editor/Game2048SceneBuilderAndTests.cs` (`T89`–`T94`), `Assets/Scenes/MainScene.unity`, `Evidence/Test_Evidence/Day3_FinalPolish_Tests_94_94.txt`, `Evidence/Screenshots/Day3_FinalPolish/*.png` (`3` adet)
+- **Sonuç Değerlendirmesi:** **`94/94` otomatik test PASS** (`0` C# hata, `0` C# uyarı, `0` Missing Script), `3` yeni gerçek Unity ekran görüntüsü görsel olarak doğrulandı, Windows PC EXE `0` hata/uyarı ile derlendi, mevcut AAB'ler (`v1.1` ve `v1.2`) ve Release Keystore korundu. *(Fiziksel Android ve Windows manuel doğrulaması ile nihai AAB üretimi kullanıcı onayına bırakıldı.)*
+
+---
+
 ## Detaylı Prompt Kayıt Şablonu
 
 Her yeni prompt kullanıldığında aşağıdaki blok bu dosyanın altına eklenmelidir:
