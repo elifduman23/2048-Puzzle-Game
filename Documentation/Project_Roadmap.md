@@ -23,7 +23,7 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-004` | Unity projesinin oluşturulması ve GitHub deposu ile senkronize edilmesi | `REQ-020` | `Tamamlandı` (02.12.2026 — Unity `6000.0.63f1` 2D Built-in kurulumu, 10 `Assets/` klasörü, `MainScene.unity` ve ilk commit `84e0106` GitHub `origin/main` dalına gönderilip doğrulandı. *Not:* Mevcut `Unity_Project_Setup.png` Hierarchy'de `Untitled` gösterdiği için `MainScene.unity` açık yeni ekran görüntüsü alınması önerilir.) | `ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/MainScene.unity`, `Evidence/Screenshots/Unity_Project_Setup.png`, `Project_Report/1_Gun_Calisma_Raporu.docx`, `Daily_Logs/2026-12-02_Log.md` |
-| `TASK-005` | Android ve Windows/PC ekran çözünürlüğü/ölçekleme temel yapılandırmasının kurulması | `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (`Expand 960×1340`, 1920×1080 & 1080×1920 doğrulandı) | `Documentation/Technical_Decisions.md`, `Evidence/Screenshots/Day3_Gameplay_Mobile_9x16.png` |
+| `TASK-005` | Android ve Windows/PC ekran çözünürlüğü/ölçekleme temel yapılandırmasının kurulması | `SCOPE-001`, `SCOPE-002` | `Tamamlandı` (`Expand 960×1340`, 1920×1080 & 1080×1920 doğrulandı) | `Documentation/Technical_Decisions.md`, `Evidence/Screenshots/Day2_Gameplay_Mobile_9x16.png` |
 
 ---
 
@@ -42,7 +42,7 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
 | `TASK-009` | 2048 ızgara (grid), sayı üretme, kaydırma ve birleştirme mantığının AI ile geliştirilmesi ve doğrulanması | `REQ-003`, `REQ-004`, `REQ-005`, `REQ-006`, `REQ-008`, `REQ-020` | `Tamamlandı` (2. Gün `T01`–`T14` + 7. Gün Final: `3×3`/`4×4`/`5×5`, 20 hamle Undo `CHG-010`/`011` ve erken Game Over düzeltmesi `CHG-012`, `T52`–`T74`) | `Assets/Scripts/Core/BoardModel.cs`, `Project_Report/7_Gun_Calisma_Raporu.docx` |
-| `TASK-010` | Android (dokunmatik kaydırma) ve Windows/PC (klavye) giriş kontrollerinin entegre edilmesi | `SCOPE-001`, `SCOPE-002`, `REQ-005`, `REQ-008` | `Tamamlandı` (7. Gün — `CHG-008` sonrası gerçek Android cihaz + Windows `.exe` doğrulandı) | `Assets/Scripts/Input/InputHandler.cs`, `Evidence/Screenshots/Day7/` |
+| `TASK-010` | Android (dokunmatik kaydırma) ve Windows/PC (klavye) giriş kontrollerinin entegre edilmesi | `SCOPE-001`, `SCOPE-002`, `REQ-005`, `REQ-008` | `Tamamlandı` (7. Gün — `CHG-008` sonrası gerçek Android cihaz + Windows `.exe` doğrulandı) | `Assets/Scripts/Input/InputHandler.cs`, `Evidence/Screenshots/Day3_Builds/` |
 | `TASK-011` | Skor, High Score (ve gerekliyse kayıt/isim) sistemlerinin geliştirilmesi | `REQ-014`, `REQ-015`, `REQ-008` | `Tamamlandı` (`PlayerPrefs` BestScore; `REQ-015` koşullu) | `Assets/Scripts/Core/GameController.cs` |
 | `TASK-012` | Temel animasyonlar ve görsel geri bildirimlerin eklenmesi | `REQ-019`, `REQ-008` | `Tamamlandı` (4. Gün, `T23`–`T28`, `T32`) | `TileAnimationController.cs`, `UIButtonFeedback.cs`, `VictoryCelebrationEffect.cs` |
 
@@ -52,11 +52,11 @@ Bu belge, **2048-Puzzle-Game** projesinin geliştirme aşamalarını, ilgili ger
 
 | Görev ID | Görev Açıklaması | İlgili Gereksinim ID | Durum | Planlanan Kanıt Dosyası |
 | :--- | :--- | :--- | :--- | :--- |
-| `TASK-013` | Splash ekranının oluşturulması | `REQ-009`, `REQ-016` | `Tamamlandı` (6–7. Gün — `SplashUIView` + Unity Editor, PC `.exe` ve Android `.apk` doğrulandı) | `Assets/Scripts/UI/SplashUIView.cs`, `Evidence/Screenshots/Day6_Splash.png` |
+| `TASK-013` | Splash ekranının oluşturulması | `REQ-009`, `REQ-016` | `Tamamlandı` (6–7. Gün — `SplashUIView` + Unity Editor, PC `.exe` ve Android `.apk` doğrulandı) | `Assets/Scripts/UI/SplashUIView.cs`, `Evidence/Screenshots/Day3_Brand_Splash.png` |
 | `TASK-014` | Ana Menü ekranının ve çalışan butonların oluşturulması | `REQ-010`, `REQ-016` | `Tamamlandı` (3. Gün & 6. Gün `2048: Duman` marka güncellemesi) | `Assets/Scripts/UI/MainMenuUIView.cs`, `Project_Report/6_Gun_Calisma_Raporu.docx` |
-| `TASK-015` | Ayarlar ekranının (ses, müzik, titreşim) oluşturulması ve işlevselliğinin bağlanması | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018` | `Tamamlandı` (3–4. Gün; gerçek ses klipleri eklendiğinde doğrulanacak) | `Evidence/Screenshots/Day3_Editor_Settings.png` |
-| `TASK-016` | Pause (Duraklatma) ekranının oluşturulması | `REQ-012`, `REQ-016` | `Tamamlandı` (3. Gün) | `Evidence/Screenshots/Day3_Editor_Pause.png` |
-| `TASK-017` | Game Over ve Victory ekranlarının oluşturulması | `REQ-013`, `REQ-016` | `Tamamlandı` (2–4. Gün) | `Evidence/Screenshots/Day2_GameOver_Live.png`, `Day4_Victory_1920x1080.png` |
+| `TASK-015` | Ayarlar ekranının (ses, müzik, titreşim) oluşturulması ve işlevselliğinin bağlanması | `REQ-011`, `REQ-016`, `REQ-017`, `REQ-018` | `Tamamlandı` (3–4. Gün; gerçek ses klipleri eklendiğinde doğrulanacak) | `Evidence/Screenshots/Day2_Editor_Settings.png` |
+| `TASK-016` | Pause (Duraklatma) ekranının oluşturulması | `REQ-012`, `REQ-016` | `Tamamlandı` (3. Gün) | `Evidence/Screenshots/Day2_Editor_Pause.png` |
+| `TASK-017` | Game Over ve Victory ekranlarının oluşturulması | `REQ-013`, `REQ-016` | `Tamamlandı` (2–4. Gün) | `Evidence/Screenshots/Day2_GameOver_Live.png`, `Day2_Anim_Victory_1920x1080.png` |
 | `TASK-018` | Ses efektleri ve müziğin oyun olaylarına bağlanması | `REQ-017`, `REQ-018`, `REQ-008` | `Tamamlandı` (5. Gün — 7/7 gerçek ElevenLabs klibi, `T33` & canlı Play Mode geçti) | `Assets/Scripts/Audio/AudioFeedbackHook.cs`, `Project_Report/5_Gun_Calisma_Raporu.docx` |
 
 ---

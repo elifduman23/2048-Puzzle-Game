@@ -56,7 +56,7 @@ namespace Puzzle2048.Editor
             }
         }
 
-        [MenuItem("Tools/2048/Capture Day 3 Verification Screenshots")]
+        [MenuItem("Tools/2048/Capture Day 2 UI Verification Screenshots")]
         public static void CaptureDay3Screenshots()
         {
             try
@@ -1736,11 +1736,11 @@ namespace Puzzle2048.Editor
 
                 string[] expectedFiles =
                 {
-                    "D:/2048/Evidence/Screenshots/Day3_MainMenu_1920x1080.png",
-                    "D:/2048/Evidence/Screenshots/Day3_Settings_1920x1080.png",
-                    "D:/2048/Evidence/Screenshots/Day3_Gameplay_1920x1080.png",
-                    "D:/2048/Evidence/Screenshots/Day3_Pause_1920x1080.png",
-                    "D:/2048/Evidence/Screenshots/Day3_Gameplay_Mobile_9x16.png"
+                    "D:/2048/Evidence/Screenshots/Day2_MainMenu_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day2_Settings_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day2_Gameplay_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day2_Pause_1920x1080.png",
+                    "D:/2048/Evidence/Screenshots/Day2_Gameplay_Mobile_9x16.png"
                 };
 
                 foreach (string file in expectedFiles)
@@ -2039,7 +2039,7 @@ namespace Puzzle2048.Editor
 
                 VictoryCelebrationEffect winFx = canvas.GetComponentInChildren<VictoryCelebrationEffect>(true);
                 AssertTrue(winFx != null && winFx.HasValidReferences(), "VictoryCelebrationEffect must be wired on VictoryPanel");
-                AssertTrue(File.Exists("D:/2048/Evidence/Screenshots/Day4_Victory_1920x1080.png"), "Day4_Victory_1920x1080.png preserved");
+                AssertTrue(File.Exists("D:/2048/Evidence/Screenshots/Day2_Anim_Victory_1920x1080.png"), "Day2_Anim_Victory_1920x1080.png preserved");
 
                 EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
                 Time.timeScale = 1f;
@@ -3595,7 +3595,7 @@ namespace Puzzle2048.Editor
             AssetDatabase.SaveAssets();
         }
 
-        [MenuItem("Tools/2048/Build Windows x64 (Day 7)")]
+        [MenuItem("Tools/2048/Build Windows x64")]
         public static void BuildWindowsStandalone()
         {
             try
@@ -3629,7 +3629,7 @@ namespace Puzzle2048.Editor
             }
         }
 
-        [MenuItem("Tools/2048/Build Android Test APK (Day 7)")]
+        [MenuItem("Tools/2048/Build Android Test APK")]
         public static void BuildAndroidTestApk()
         {
             bool prevCustomKeystore = PlayerSettings.Android.useCustomKeystore;
@@ -3774,7 +3774,7 @@ namespace Puzzle2048.Editor
             }
         }
 
-        [MenuItem("Tools/2048/Build Android Release AAB (Day 7)")]
+        [MenuItem("Tools/2048/Build Android Release AAB")]
         public static void BuildAndroidReleaseAab()
         {
             try
@@ -4140,7 +4140,7 @@ namespace Puzzle2048.Editor
                 }
 
                 VerifyCardFitsCanvas(canvas, "GameContainer", 1920, 1080);
-                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day4_Victory_1920x1080.png"));
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day2_Anim_Victory_1920x1080.png"));
             }
             finally
             {
@@ -4177,7 +4177,7 @@ namespace Puzzle2048.Editor
                 // 1. Main Menu (1920x1080)
                 flow.ShowMainMenu();
                 VerifyCardFitsCanvas(canvas, "MainMenuPanel/MenuCard", 1920, 1080);
-                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_MainMenu_1920x1080.png"));
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day2_MainMenu_1920x1080.png"));
 
                 // 2. Settings (1920x1080) — show mixed ON/OFF states for visual clarity, then restore
                 GameSettings.SetSfxEnabled(true);
@@ -4186,7 +4186,7 @@ namespace Puzzle2048.Editor
                 flow.OpenSettings();
                 settingsView.Render(true, false, true);
                 VerifyCardFitsCanvas(canvas, "SettingsPanel/SettingsCard", 1920, 1080);
-                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Settings_1920x1080.png"));
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day2_Settings_1920x1080.png"));
                 GameSettings.ResetToDefaults();
 
                 // 3. Gameplay (1920x1080) — showcase rich Dark Theme + tile color harmony
@@ -4199,17 +4199,17 @@ namespace Puzzle2048.Editor
                 }, score: 3840);
                 boardUI.Render(controller.Model);
                 VerifyCardFitsCanvas(canvas, "GameContainer", 1920, 1080);
-                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Gameplay_1920x1080.png"));
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day2_Gameplay_1920x1080.png"));
 
                 // 4. Pause Overlay (1920x1080)
                 flow.PauseGame();
                 VerifyCardFitsCanvas(canvas, "PausePanel/PauseCard", 1920, 1080);
-                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day3_Pause_1920x1080.png"));
+                RenderCameraToPng(mainCam, canvas, 1920, 1080, Path.Combine(outDir, "Day2_Pause_1920x1080.png"));
 
                 // 5. Gameplay Mobile Portrait (1080x1920 — 9:16 responsive verification)
                 flow.ResumeGame();
                 VerifyCardFitsCanvas(canvas, "GameContainer", 1080, 1920);
-                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "Day3_Gameplay_Mobile_9x16.png"));
+                RenderCameraToPng(mainCam, canvas, 1080, 1920, Path.Combine(outDir, "Day2_Gameplay_Mobile_9x16.png"));
             }
             finally
             {
